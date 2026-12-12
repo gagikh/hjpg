@@ -1,0 +1,61 @@
+\chapter{Testing and measuring}
+\label{ch:testing}
+
+\section{The tests}
+The encoder's GPU tests are Qt Test slots in \file{tst/unit\_tests.cpp}, the decoder's in
+\file{tst/decoder\_tests.cpp}; run one with
+\code{./bin/test\_unit\_tests <name>}. They skip themselves when \code{available()} says the GPU or the
+build cannot run the kernel. Each prints comma-separated result lines, which stay in the log.
+
+\begin{longtable}{@{}p{3.9cm}p{11.1cm}@{}}
+\toprule
+test & what it checks \\
+\midrule
+\endhead
+\code{transformTile} (step 1) & 64 blocks per quality (50, 75, 90, 95, 100) and table
+  through \code{transform\_tile}, hi + lo and fp16 alone, against float64: largest error in steps, flips,
+  ties. Pass: split flips 0, error below $10^{-3}$ step. Lines \code{transform,quality,table,...}. \\
+\code{unitTransform} (step 2) & every unit of a 1920x1080 image (pitch 5760) and a 1000x700 image (pitch
+  3008, partial units), batch 2, q75 and q95: the dumped A tiles against the C++ reference of the colour
+  stage, and the coefficients against float64. Pass: 0 bad A blocks, 0 flips. Lines
+  \code{unit,width,height,...}. \\
+\code{entropyUnit} (step 3) & every unit's bit stream against the serial encoder, q50--100, with and
+  without restarts, including the overflow worklist and the full-buffer fallback. \\
+\code{encoderEnd} (step 4) & whole JFIF files from the GPU: byte-identical to the serial host encoder,
+  opened by Pillow, PSNR within 0.005\,dB of Pillow; the overflow status. \\
+\code{encoderFused} (step 5) & the fused kernel's files byte-identical to the separate kernels'. \\
+\code{entropyDecode} (D2) & \file{tst/decoder\_tests.cpp}: 168 mixed files (\nvjpeg and hjpg, all
+  subsamplings, optimized tables, restarts), coefficients against the serial decoder; 0 bad blocks. \\
+\code{decoderEnd} (D3) & dequantization + IDCT + colour against float64: only ties differ, RGB exact. \\
+\file{nvjpeg\_compare.cpp} & \code{standardTables}, \code{roundTrip}, \code{coefficientsVsHjpg},
+  \code{bitstreamVsHjpg}: hjpg against \nvjpeg with the same tables (coefficients within 1, bits within
+  0.08\,\%). \\
+\file{benchmark.cpp}, \file{decoder\_bench.cpp} & timing tools, not tests (step 6, D4): alternate hjpg
+  and the baselines with cool-down; \code{--phases=1} prints step 2/3 phase stamps in a scratch build. \\
+\bottomrule
+\end{longtable}
+
+\section{Step by step, then end to end, then time}
+The order is hfft's:
+\begin{enumerate}
+\item each step's kernel against its model's reference, through debug dumps (step 2 dumps its A tiles so
+  that the colour stage and the transform are checked separately);
+\item the whole encoder: files that Pillow decodes, PSNR and size against Pillow at the same quality,
+  and byte identity with the Python encoder;
+\item timing (step 6) against \nvjpeg, alternating runs, with the cool-down protocol of hfft's guide since
+  the cluster's clock is not locked, and without clock stamps (they change the code the compiler
+  generates).
+\end{enumerate}
+
+\section{The first H100 run}
+Job 442010 on gpu08 (\file{data/h100/hjpg\_442010.log}), 4 s in all:
+\begin{lstlisting}[style=sh]
+transform,90,luma,0.000233968,0,0.082489,4,5
+unit,1920,1080,5760,2,75,544,0,0,11154
+unit,1000,700,3008,2,95,176,0,0,9987
+PASS   : UnitTests::transformTile()
+PASS   : UnitTests::unitTransform()
+Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 3995ms
+\end{lstlisting}
+The operand layout, the descriptors, the TMA map with 8-byte elements and the edge handling all behaved as
+the models and the host emulation said.

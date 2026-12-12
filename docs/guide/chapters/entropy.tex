@@ -1,0 +1,145 @@
+\chapter{Entropy coding on a warp: step 3}
+\label{ch:entropy}
+
+Step 3 turns a unit's 192 blocks of quantized coefficients into the unit's bit stream. Its design is
+fixed by the model \file{py/jpeg\_enc\_entropy.py} (whose docstring is the specification); the kernel
+\file{src/enc\_entropy\_wgmma.cu} with its API \file{include/enc\_entropy.hpp} was written in parallel
+with this guide and passed on the H100 (job 442077: every unit bit-exact against the serial encoder,
+q50--100, with and without restarts; 48 registers, no spills). Two details differ from the model as
+first planned: step 2 now writes the integer DC itself (in place of the GEMM's column 0), and the halo is
+read with plain loads clamped to the image (the same as libjpeg's edge expansion), not with TMA.
+\guess{this chapter follows the model; add excerpts from the kernel}
+
+\section{Who codes what}
+\begin{description}
+\item[CTA] One warpgroup per unit, as in step 2, so that the two can be fused. The unit's 24\,KB of
+  coefficients come into shared memory with one bulk TMA copy.
+\item[Warp] Warp $w$ codes MCUs $8w..8w+7$ of the unit: 48 blocks in scan order (Y00 Y01 Y10 Y11 Cb Cr,
+  rows found with \code{tile\_row()}), one block at a time, into its own bit buffer at a running bit offset.
+  The four warp streams follow each other in the unit stream, so the warps need nothing from each other
+  until they know their lengths.
+\item[Lane] Lane $\ell$ owns zigzag positions $2\ell$ and $2\ell+1$ of the current block: one 4\,B load
+  per lane reads the block's 128\,B row in one wavefront.
+\end{description}
+
+\section{One block on 32 lanes}
+Figure~\ref{fig:entropy_warp} is the example block of Chapter~\ref{ch:huffman} coded the way the warp does
+it.
+\begin{enumerate}
+\item \emph{Nonzero mask.} Two ballots give the 64-bit mask \code{nz} of nonzero positions; bit 0 is
+  forced to 1, so that it marks the start of the first run.
+\item \emph{Runs.} For a nonzero AC at position $k$, the run is $k - 1 - (\text{highest set bit of nz below
+  }k)$: one count-leading-zeros on the masked 64-bit value. No lane needs to look at another lane's values.
+\item \emph{Symbols.} Position $k>0$ with value $v\neq0$ emits $\text{run}\gg4$ ZRL codes, then the code of
+  $((\text{run}\,\&\,15)\ll4)\,|\,\text{size}(v)$ and the size$(v)$ extra bits. Lane 0's position 0 emits
+  the DC difference (code of its size, then the extra bits). The owner of the last nonzero AC (lane 0 if
+  there is none) appends EOB if that position is below 63. One position emits at most 63 bits (fits a
+  64-bit register; the worst is three ZRLs, a 16-bit code and 10 extra bits), a lane at most 126.
+\item \emph{Offsets.} An inclusive warp scan of the lanes' bit counts (5 \code{shfl\_up}) plus the warp's
+  running offset gives each lane where its bits go.
+\item \emph{Packing.} Each lane ORs its bits into the warp buffer, 32-bit words zeroed beforehand
+  (stream bit 0 = bit 31 of word 0), with \code{atomicOr} in shared memory: at most 5 words per lane, and
+  only its first and last word can be shared with a neighbour.
+\end{enumerate}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{entropy_warp.pdf}
+\caption{The example block coded by one warp: coefficients per lane, the ballot mask, bits per lane
+(ZRLs belong to the lane of the next nonzero value, EOB to the owner of the last one), the scan, and the
+words of the warp buffer coloured by the lane that wrote each bit. The result is bit for bit the serial
+encoder's (Figure~\ref{fig:bitstream}).}
+\label{fig:entropy_warp}
+\end{figure}
+
+\paragraph{Tables.} The Huffman codes live in shared memory as \code{(length $\ll$ 16) | code}: AC
+$2\times256$ entries, DC $2\times16$; ZRL and EOB codes in registers. About 2\,KB.
+
+\section{The DC predictor and the halo}
+\label{sec:halo}
+A block's DC is coded as the difference to the previous DC of the same component in scan order. Inside a
+unit the previous blocks are in shared memory. For the unit's \emph{first} MCU the previous MCU belongs to
+another unit: the left neighbour's last MCU, or, for the first unit of an MCU row without restarts, the
+last MCU of the row above (Figure~\ref{fig:dc_halo}).
+
+Waiting for that CTA would chain all units of an image. Instead the CTA loads the $16\times16$ pixels of
+that MCU (edge-expanded like any other), converts their colour, and sums each of its blocks: the
+predictor is computed, not received. This only works if the recomputed DC is \emph{bit-identical} to the
+one the neighbour codes. A DC taken from the GEMM is not: the f32 result of an exact tie can round either
+way (Section~\ref{sec:ties}). So every DC, the halo's and the unit's own, is the integer
+\begin{equation*}
+\mathrm{DC} = \mathrm{round\_half\_away}\Bigl(\sum_{k} X[k] \,/\, (8 q_0)\Bigr),
+\end{equation*}
+computed from the integer samples: exact, and the same in every CTA. The model checks that these DCs
+differ from the float64 transform only at exact ties (\code{dc\_differs\_not\_at\_tie} $=0$ on every image)
+and that the halo's DCs equal the neighbour's own.
+
+With one restart per MCU row, the first unit of a row starts a segment and its predictor is 0.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{dc_halo.pdf}
+\caption{Which MCU's DCs the first MCU of a unit needs. The CTA recomputes them from a $16\times16$ halo
+instead of waiting for the CTA that owns them.}
+\label{fig:dc_halo}
+\end{figure}
+
+\section{Buffers and bounds}
+\begin{itemize}
+\item Worst case per block with the standard tables: 1660 bits (every AC of size 10, the largest code
+  lengths); the model's adversarial blocks reach 1656 (luma) and stay below the bound for every table and
+  quality.
+\item Warp buffer: 8 MCUs $\times$ 6 blocks $\times$ 1660 bits $= 2490$ words (9.7\,KB); four warps
+  39.8\,KB. Step 3's shared memory: coefficients 24\,KB + tables 2.1\,KB + warp buffers 39.8\,KB + barriers
+  $\approx$ 66\,KB (\code{smem\_budget} in \file{py/jpeg\_enc\_entropy.json}).
+\item Real data is far below: on the noisy 1920x1080 test image a unit averages 2.4\,KB at q75 and 4.4\,KB
+  at q90; the largest block at q75 is 189 bits.
+\end{itemize}
+
+\section{Bank wavefronts}
+The model counts the shared memory wavefronts of every warp access (\file{py/jpeg\_enc\_entropy.json}):
+\begin{center}\small
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+access & mean & max & note \\
+\midrule
+coefficient load (4\,B per lane) & 1.00 & 1 & always minimal \\
+AC table lookup & 1.03--2.23 & 6 & lanes reading different entries in one bank serialize \\
+\code{atomicOr} packing & 1.22--3.20 & 8 & lanes whose words share a bank serialize \\
+\bottomrule
+\end{tabular}
+\end{center}
+(ranges over the synthetic and noisy images, q50..100.) The packing is the weak spot: dense blocks (high
+quality, noise) make many lanes write words that fall in the same banks. \guess{whether it limits the
+kernel's rate is not known until the kernel is timed; an alternative is a second warp scan that lets
+each lane assemble whole 32-bit words in registers and write them once}
+
+\section{What the model proves}
+For every unit of the synthetic 512x384 picture and of the noisy 1000x700 and 1920x1080 images, at
+qualities 50, 75, 90, 100, without restarts and with one restart per MCU row, the unit streams joined
+equal the serial encoder of \file{py/jpeg\_enc\_model.py} bit for bit (\code{all\_equal: true}); so do
+the adversarial blocks (every position nonzero at the largest size, three ZRLs then a value at 63, lone
+DC with EOB from lane 0).
+
+\section{Step 3 as built and its speedups}
+\label{sec:step3_now}
+The kernel \file{src/enc\_entropy\_wgmma.cu} (48 registers, no spills) passed bit-exact on the H100 for
+every unit, q50..100, with and without restarts (job 442077). Then, each step exact:
+\begin{description}
+\item[Capped buffers] (e2128e3, model \file{py/jpeg\_enc\_entropy\_cap.py}): the worst-case warp buffers
+  above allowed 3 CTAs per SM. Buffers of 512 words per warp give 6; a warp that would overflow puts its
+  unit on a worklist, and a fallback kernel with full buffers recodes those units (q$\ge$98 uses full
+  buffers directly). 1.45$\times$.
+\item[Leaner coder] (4a86781): two 32-bit ballots instead of 64-bit masks, one shared memory atomic per
+  lane. 1.3$\times$.
+\item[Two blocks per warp at a time] (54d86c8): 4\,\%.
+\item[Branch-free position coder] (37a4542): 8--13\,\%.
+\item[The MCU as three fixed block pairs] (eff58ba): compile-time block pairs, DC predictors in
+  registers; 4\,\% (17\,\% in the fused kernel).
+\end{description}
+At 4K, batch 64, q75 step 3 takes about 3.4\,ms; the ``code'' phase (about 70k cycles per unit)
+dominates. The coder is bound by instruction issue (about 280 warp instructions per block): reading $Q$
+from global memory to allow 10 CTAs per SM was exact but no faster, and conflict-free writes (match\_any
+and shuffle-OR) were slower (3.44 to 4.74\,ms), since same-word shared memory atomics are cheap on the
+H100. So the wavefront worry above did not matter. A table-driven coder that handles several
+coefficients per lookup is the remaining idea.

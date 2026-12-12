@@ -1,0 +1,135 @@
+\chapter{JPEG encoding: from coefficients to bits}
+\label{ch:huffman}
+
+After quantization a block is 64 small integers, mostly zero. The entropy coder turns them into a few
+dozen bits with two ideas: describe the zeros by their run lengths, and give frequent symbols short
+codes. This chapter takes the example block of Figure~\ref{fig:block_example} down to its bits, then
+builds the rest of the file around them.
+
+\section{Symbols: DC difference, runs and sizes}
+\paragraph{Size categories.} JPEG never codes a value directly. It codes its \emph{size} $s$, the number
+of bits of $|v|$ ($s = 0$ for $v=0$, $s=1$ for $\pm1$, $s=2$ for $\pm2,\pm3$, \dots, at most 10 for an AC
+and 11 for a DC difference), as a Huffman symbol, and then $s$ \emph{extra bits} that pick the value within
+its category: $v$ itself if $v>0$, $v + 2^s - 1$ if $v<0$ (so negative values start with a 0 bit):
+\begin{lstlisting}[style=py]
+def size_cat(v):  return abs(int(v)).bit_length()
+def extra_bits(v, s):  return v if v >= 0 else v + (1 << s) - 1
+\end{lstlisting}
+(\file{py/jpeg\_enc\_model.py}).
+
+\paragraph{DC.} Neighbouring blocks have similar means, so the DC is coded as the difference to the DC
+of the previous block \emph{of the same component} in scan order (the \emph{predictor}; 0 at the start of
+the image and of every restart segment). Symbol = size of the difference, from the DC table.
+
+\paragraph{AC.} The 63 AC coefficients are walked in zigzag order. Each nonzero value becomes one symbol,
+the byte $(\text{run}\ll4)\,|\,\text{size}$, where run is the number of zeros before it (0..15). A run of
+16 or more zeros is broken by ZRL symbols (0xF0, ``16 zeros''). After the last nonzero AC, if it is not
+at position 63, one EOB symbol (0x00) ends the block. Figure~\ref{fig:symbols} is the example block.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{symbols.pdf}
+\caption{The example block in zigzag order (top) and its symbols with the standard luma tables of quality
+75 (the predictor is chosen so that the DC difference is $+3$). 14 nonzero coefficients cost 99 bits; the
+30 trailing zeros (positions 34..63) cost the 4 bits of EOB.}
+\label{fig:symbols}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{bitstream.pdf}
+\caption{The same symbols as the bit string a decoder reads.}
+\label{fig:bitstream}
+\end{figure}
+
+\section{Huffman codes}
+\label{sec:huffman}
+A Huffman code gives each symbol a bit string whose length depends on its frequency, and no code is the
+prefix of another, so the codes can be concatenated without separators (Figure~\ref{fig:bitstream}). The
+optimal code for a set of frequencies is built by repeatedly merging the two least frequent symbols;
+reading the tree from the root gives the codes.
+
+JPEG stores not the tree but only how many codes there are of each length 1..16 (BITS) and the symbols
+sorted by code length (HUFFVAL). Both encoder and decoder rebuild the same \emph{canonical} code from
+these (Annex C): the first code of each length is the last code of the previous length plus one, shifted
+left by one (Figure~\ref{fig:huffman}). A full set of four tables (DC and AC, luma and chroma) is about
+400\,B in the file.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{huffman.pdf}
+\caption{The standard luma DC table of Annex K.3 as a code tree, with the two lists the file stores.
+Small differences (size 0..5) get 2--3 bit codes.}
+\label{fig:huffman}
+\end{figure}
+
+\paragraph{Standard or optimized tables.} The Annex K tables were derived from typical images and work
+well for most. An \emph{optimizing} encoder counts the symbols of the actual image first and builds its
+own tables (libjpeg's \code{optimize\_coding}, typically a few percent smaller files), which needs a
+second pass. hjpg uses the standard tables first; optimized tables would add a counting pass (a
+histogram over the batch, cheap on a GPU) and a table build on the device or the host.
+\guess{the size gain of optimized tables on our test images has not been measured}
+
+\paragraph{Why encoding is parallel and decoding is not.} The encoder knows every symbol's length before
+it writes anything, so it can compute the bit offset of every block with a prefix sum and let every block
+write its bits independently: this is how hjpg's encoder works (Chapters~\ref{ch:entropy}
+and~\ref{ch:assembly}). The decoder sees only bits; it finds where a code ends only by decoding it, and
+the next code starts there (Chapter~\ref{ch:decode}).
+
+\section{Bytes: padding, stuffing and restart markers}
+The bit string is cut into bytes, most significant bit first. Two byte-level rules follow
+(Figure~\ref{fig:stuffing}):
+\begin{itemize}
+\item \emph{Stuffing.} JPEG markers are 0xFF followed by a non-zero byte. So that entropy-coded data
+  cannot contain a marker by accident, the encoder writes 0x00 after every data byte 0xFF; the decoder
+  drops it. The number of inserted bytes depends on the data, so the final position of every byte is only
+  known after counting the 0xFF bytes before it (a second scan, Section~\ref{sec:assembly}).
+\item \emph{Restart markers.} Optionally (DRI segment: interval $R$ in MCUs) the data is cut every $R$
+  MCUs. Each segment ends padded with 1-bits to a byte boundary and is followed by RST$n$ (0xFFD0..0xFFD7,
+  $n$ cycling 0..7). All DC predictors restart at 0. A decoder can therefore start decoding at any
+  marker: restart segments are independent and can be decoded in parallel. They cost size: in the model
+  a restart every 4 MCUs makes the 1920x1080 photo 3--5\,\% larger, one per MCU row about 0.1\,\%.
+\end{itemize}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{stuffing.pdf}
+\caption{Entropy-coded bytes with a stuffed 0xFF, the padding at the end of a restart segment, an RST0
+marker and the end-of-image marker (illustration; the byte values are made up).}
+\label{fig:stuffing}
+\end{figure}
+
+\section{The file}
+A JFIF file is a list of segments, each a marker plus a length (Figure~\ref{fig:jfif}). For a batch hjpg
+writes the same headers for every image, since size, sampling and tables are the same; the image-specific
+part is the entropy-coded data and the file length.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{jfif.pdf}
+\caption{The segments of the test picture's file as Pillow writes it (quality 75): 4\,\% header, the rest
+entropy-coded data. Pillow writes the two DQT and four DHT tables as separate segments.}
+\label{fig:jfif}
+\end{figure}
+
+\section{What the model checks}
+\label{sec:filecheck}
+\file{py/jpeg\_enc\_model.py} writes complete JFIF files with this pipeline (libjpeg's colour, float64
+DCT, standard tables, optional restarts) and compares them with Pillow's own encoder on the same picture
+(1920x1080 photo, \file{py/jpeg\_enc\_model.json}):
+\begin{center}\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+quality & bytes (ours) & bytes (Pillow) & PSNR ours & PSNR Pillow & max $|$pixel diff$|$ \\
+\midrule
+50 & 150\,074 & 150\,276 & 33.955 & 33.958 & 24 \\
+75 & 241\,169 & 242\,120 & 36.046 & 36.050 & 21 \\
+90 & 441\,363 & 443\,617 & 38.776 & 38.787 & 13 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Pillow opens every file; the PSNR agrees within 0.02\,dB and our files are 0.1--0.6\,\% smaller. The
+pixel differences come from single coefficients that round differently: libjpeg's integer DCT is itself
+an approximation of the exact DCT that hjpg computes. The model also checks that the parallel
+construction of the bit stream (lengths, prefix sum, independent packing, then stuffing as a second scan)
+equals the serial writer byte for byte, with and without restarts.

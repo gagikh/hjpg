@@ -1,0 +1,17 @@
+\section{The constant operands}
+\label{app:operands}
+With $c_0 = \sqrt{1/8}$, $c_k = \sqrt{2/8}$ and $C_{km} = c_k\cos\bigl(\pi(2m+1)k/16\bigr)$, a block $X$ flattened row by
+row to $x_{8i+j} = X_{ij} - 128$ has the transform $y = x\,(C\otimes C)^\top$, that is
+$y_{8u+v} = \sum_{i,j} C_{ui} C_{vj} x_{8i+j}$. The encoder's operand is
+\[
+B_{8i+j,\;z} = \frac{C_{u(z)\,i}\, C_{v(z)\,j}}{s_z},
+\]
+where $z$ is the zigzag index, $(u(z), v(z))$ its row and column, and $s_z$ the quantization step stored at
+zigzag position $z$; a block's quantized coefficients in zigzag order are $\mathrm{round}(xB)$. The decoder's
+operand is $B'_{z,\;8i+j} = s_z\, C_{u(z)\,i}\, C_{v(z)\,j}$, so that the samples are $q B' + 128$ for a row $q$ of
+quantized coefficients in zigzag order. Each operand is split as $B = B_\mathrm{hi} + B_\mathrm{lo}$,
+$B_\mathrm{hi} = \mathrm{fp16}(B)$, $B_\mathrm{lo} = \mathrm{fp16}(B - B_\mathrm{hi})$; the residual
+$|B - B_\mathrm{hi} - B_\mathrm{lo}|$ is below $2^{-22}|B|$ for the entries that matter, so with fp32 accumulation the
+product's error is dominated by the accumulation, about $10^{-4}$ of a quantization step for the encoder. The
+operands are stored in shared memory K-major with the 128-byte swizzle (leading byte offset 16, stride byte offset
+1024), as in our FFT kernels~\cite{hfft2026}.

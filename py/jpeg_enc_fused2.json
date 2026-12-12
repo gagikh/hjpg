@@ -1,0 +1,245 @@
+{
+ "budgets": [
+  {
+   "E": 2,
+   "stagings": 2,
+   "layout": [
+    {
+     "name": "staging",
+     "offset": 0,
+     "bytes": 49152
+    },
+    {
+     "name": "B",
+     "offset": 49152,
+     "bytes": 32768
+    },
+    {
+     "name": "AQ x 3",
+     "offset": 81920,
+     "bytes": 73728
+    },
+    {
+     "name": "Huffman tables",
+     "offset": 155648,
+     "bytes": 2176
+    },
+    {
+     "name": "warp buffers 2 x 4 x 512 words",
+     "offset": 157824,
+     "bytes": 16384
+    },
+    {
+     "name": "dc[192]",
+     "offset": 174208,
+     "bytes": 384
+    },
+    {
+     "name": "barriers (4 + 2 x 3) x 8 B",
+     "offset": 174592,
+     "bytes": 80
+    },
+    {
+     "name": "predictors, warp bits (2 WGs)",
+     "offset": 174672,
+     "bytes": 64
+    }
+   ],
+   "smem": 175760,
+   "fits": true,
+   "threads": 416,
+   "regs_per_thread": 152,
+   "regs_ok": true
+  },
+  {
+   "E": 3,
+   "stagings": 2,
+   "layout": [
+    {
+     "name": "staging",
+     "offset": 0,
+     "bytes": 49152
+    },
+    {
+     "name": "B",
+     "offset": 49152,
+     "bytes": 32768
+    },
+    {
+     "name": "AQ x 4",
+     "offset": 81920,
+     "bytes": 98304
+    },
+    {
+     "name": "Huffman tables",
+     "offset": 180224,
+     "bytes": 2176
+    },
+    {
+     "name": "warp buffers 3 x 4 x 512 words",
+     "offset": 182400,
+     "bytes": 24576
+    },
+    {
+     "name": "dc[192]",
+     "offset": 206976,
+     "bytes": 384
+    },
+    {
+     "name": "barriers (4 + 2 x 4) x 8 B",
+     "offset": 207360,
+     "bytes": 96
+    },
+    {
+     "name": "predictors, warp bits (3 WGs)",
+     "offset": 207456,
+     "bytes": 96
+    }
+   ],
+   "smem": 208576,
+   "fits": true,
+   "threads": 544,
+   "regs_per_thread": 120,
+   "regs_ok": true
+  },
+  {
+   "E": 4,
+   "stagings": 2,
+   "layout": [
+    {
+     "name": "staging",
+     "offset": 0,
+     "bytes": 49152
+    },
+    {
+     "name": "B",
+     "offset": 49152,
+     "bytes": 32768
+    },
+    {
+     "name": "AQ x 5",
+     "offset": 81920,
+     "bytes": 122880
+    },
+    {
+     "name": "Huffman tables",
+     "offset": 204800,
+     "bytes": 2176
+    },
+    {
+     "name": "warp buffers 4 x 4 x 512 words",
+     "offset": 206976,
+     "bytes": 32768
+    },
+    {
+     "name": "dc[192]",
+     "offset": 239744,
+     "bytes": 384
+    },
+    {
+     "name": "barriers (4 + 2 x 5) x 8 B",
+     "offset": 240128,
+     "bytes": 112
+    },
+    {
+     "name": "predictors, warp bits (4 WGs)",
+     "offset": 240240,
+     "bytes": 128
+    }
+   ],
+   "smem": 241392,
+   "fits": false,
+   "threads": 672,
+   "regs_per_thread": 96,
+   "regs_ok": false
+  },
+  {
+   "E": 4,
+   "stagings": 1,
+   "layout": [
+    {
+     "name": "staging",
+     "offset": 0,
+     "bytes": 24576
+    },
+    {
+     "name": "B",
+     "offset": 24576,
+     "bytes": 32768
+    },
+    {
+     "name": "AQ x 5",
+     "offset": 57344,
+     "bytes": 122880
+    },
+    {
+     "name": "Huffman tables",
+     "offset": 180224,
+     "bytes": 2176
+    },
+    {
+     "name": "warp buffers 4 x 4 x 512 words",
+     "offset": 182400,
+     "bytes": 32768
+    },
+    {
+     "name": "dc[192]",
+     "offset": 215168,
+     "bytes": 384
+    },
+    {
+     "name": "barriers (4 + 2 x 5) x 8 B",
+     "offset": 215552,
+     "bytes": 112
+    },
+    {
+     "name": "predictors, warp bits (4 WGs)",
+     "offset": 215664,
+     "bytes": 128
+    }
+   ],
+   "smem": 216816,
+   "fits": true,
+   "threads": 672,
+   "regs_per_thread": 96,
+   "regs_ok": false
+  }
+ ],
+ "estimate": [
+  {
+   "E": 2,
+   "coding_warps": 8,
+   "lower_ms": 6.7,
+   "unfused_ms": 6.210000000000001
+  },
+  {
+   "E": 3,
+   "coding_warps": 12,
+   "lower_ms": 4.86,
+   "unfused_ms": 6.210000000000001
+  },
+  {
+   "E": 4,
+   "coding_warps": 16,
+   "lower_ms": 4.06,
+   "unfused_ms": 6.210000000000001
+  }
+ ],
+ "mutations_caught": {
+  "no_stage_empty_wait": true,
+  "stage_empty_parity": true,
+  "no_stage_full_wait": true,
+  "stage_full_parity": true,
+  "no_aq_empty_wait": true,
+  "aq_empty_parity": true,
+  "no_aq_full_wait": true,
+  "aq_full_parity": true,
+  "early_stage_release": true,
+  "early_aq_release": true,
+  "early_aq_full": true,
+  "aq_empty_count_2": true,
+  "wrong_aq_slot": true,
+  "wrong_wg_stride": true
+ },
+ "all_ok": true
+}

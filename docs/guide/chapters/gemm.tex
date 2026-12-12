@@ -1,0 +1,73 @@
+\chapter{The transform as one GEMM}
+\label{ch:gemm}
+
+\section{From $C X C^T$ to a row times a matrix}
+The 2D DCT of a block is linear in its 64 pixels, so it is a $64\times64$ matrix. Writing the block row
+by row as a vector, the Kronecker identity
+\begin{equation*}
+\mathrm{vec}(C X C^T) = (C\otimes C)\,\mathrm{vec}(X),\qquad (C\otimes C)[8u+v][8r+c] = C[u][r]\,C[v][c]
+\end{equation*}
+gives the 64 coefficients as one matrix-vector product. With the blocks as \emph{rows} of a matrix $X$
+($n$ blocks $\times$ 64 pixels) the same thing is $X\,(C\otimes C)^T$. Two more steps are folded into the
+matrix:
+\begin{itemize}
+\item \emph{Quantization} divides output $8u+v$ by $q[8u+v]$: a diagonal matrix on the right,
+  $\mathrm{diag}(1/q)$. Only the rounding is left outside.
+\item \emph{Zigzag} reorders the outputs: a permutation of $B$'s columns.
+\end{itemize}
+So the whole transform stage is
+\begin{equation*}
+Q = \mathrm{round}\bigl(X B\bigr),\qquad B[k][j] = \frac{C[u][r]\,C[v][c]}{q[8u+v]},\quad k = 8r+c,\
+  (u,v) = \text{zigzag position } j,
+\end{equation*}
+which is \code{transform\_matrix()} in \file{include/jpeg\_tables.hpp} (Figure~\ref{fig:gemm}):
+\begin{lstlisting}
+for (auto k = 0; k < 64; ++k) {
+    const auto r = k >> 3;
+    const auto col = k & 7;
+    for (auto j = 0; j < 64; ++j) {
+        const auto uv = ZIGZAG[j];
+        const auto u = uv >> 3;
+        const auto v = uv & 7;
+        b[k * 64 + j] = c[u * 8 + r] * c[v * 8 + col] / q[uv];
+    }
+}
+\end{lstlisting}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{gemm.pdf}
+\caption{The encoder's transform for $n$ blocks. $B$ (luma, quality 75) is drawn with its columns in
+zigzag order: the low-frequency columns on the left have the small steps and therefore the large
+entries.}
+\label{fig:gemm}
+\end{figure}
+
+There are two matrices per quality, one per quantization table (luma and chroma); a batch has one
+quality, so the host builds both once and the kernel copies them into shared memory
+(Section~\ref{sec:blayout}).
+
+\section{Cost}
+A block costs $2\cdot64\cdot64 = 8192$ flop, 128 flop per sample. With the hi + lo split
+(Chapter~\ref{ch:precision}) that is 256, and 4:2:0 has 1.5 samples per pixel: 384 flop per pixel. A
+fast DCT on the CUDA cores needs far fewer operations (around ten per sample for AAN-type
+factorizations) but runs on units with a small fraction of the tensor cores' rate, and quantization and
+reordering would come on top.
+
+At the rate the memory allows (the input is 3\,B per pixel; at about 3\,TB/s that is about
+1\,Tpixel/s), the GEMM would need about 384\,Tflop/s, some 40\,\% of the H100's dense fp16 peak.
+\guess{these are estimates from \file{context.txt}; the fused kernel will tell; entropy coding, estimated
+at 300--400\,Gpixel/s, is expected to be the real limit}
+
+\section{Why the GEMM shape fits \wgmma}
+A unit's 192 blocks form three tiles of 64 rows: exactly the $M=64$ of a \wgmma. $K = 64$ (the pixels
+of a block) is four $k16$ steps, and $N = 64$ (the coefficients) is one \code{m64n64k16} instruction
+wide. A tile therefore takes 4 instructions per part of $B$, 8 with hi and lo, and its result is 32 f32
+registers per thread (Section~\ref{sec:fragment}). The output never leaves the SM before it is rounded
+and, once the kernels are fused, before it is entropy coded.
+
+\section{The decoder's matrix}
+The decoder computes $X = Q\,B'$ with $B' = \mathrm{diag}(q)\,(C\otimes C)$, rows in zigzag order: the
+inverse of $B$ up to the rounding ($B' = B^{-1}$, because $C\otimes C$ is orthonormal). It has the same
+shape and the same operand layout; only the roles of the integers change: the decoder's $A$ operand holds
+the coefficients (exact in fp16), and its output must be rounded and clamped to 0..255.

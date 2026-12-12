@@ -1,0 +1,60 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "hjpg: a batched JPEG codec on Hopper tensor cores"
+type: software
+authors:
+  - family-names: Hakobyan
+    given-names: Gagik
+    email: gagik.hakobyan@ysu.am
+    affiliation: Yerevan State University
+    orcid: "https://orcid.org/0009-0008-5654-4492"
+  - family-names: Sargsyan
+    given-names: Sevak
+    email: sevak.sargsyan@rau.am
+    affiliation: "Russian-Armenian University, Institute of Mathematics, Physics and High Technologies"
+    orcid: "https://orcid.org/0000-0002-8831-4965"
+  - family-names: Sargsyan
+    given-names: Vahe
+    email: vahesargsyan@ysu.am
+    affiliation: "Yerevan State University; Institute for Informatics and Automation Problems"
+    orcid: "https://orcid.org/0000-0001-7861-983X"
+  - family-names: Saroyan
+    given-names: Erik
+    email: erik.saroyan@edu.ysu.am
+    affiliation: Yerevan State University
+    orcid: "https://orcid.org/0009-0009-7028-9595"
+# doi: "10.5281/zenodo.TODO"   (TODO(Gagik): the Zenodo DOI once the first release is archived)
+repository-code: "https://github.com/gagikh/hjpg"
+license: MIT
+version: "1.0.0"
+date-released: "2026-12-12"
+abstract: >-
+  Batched baseline JPEG encoder and decoder for NVIDIA Hopper (H100). The 8x8 block DCT, quantization
+  and zigzag order (and their inverses) run as one wgmma GEMM per 64 blocks with a constant operand split
+  into two fp16 halves; Huffman coding runs one warp per block pair, and decoding uses self-synchronizing
+  subsequences. At batch 64, 2.2 to 45 times as fast as nvJPEG's CUDA encoder and 1.4 to 4.6 times as fast
+  as the H100's hardware JPEG decoders.
+keywords:
+  - JPEG
+  - tensor cores
+  - DCT
+  - Huffman coding
+  - NVIDIA H100
+  - Hopper
+  - wgmma
+  - CUDA
+references:
+  - type: software
+    title: "hfft: half-precision FFTs as tensor-core GEMMs on the H100"
+    authors:
+      - family-names: Hakobyan
+        given-names: Gagik
+      - family-names: Sargsyan
+        given-names: Sevak
+      - family-names: Sargsyan
+        given-names: Vahe
+      - family-names: Saroyan
+        given-names: Erik
+    version: "1.3.0"
+    doi: "10.5281/zenodo.25127539"
+    url: "https://zenodo.org/records/25127539"

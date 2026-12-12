@@ -1,0 +1,115 @@
+{
+ "smem": {
+  "layout": [
+   {
+    "name": "staging x 2",
+    "offset": 0,
+    "bytes": 49152
+   },
+   {
+    "name": "A (3 tiles)",
+    "offset": 49152,
+    "bytes": 24576
+   },
+   {
+    "name": "B (luma, chroma: hi, lo)",
+    "offset": 73728,
+    "bytes": 32768
+   },
+   {
+    "name": "Q x 2",
+    "offset": 106496,
+    "bytes": 49152
+   },
+   {
+    "name": "Huffman tables",
+    "offset": 155648,
+    "bytes": 2176
+   },
+   {
+    "name": "warp bit buffers (worst case)",
+    "offset": 157824,
+    "bytes": 39840
+   },
+   {
+    "name": "dc[192] int16",
+    "offset": 197760,
+    "bytes": 384
+   },
+   {
+    "name": "barriers (8 x 8 B), halo predictors, warp bit counts",
+    "offset": 198144,
+    "bytes": 96
+   }
+  ],
+  "total": 199264
+ },
+ "q_wavefronts": {
+  "plain": {
+   "store_instructions": 192,
+   "store_wavefronts_max": 8,
+   "store_wavefronts_mean": 8.0,
+   "load_wavefronts_max": 1
+  },
+  "swizzled": {
+   "store_instructions": 192,
+   "store_wavefronts_max": 1,
+   "store_wavefronts_mean": 1.0,
+   "load_wavefronts_max": 1
+  }
+ },
+ "schedule": [
+  {
+   "units": 544,
+   "ctas": 132,
+   "units_per_cta_min": 4,
+   "units_per_cta_max": 5,
+   "tail_efficiency": 0.8242424242424242
+  },
+  {
+   "units": 17408,
+   "ctas": 132,
+   "units_per_cta_min": 131,
+   "units_per_cta_max": 132,
+   "tail_efficiency": 0.9990817263544536
+  },
+  {
+   "units": 276480,
+   "ctas": 132,
+   "units_per_cta_min": 2094,
+   "units_per_cta_max": 2095,
+   "tail_efficiency": 0.999783033195921
+  },
+  {
+   "units": 16,
+   "ctas": 16,
+   "units_per_cta_min": 1,
+   "units_per_cta_max": 1,
+   "tail_efficiency": 1.0
+  },
+  {
+   "units": 16000,
+   "ctas": 132,
+   "units_per_cta_min": 121,
+   "units_per_cta_max": 122,
+   "tail_efficiency": 0.9935419771485345
+  }
+ ],
+ "mutations_caught": {
+  "no_stage_empty_wait": true,
+  "stage_empty_parity": true,
+  "no_stage_full_wait": true,
+  "stage_full_parity": true,
+  "no_q_empty_wait": true,
+  "q_empty_parity": true,
+  "no_q_full_wait": true,
+  "q_full_parity": true,
+  "early_stage_release": true,
+  "early_q_release": true,
+  "stage_empty_count_2": true,
+  "q_empty_count_2": true,
+  "wrong_q_slot": true
+ },
+ "registers_available": 168,
+ "all_ok": true
+}

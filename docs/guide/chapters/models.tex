@@ -1,0 +1,62 @@
+\chapter{The Python models: plan first, then CUDA}
+\label{ch:models}
+
+As in hfft, every kernel is first a numpy model in \file{py/}, and only then CUDA. A model runs in seconds,
+checks things no GPU test can (every bank of every access, every unit of several images against an
+independent reference), and its docstring is the kernel's specification: the kernel keeps the model's
+names. The rule: \emph{change the model first}, make it pass, then change the kernel. Each model writes
+its results to a \file{*.json} next to it, which the guide's figures read.
+
+\section{The files}
+\begin{longtable}{@{}p{5.7cm}p{9.3cm}@{}}
+\toprule
+file & what it models and checks \\
+\midrule
+\endhead
+\file{py/jpeg\_enc\_model.py} & the encoder as a whole: (1) the transform GEMM's precision, fp16 vs.\ hi +
+  lo vs.\ float64, ties and flips per quality (Chapter~\ref{ch:precision}); (2) a reference Huffman encoder
+  that writes real JFIF files (tables read from a JPEG that Pillow writes, so nothing is typed by hand),
+  compared with Pillow in size and PSNR; (3) the parallel bit stream (lengths, scan, independent packing,
+  stuffing as a second scan) against the serial writer. \\
+\file{py/jpeg\_enc\_dataflow.py} & step 2: the TMA box, edge expansion, libjpeg colour and 4:2:0 into the
+  A tiles through the kernel's own slot functions; every element written once, wavefronts of every
+  access, whole images with partial units against a reference, the shared memory budget of the fused
+  kernel. \\
+\file{py/jpeg\_enc\_entropy.py} & step 3: a unit coded lane by lane as the warp does it (ballot runs,
+  EOB owner, warp scan, \code{atomicOr} packing), integer DCs and the halo predictor; unit streams joined
+  against the serial encoder on every unit of three images, four qualities, with and without restarts;
+  adversarial blocks; wavefronts; buffer bounds and shared memory (Chapter~\ref{ch:entropy}). \\
+\file{py/jpeg\_enc\_assembly.py} & step 4: the four assembly kernels, byte-identical files against the
+  serial encoder, overflow, wavefronts, global sectors (Section~\ref{sec:assembly}). \\
+\file{py/jpeg\_enc\_unit\_persist.py} & step 2 as a persistent pipeline: producer warp, staging slots,
+  mbarrier protocol under random interleaving (Section~\ref{sec:step2_now}). \\
+\file{py/jpeg\_enc\_entropy\_cap.py} & step 3 with 512-word warp buffers, the overflow worklist and the
+  fallback (Section~\ref{sec:step3_now}). \\
+\file{py/jpeg\_enc\_fused.py},\newline \file{py/jpeg\_enc\_fused2.py} & the two fused encoders: slots,
+  barriers, shared memory budget; interleaving simulator with 13 and 14 mutations
+  (Section~\ref{sec:fused}). \\
+\file{py/jpeg\_dec\_model.py} & D0: the serial decoder, against re-encoding and Pillow. \\
+\file{py/jpeg\_dec\_entropy.py} & D1: self-synchronizing Huffman decoding, sync distances, block phase. \\
+\file{py/jpeg\_dec\_transform.py} & D3: $B'$ hi + lo, ties, the float64 RGB reference. \\
+\file{py/check\_files.py}, \file{py/plots.py},\newline \file{py/plots\_decoder.py} & file checks and the
+  plots of the size sweeps. \\
+\file{py/dct\_model.py}, \file{py/fht\_model.py} & the later DCT project: a 32K-point DCT-II/III on hfft's
+  16K FFT, and a real FFT through a Hartley first stage. Not part of the codec. \\
+\bottomrule
+\end{longtable}
+
+\section{What a model of a kernel contains}
+Taken from hfft and kept here:
+\begin{enumerate}
+\item A \code{DESIGN} docstring: the CTA, the warps' and lanes' work, every buffer with its layout, every
+  synchronization.
+\item The kernel's index functions, written the same way (\code{y\_slot}, \code{c\_slot},
+  \code{k\_major\_offset}, \code{tile\_row}), so a bug in a formula shows in the model first.
+\item An independent reference (Pillow, the serial encoder, float64) and an end-to-end comparison on
+  whole images, including awkward sizes (partial units, padded pitch).
+\item A wavefront count for every warp access to shared memory (\code{wavefronts()} in
+  \file{py/jpeg\_enc\_dataflow.py}, the machinery hfft's \file{dataflow\_model.py} introduced).
+\item The shared memory budget, and the worst cases (here: the largest possible block).
+\item For any mbarrier or inter-CTA protocol: a random-interleaving simulator with mutation tests, before
+  the protocol is coded. hjpg has them for the persistent step 2 and both fused encoders.
+\end{enumerate}

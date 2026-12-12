@@ -1,0 +1,19 @@
+\begin{abstract}
+We present a batched baseline JPEG encoder and decoder for the NVIDIA H100 in which the $8\times8$ block
+transform runs on the tensor cores: 64 blocks at a time are rows of a $64\times64$ GEMM issued as \wgmma, with
+the DCT, the quantization and the zigzag order folded into one constant operand that is split into two fp16
+halves so that the product is exact to well below one quantization step. Around the GEMM, the encoder colours
+and subsamples with TMA-staged tiles, codes the coefficients with one warp per block pair (ballot masks for the
+runs, a warp scan for the bit offsets) and assembles whole JFIF files on the GPU; the decoder decodes the Huffman
+streams with self-synchronizing subsequences, transforms with the same GEMM in reverse and upsamples and colours
+exactly as libjpeg. The encoder's files are byte-identical to a serial reference encoder; the decoder's samples
+equal a float64 reference within one level at exact ties and its colours equal libjpeg's integer conversion.
+Over eight image sizes from $256^2$ to $7680\times4320$, at batch 64 and quality 75 the encoder is
+2.2--$45\times$ as fast as \nvjpeg's CUDA encoder (6.61 against 14.63\,ms for 64 4K images) and 2.6--$34\times$ as
+fast as \gpujpeg, and the decoder is 1.4--$4.6\times$ as fast as the H100's hardware JPEG engines (8.96 against
+40.74\,ms for 64 4K images) and 3.0--$88\times$ as fast as \jpeggpu. A single small image is the exception: the
+hardware decodes one $256^2$ file in 0.07\,ms, we need 0.46\,ms, the latency of the serial Huffman decode in each
+subsequence. Measured negative results (two fused persistent designs, conflict-free bit writes, table-driven
+coding) show that the entropy coder's instruction count, not memory bandwidth or the tensor cores, bounds the
+encoder. The code, the models and the measurements are open source.
+\end{abstract}

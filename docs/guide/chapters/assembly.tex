@@ -1,0 +1,119 @@
+\chapter{Assembly, fusion and timing: steps 4 to 6}
+\label{ch:assembly}
+
+\section{Step 4: from unit streams to files}
+\label{sec:assembly}
+After step 3 every unit has a bit stream of known length in its own slot. Step 4 joins them into JFIF
+files. The model is \file{py/jpeg\_enc\_assembly.py}, the kernels are in \file{src/enc\_assembly.cu} (four
+launches, 31--56 registers), the API in \file{include/enc\_assembly.hpp}.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{assembly.pdf}
+\caption{Joining the unit streams of one segment (the bit lengths are an example).}
+\label{fig:assembly}
+\end{figure}
+
+\begin{description}
+\item[Segments] The whole image, or with restarts one MCU row (= one row of units; the restart interval
+  is the number of MCUs per row). Restarts at row boundaries cost about 0.1\,\% of size and make every
+  unit row an independent segment.
+\item[scan\_bits] One CTA per image: exclusive scan of the unit bit lengths over the image. A unit's bit
+  offset inside its segment is its scan value minus the scan value of the segment's first unit, so no
+  segmented scan is needed.
+\item[count] One CTA per unit: the unit's raw bytes and how many of them are 0xFF.
+\item[scan\_bytes] One CTA per image: exclusive scan of (raw + 0xFF) bytes; a unit's file offset is the
+  header length + this scan + 2 bytes per RST marker before it. Also the file size, the overflow status
+  and the header copy.
+\item[write] One CTA per unit: its stuffed bytes are built in shared memory and copied out with 16\,B
+  stores for the aligned middle, byte stores at the two ends; the segment's last unit appends RST$n$ or
+  EOI.
+\end{description}
+
+\paragraph{Who writes which byte.} Unit $u$ with bit offset $o$ and length $n$ owns the segment bytes
+$b$ with $o \le 8b < o+n$. A byte at its end that is not full takes its last bits from the next unit's
+first bits (a unit has at least 24 bits, so never from a third unit), or is padded with 1-bits at the end
+of a segment. Every byte thus has exactly one writer; no atomics are needed in global memory.
+
+\paragraph{Overflow.} A unit cannot overflow its slot (the slot is step 3's worst case). A file can
+exceed the caller's output capacity: then only its size and a status are written, and the caller can
+enlarge the buffer and rerun step 4 alone, since the unit streams are still in memory; \code{max\_bytes()}
+gives a capacity that can never overflow.
+
+\paragraph{Checks.} Test \code{encoderEnd}: the GPU writes whole JFIF files, byte-identical to the serial
+host encoder for every image and quality, with and without restarts; Pillow opens them and their PSNR is
+within 0.005\,dB of Pillow's own files; the overflow path returns status 1 and the true size and writes
+nothing. Step 4 takes 0.86\,ms of the 6.65\,ms at 4K, batch 64.
+
+\section{Step 5: the fused encoder (built twice, slower both times)}
+\label{sec:fused}
+The plan was one persistent kernel per batch with the stages of Figure~\ref{fig:timeline} running at the
+same time on different warps, so that the coefficients $Q$ never leave the SM. It was built twice; both
+versions are exact, and both are slower than the separate kernels. \code{encoder\_t} therefore runs the
+separate kernels by default (b77502b); the fused kernel stays as an option.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{timeline_plan.pdf}
+\caption{The overlap the fused encoder aimed for; durations are invented. Once the pipeline is full the
+slowest stage sets the rate.}
+\label{fig:timeline}
+\end{figure}
+
+\begin{description}
+\item[First design] \file{src/enc\_fused\_wgmma.cu}, model \file{py/jpeg\_enc\_fused.py}: producer warp,
+  transform warpgroup, one entropy warpgroup. Its mbarrier protocol was checked by the random-interleaving
+  simulator first (13 mutations caught). 195\,KB of shared memory left room for one entropy warpgroup per
+  SM: 18.8\,ms at 4K, about 1.5$\times$ slower than the separate kernels, later 14.5\,ms.
+\item[Second design] Model \file{py/jpeg\_enc\_fused2.py}: one transform warpgroup, three entropy
+  warpgroups and the producer warp; the coefficients overwrite their own A tiles in four A/Q slots, so $Q$
+  stays in shared memory (203.7\,KB, 84 registers, 14 mutations caught). 4K batch 64 at q75: 7.61\,ms
+  against 6.66\,ms for the separate kernels (job 442430).
+\end{description}
+
+\paragraph{Why fusion loses.} Both the transform (step 2) and the coder (step 3) are bound by instruction
+issue, not by memory. Fusion saves only the round trip of $Q$ through L2/HBM, which the separate kernels
+hide anyway, and it costs occupancy: the separate step 3 runs 6 CTAs per SM, the fused kernel has to share
+one SM's shared memory between both stages. See also Chapter~\ref{ch:lessons}.
+
+\section{Step 6: results}
+\label{sec:results}
+\file{tst/benchmark.cpp} times hjpg (separate and fused) against \nvjpeg's CUDA encoder and GPUJPEG
+0.28.0 on the same RGB input, alternating runs with hfft's cool-down protocol (the GPU clock is not
+locked); timed builds have no clock stamps. \file{py/plots.py} writes \file{data/h100/size\_sweep.csv}
+(jobs 442439, 442456); Figure~\ref{fig:sweep_encoder} is drawn from it.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{sweep_encoder.pdf}
+\caption{Encoder throughput over image size at q75 (left: batch 1 and 64) and hjpg's speedup over
+\nvjpeg (right). From \file{data/h100/size\_sweep.csv}.}
+\label{fig:sweep_encoder}
+\end{figure}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+size, batch 64, q75 & hjpg & \nvjpeg CUDA & speedup \\
+\midrule
+$256^2$     & 0.139\,ms (30\,Gpix/s)  & 6.47\,ms  & 46.7$\times$ \\
+$512^2$     & 76\,Gpix/s              &           & 28.5$\times$ \\
+1024$\times$768 & 91\,Gpix/s          &           & 11.7$\times$ \\
+1080p       & 1.65\,ms (80\,Gpix/s)   & 7.81\,ms  & 4.7$\times$ \\
+1440p       & 100\,Gpix/s             &           & 3.9$\times$ \\
+4K          & 6.65\,ms (80\,Gpix/s)   & 14.50\,ms & 2.2$\times$ \\
+\bottomrule
+\end{tabular}
+\caption{Key numbers of the size sweep. At batch 1 hjpg is 1.5--2.0$\times$ \nvjpeg (8K: 1.6$\times$).}
+\label{tab:sweep_encoder}
+\end{table}
+
+\begin{itemize}
+\item \nvjpeg has a large fixed cost per batch; small images show it most.
+\item GPUJPEG is 0.64--0.89$\times$ \nvjpeg from 1024$\times$768 up and 1.1--1.3$\times$ at $256^2$ and
+  $512^2$. It has no batch API (images are encoded one after another) and allocates on its first call,
+  so the benchmark's untimed warm-up calls keep that out of the timing.
+\item At 4K, batch 64, the encoder's 6.65\,ms split as step 2 about 2.5\,ms, step 3 about 3.4\,ms, step
+  4 0.86\,ms. Steps 2 and 3 are issue-bound (Chapters~\ref{ch:encoder} and \ref{ch:entropy}).
+\end{itemize}

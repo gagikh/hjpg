@@ -1,0 +1,36 @@
+\section{Introduction}
+JPEG~\cite{wallace1992,t81,pennebaker1993} is still the format in which most photographs are stored, served and
+fed to vision models, and data centres encode and decode it in bulk: training pipelines decode millions of
+images per epoch, and services re-encode thumbnails and previews by the batch. On a GPU both directions are
+usually served by \nvjpeg~\cite{nvjpeg}. The H100 has dedicated hardware JPEG decoders (NVJPG engines) but no
+hardware encoder~\cite{hopperguide}; its JPEG encoder runs on the CUDA cores, and its CUDA decode paths are an
+order of magnitude slower than the engines.
+
+The arithmetic of JPEG is a small dense linear map per $8\times8$ block: the two-dimensional DCT is the
+$64\times64$ matrix $C\otimes C$~\cite{ahmed1974}, and quantization and the zigzag order are a diagonal scaling
+and a permutation of its rows. Fast DCT algorithms~\cite{arai1988,loeffler1989} minimise multiplications, which
+is what CPUs and DSPs needed; on a GPU with tensor cores the opposite trade is attractive: do the full
+$64\times64$ product, four thousand multiply-adds per block, as a GEMM, and keep the CUDA cores free for the
+parts that do not map to matrices. That leaves the hard part of JPEG where it always was: the Huffman code is a
+serial bit stream whose symbol boundaries are known only after decoding the symbols before them.
+
+Our earlier work on the H100~\cite{hfft2026} ran FFT stages as tensor-core GEMMs from shared memory with TMA
+transfers and warp specialization. This paper applies the same machinery to a whole codec and asks where the time
+goes once the transform is nearly free. The contributions are:
+\begin{itemize}
+\item The block DCT, quantization and zigzag order (encoder) and dequantization and inverse DCT (decoder) as one
+  \wgmma GEMM with a constant operand per quantization table, split into two fp16 halves; the encoder's
+  coefficients round as a float64 transform would, except at exact ties, and the decoder's samples differ from
+  float64 by at most one level on 724 of $2.8\times10^8$ samples (Sections~\ref{sec:design},~\ref{sec:kernels}).
+\item A complete GPU encoder: TMA-staged colour conversion and subsampling into the GEMM's operand tiles, a warp
+  entropy coder that codes a block in 280 warp instructions without a serial loop, and an on-GPU assembly of
+  JFIF files with byte stuffing and optional restart markers; its output is byte-identical to a serial encoder.
+\item A complete GPU decoder for any baseline JPEG: self-synchronizing Huffman decoding~\cite{weissenberger2018,
+  weissenberger2021} with a subsequence length chosen from the batch, the transform GEMM in reverse, and libjpeg's
+  fancy upsampling and integer colour conversion~\cite{libjpegturbo}.
+\item Measurements over eight image sizes, batches 1, 16 and 64 and two qualities against \nvjpeg (CUDA encoder,
+  hardware and CUDA decoders), \gpujpeg~\cite{gpujpeg,holub2013} and \jpeggpu~\cite{jpeggpu}, with the measured
+  designs that lost (Section~\ref{sec:negative}).
+\end{itemize}
+The code, the Python models every kernel was checked against, and all logs are available at
+\url{https://github.com/gagikh/hjpg}.

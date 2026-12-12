@@ -1,0 +1,85 @@
+\chapter{About this guide}
+
+hjpg is a batched baseline JPEG encoder and decoder for the NVIDIA H100. Its central idea is
+that the part of JPEG that costs arithmetic, the $8\times8$ discrete cosine transform followed by
+quantization, is \emph{one matrix product}: every block is a row of 64 numbers, and multiplying the rows
+by one fixed $64\times64$ matrix gives the quantized coefficients, already in the order the entropy coder
+reads them. That product runs on the tensor cores with \wgmma, fed by TMA, in fp16 with a two-term
+(``hi + lo'') split of the matrix that makes it as exact as float64 for every coefficient except exact
+ties. Everything around it (colour conversion, subsampling, Huffman coding, assembly of the file) is
+arranged so that the data stays in shared memory and every access is at its minimum number of bank
+wavefronts, as in the earlier projects hfft and gemm. The code was inspired by hfft, the
+half-precision FFTs as tensor-core GEMMs on the H100~\cite{hfft}: its conventions, its Hopper helpers and
+its way of working (models first, step-by-step tests on the cluster) are carried over.
+
+On the H100 the encoder is 2.2$\times$ as fast as \nvjpeg's CUDA encoder on 4K images (batch 64,
+quality 75: 6.65 against 14.50\,ms, 80\,Gpixel/s), 4.7$\times$ on 1080p and up to 47$\times$ on small
+images, writing files of the same size and quality; the decoder is 2.5--3.5$\times$ as fast as the H100's
+JPEG hardware engines from 1024x768 up at batch 64 (Section~\ref{sec:results}, Chapter~\ref{ch:decoder}).
+
+\paragraph{Where it is used.} The intended use is AI training and inference. A model consumes a batch
+of images and produces a batch of output images. These live in GPU memory and are decoded from or
+encoded to JPEG as a batch, without a trip through the CPU. For example, a training loader decodes a batch
+of JPEG files, and a generative model's output batch is encoded to JPEG files before it is stored or sent.
+This is why hjpg is built for batches. Many images in one launch fill the GPU, and the fixed cost of
+\nvjpeg per batch is what hjpg's speedups at small image sizes come from. Single images work too, but they
+are not the target (batch 1 is 1.5--2$\times$ \nvjpeg for the encoder).
+
+This guide explains JPEG itself (Chapters~\ref{ch:jpeg}--\ref{ch:decode}), the transform as a GEMM and
+its precision (Chapters~\ref{ch:gemm}--\ref{ch:precision}), the Hopper features the code uses
+(Chapter~\ref{ch:hopper}), and the encoder as it is built step by step, with its results (Chapters~\ref{ch:encoder}--%
+\ref{ch:assembly}), the decoder (Chapter~\ref{ch:decoder}), the repository, the models, the
+tests and the lessons (Chapters~\ref{ch:repo}--\ref{ch:lessons}).
+
+\section*{Status at the time of writing}
+\begin{center}\small
+\begin{tabular}{@{}lp{5.0cm}p{7.4cm}@{}}
+\toprule
+Step & What & Status \\
+\midrule
+1 & transform GEMM, one tile & on H100: split flips 0, max error $2.3\cdot10^{-4}$ step (job 442010) \\
+2 & unit kernel: TMA, edges, colour, 4:2:0, GEMM & on H100: bad blocks 0, flips 0; now persistent and pipelined \\
+3 & warp entropy coding & on H100: every unit bit-exact against the serial encoder (job 442077) \\
+4 & assembly (offsets, stuffing, headers) & on H100: files byte-identical to the serial encoder, open in Pillow \\
+5 & fused persistent encoder & on H100: byte-identical; slower than the separate kernels (7.6 / 6.7\,ms) \\
+6 & timing against \nvjpeg and GPUJPEG & size sweep 256$^2$..8K, batch 1/16/64 (job 442439) \\
+D0--D1 & decoder models: serial, self-sync & equal to the serial decoder on 104 files \\
+D2 & GPU Huffman decoder (self-sync) & on H100: 168 mixed files, 4.44\,M blocks, 0 bad (job 442484) \\
+D3 & dequantization + IDCT on \wgmma, colour & on H100: planes = float64 except ties, RGB exact (job 442493) \\
+D4 & timing against \nvjpeg and jpeggpu & size sweep; 2.5--3.5$\times$ the NVJPG hardware at batch 64 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Where the guide describes something that is not code yet, it says so in a box headed
+\textcolor{guess}{\textbf{Plan, not code yet}}; a number or claim that nobody has measured is in orange
+and marked \guess{like this}.
+
+\section*{Who should read what}
+\begin{description}
+\item[Readers new to JPEG] start with Chapter~\ref{ch:words} (the words we use) and read
+  Chapters~\ref{ch:jpeg}--\ref{ch:decode} in order: every stage of the codec is shown on one real block of
+  the test picture, down to the bits.
+\item[Readers who know JPEG but not the GPU side] read Chapter~\ref{ch:gemm} (why the DCT is one GEMM),
+  Chapter~\ref{ch:precision} (why fp16 needs the hi + lo split, and what is left), Chapter~\ref{ch:hopper}
+  (for the full story of \wgmma, TMA and mbarriers see hfft's guide, Chapter ``Programming the Hopper
+  features''), then follow the step 2 kernel in Chapter~\ref{ch:encoder} with \file{src/enc\_unit\_wgmma.cu}
+  open next to it.
+\item[Developers] who will change or extend the code: Chapter~\ref{ch:repo} (layout and build),
+  Chapter~\ref{ch:models} (the model you update first), Chapter~\ref{ch:testing} (how each step is
+  checked on the cluster) and Chapter~\ref{ch:lessons}.
+\end{description}
+
+\section*{Conventions}
+\begin{itemize}
+\item JPEG means baseline sequential JPEG (ITU-T T.81, process ``baseline DCT''), 8-bit samples, Huffman
+  coding, JFIF container. Section numbers like ``Annex K'' refer to T.81.
+\item ``Quality'' is the IJG (libjpeg, Pillow) quality 1..100 that scales the Annex K tables.
+\item $C$ is the orthonormal $8\times8$ DCT-II matrix, $C[u][r] = c_u\cos\bigl(\pi(2r+1)u/16\bigr)$ with
+  $c_0=\sqrt{1/8}$, $c_{u>0}=\sqrt{2/8}$; $\otimes$ is the Kronecker product.
+\item ``$a \gg b$'', ``$a \,\&\, b$'', ``$\oplus$'' are shift, bitwise and, exclusive or; 1\,KB $=1024$\,B.
+\item File names are relative to the repository root. Code excerpts are shortened where marked
+  \code{...}.
+\item Every figure is drawn by \file{docs/guide/tools/make\_figures.py} from the repository's own data
+  (the test picture of \file{app/jpeg\_model.py}, the tables Pillow writes, \file{py/*.json},
+  \file{data/h100/*.log}); the example block is luma block (32, 25) of the test picture at quality 75.
+\end{itemize}

@@ -1,0 +1,88 @@
+{
+ "smem": {
+  "layout": [
+   {
+    "name": "staging x 2 (TMA box 16 x 1536 B)",
+    "offset": 0,
+    "bytes": 49152
+   },
+   {
+    "name": "A / Q (3 tiles, 128 B swizzle)",
+    "offset": 49152,
+    "bytes": 24576
+   },
+   {
+    "name": "B (luma hi, lo, chroma hi, lo)",
+    "offset": 73728,
+    "bytes": 32768
+   },
+   {
+    "name": "barriers full[2], empty[2]",
+    "offset": 106496,
+    "bytes": 64
+   },
+   {
+    "name": "dc[192] int16",
+    "offset": 106560,
+    "bytes": 384
+   }
+  ],
+  "total": 107968,
+  "ctas_per_sm": 2
+ },
+ "layouts": {
+  "a_is_tma_swizzle": true,
+  "q_word_is_tma_swizzle": true
+ },
+ "schedule": [
+  {
+   "units": 16,
+   "ctas": 16,
+   "units_per_cta_min": 1,
+   "units_per_cta_max": 1,
+   "tail_efficiency": 1.0
+  },
+  {
+   "units": 2048,
+   "ctas": 264,
+   "units_per_cta_min": 7,
+   "units_per_cta_max": 8,
+   "tail_efficiency": 0.9696969696969697
+  },
+  {
+   "units": 272,
+   "ctas": 264,
+   "units_per_cta_min": 1,
+   "units_per_cta_max": 2,
+   "tail_efficiency": 0.5151515151515151
+  },
+  {
+   "units": 17408,
+   "ctas": 264,
+   "units_per_cta_min": 65,
+   "units_per_cta_max": 66,
+   "tail_efficiency": 0.9990817263544536
+  },
+  {
+   "units": 69120,
+   "ctas": 264,
+   "units_per_cta_min": 261,
+   "units_per_cta_max": 262,
+   "tail_efficiency": 0.9993060374739764
+  }
+ ],
+ "mutations_caught": {
+  "no_empty_wait": true,
+  "empty_parity": true,
+  "no_full_wait": true,
+  "full_parity": true,
+  "early_release": true,
+  "empty_count_2": true,
+  "wrong_slot": true,
+  "no_store_wait": true,
+  "wait_read_1": true,
+  "no_final_wait": true
+ },
+ "registers_available": 200,
+ "all_ok": true
+}

@@ -1,0 +1,29 @@
+\section{Discussion and limitations}
+\label{sec:discussion}
+\paragraph{Where the time goes.} Once the transform is a GEMM, neither the tensor cores nor memory bandwidth limit
+the codec. The encoder moves 1.6\,GB of RGB for 64 4K images in 6.6\,ms, less than a tenth of what HBM3 could carry, and
+its largest step is the entropy coder at about 280 warp instructions per block. The decoder's large batches are
+bounded by its Huffman passes and its colour kernel, its small ones by the latency of a serial decode of a
+subsequence. Further gains need a different entropy scheme rather than tuning: optimised tables would shorten the
+streams but need a counting pass; for the decoder, gap arrays written by our own encoder~\cite{yamamoto2020} or
+restart markers would remove the sync passes for files we produce.
+
+\paragraph{Small images.} The hardware engines decode one small file in 70\,$\mu$s; our decoder needs at least
+three serial passes over 1024 bits plus launches and a host round trip, about 0.45\,ms. For single small images the
+engines remain the better choice, and an application can route by size.
+
+\paragraph{Scope.} The encoder handles same-size batches of 4:2:0 baseline JPEG with the standard tables and one
+quality per batch; 4:4:4, optimised tables and mixed sizes are not implemented. The decoder accepts any baseline
+file and mixed batches by design, but our measurements use same-size batches of 4:2:0 files without restart
+markers; progressive and arithmetic-coded JPEG are out of scope. The decoder's header parse runs on the host and is
+not timed (19\,ms for 64 1080p files, more than the decode itself). TODO(Gagik): decide whether to move the parse
+to the GPU or state it as a limitation only.
+
+\paragraph{Accuracy.} Our encoder rounds as a float64 transform does, which matches libjpeg's float DCT path rather
+than its default integer DCT; files differ from libjpeg's in single coefficients but have the same PSNR and size.
+The decoder's colours follow libjpeg's integer conversion and fancy upsampling exactly, given the planes; \nvjpeg
+upsamples differently.
+
+\paragraph{Measurement.} The clock is not locked; the protocol and best-of-three rounds reduce, but do not remove,
+the effect of boost clocks. All 21 jobs of the full rerun ran on one node. TODO(data): repeated rounds on other
+nodes and days, as for hfft.

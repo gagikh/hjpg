@@ -1,0 +1,35 @@
+\section{Methodology}
+\label{sec:methodology}
+\paragraph{System.} All measurements ran on NVIDIA H100 80GB HBM3 (SXM, 132 SMs) nodes of a Slurm cluster, one GPU
+per job, driver 580.105.08, CUDA runtime 13.1 and \nvjpeg 13.0.2. The code was built with CUDA 13.1 for
+\texttt{sm\_90a}. The GPU clock is not locked on these nodes (up to 1980\,MHz); we therefore follow the cool-down
+protocol of our earlier work~\cite{hfft2026}: before each series an operation idles for one second, then runs two
+untimed calls and at least 200\,ms of untimed calls, then a timed series (20 calls for the encoder, 10 for the
+decoder) whose median is the round's time. Operations alternate, three rounds each, and we report the best
+round. The full rerun behind every table and figure used one build of the code and 21 jobs, all of which ran on the same
+node, plus one repeated job for a configuration that hit the time limit. TODO(Gagik): node models, CPU, and
+whether to add repeated runs on other days as hfft's reproducibility section does.
+
+\paragraph{Images and operations.} The pictures are synthetic: smooth gradients, sinusoids and Gaussian noise
+(seed 7), harder to compress than photographs, in eight sizes from $256\times256$ to $7680\times4320$, batches of
+1, 16 and 64 equal-size images, qualities 75 and 95. The encoder's input is interleaved RGB in device memory and
+its output is complete JFIF files in device memory, 4:2:0, standard Huffman tables; \nvjpeg's CUDA encoder
+(\texttt{nvjpegEncodeImage} per image, the same settings) and \gpujpeg 0.28 (one image per call) encode the same
+pictures. The decoder's inputs are the files \nvjpeg's encoder writes for the same pictures (4:2:0, no restart
+markers), and every decoder is measured at two outputs. To interleaved RGB: ours (files in device memory), \nvjpeg's
+hardware engines (batched API) and its CUDA backends (batched, GPU and hybrid; we report the best), and \jpeggpu
+followed by our colour kernel, since \jpeggpu has no colour stage (its time to the planes plus our colour kernel's
+time on the same planes). To the Y, Cb and Cr planes at the file's sampling: ours without the colour kernel,
+\nvjpeg's hardware and batched CUDA paths with \texttt{NVJPEG\_OUTPUT\_YUV}, and \jpeggpu. \nvjpeg reads the files
+from host memory, as its API requires; copying them to the device first would add about 0.5\,ms to our time at 64
+1080p files. \jpeggpu~\cite{jpeggpu} decodes each file with its own decoder object, one after another. The host's
+header parse of our decoder is not timed (19\,ms for 64 1080p files).
+
+\paragraph{Correctness.} Every timed configuration is checked once. The encoder's files are compared byte for
+byte with a serial encoder (Python and C++) in the unit tests, which cover qualities 50, 75, 95 and 100 with and
+without restart markers, partial MCUs and padded pitches; compared with Pillow on a $1920\times1080$ photograph the
+files have the same PSNR within 0.02\,dB and are 0.1--0.6\,\% smaller. The decoder's planes are compared with a
+float64 inverse transform on 168 files (283 million samples: 724 differ by one level, all at exact ties), its RGB
+with a host implementation of libjpeg's upsampling and colour conversion applied to the same planes (exact).
+Against \nvjpeg's RGB the largest difference is 66 levels and the PSNR at least 39.6\,dB, since \nvjpeg upsamples the
+chroma differently. \jpeggpu's planes agree with float64 within one level.

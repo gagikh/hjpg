@@ -1,0 +1,8 @@
+\section*{Side note: batch layout}
+The encoder takes a batch of equal-size images, interleaved RGB with a common pitch that is a multiple of 16
+bytes, as consecutive images in one buffer; the batch is the third dimension of the TMA tensor map. Each image's
+file is written into its own slot of a byte buffer with a size per image. Different sizes would need one tensor
+map per size class and a scan over the images' unit counts to index the work; the entropy and assembly steps
+already work per unit and per image. The decoder takes a list of files of any sizes and writes each image's RGB at
+its own offset; its kernels index work by a scan over the files' subsequence counts, so mixed batches need no
+change, though we have not measured them.

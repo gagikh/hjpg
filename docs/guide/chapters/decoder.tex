@@ -1,0 +1,109 @@
+\chapter{The decoder on the GPU}
+\label{ch:decoder}
+
+The decoder was built in five steps, D0 to D4, each with its model first, as for the encoder.
+Figure~\ref{fig:decoder_plan} shows what runs: a host parse, then six kernels. The GEMM and the colour
+stage mirror the encoder; the Huffman stage is the new work.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{decoder_plan.pdf}
+\caption{The decoder as built (D2 + D3): six kernels after the host parse.}
+\label{fig:decoder_plan}
+\end{figure}
+
+\section{D0: the reference model}
+\file{py/jpeg\_dec\_model.py} is a serial baseline decoder in numpy: parse, Huffman, dequantize, IDCT,
+fancy upsampling, colour. On 160 files the decoded coefficients re-encode to the same bytes, and the
+pixels are within 3 levels of Pillow (which uses libjpeg's integer IDCT).
+
+\section{D1: self-synchronizing Huffman decoding, modelled}
+\file{py/jpeg\_dec\_entropy.py} models the parallel decoder of Weißenberger and
+Schmidt~\cite{ws21}: the stream is cut into subsequences of $S$ bits; each is decoded speculatively from
+its first bit and continues into the next one until its state agrees with what the next subsequence's own
+decoder found there (Figure~\ref{fig:selfsync}); a scan of the symbol counts then gives every
+subsequence its output position, and a second pass writes the coefficients. On 104 files the output
+equals the serial decoder.
+
+\paragraph{Block phase is what slows sync in 4:2:0.} Sync needs the bit position \emph{and} the decoder
+state: which table (DC or AC, luma or chroma) and which block of the MCU comes next. Measured on photos
+at q75 (mean / p99 bits until sync): grey 88 / 279, 4:4:4 106 / 368, but 4:2:0 1440 / 6737. Bit position
+and coefficient index sync in 70--90 bits; what takes long is the block phase, the place in the
+Y Y Y Y Cb Cr cycle, since two luma blocks look alike to the decoder. With the right phase given, 4:2:0
+syncs in 68 / 110 / 399 bits. q100 is pathological. \guess{why: long codes and few EOBs} With $S = 8192$ one or two
+sync passes suffice, at 1.14--1.26$\times$ the serial work.
+
+\section{D2: the Huffman kernels}
+\file{src/dec\_entropy.cu} (API \file{include/dec\_entropy.hpp}), test \code{entropyDecode}. Five kernels:
+\begin{description}
+\item[unstuff] removes the 0x00 after each 0xFF and splits at RST markers.
+\item[pass1] decodes each subsequence from its start and keeps 8 checkpoints of its state.
+\item[sync] continues across subsequence ends until the states agree; repeated while any exit changes.
+\item[scan] prefix sums of the symbol and block counts, and of the DC differences per component.
+\item[output] decodes again from the synced start and writes the coefficients in the GEMM's layout.
+\end{description}
+Job 442484 decoded 168 mixed files (\nvjpeg's 4:4:4, 4:2:2, 4:2:0 and grey at q50/75/95 with standard
+and optimized tables and restarts; hjpg's own q50..100), 4.44\,M blocks, none wrong. At $S = 8192$ there
+were 30\,501 subsequences; the sync passes changed 180, then 7, then 0 exits. 31\,MB took 5.8\,ms. Not
+tuned yet: the tables are read through L1, and there is a 144\,B stack spill.
+
+\paragraph{Adaptive $S$} (ab81ee5). Small files have too few subsequences at $S = 8192$ to fill the GPU,
+large files want few syncs. $S$ is now chosen from the batch's total stream size: below 1\,MB 1024 bits,
+below 32\,MB 2048 bits, else 8192 bits. $256^2\times1$ went from 1.41 to 0.74\,ms, 1080p$\times$1 from
+2.30 to 1.05\,ms (level with the hardware decoder), 1080p$\times$64 from 4.25 to 3.71\,ms. A bit buffer
+in registers was also tried; it gained nothing and was dropped.
+
+\section{D3: the transform}
+\file{py/jpeg\_dec\_transform.py}, \file{src/dec\_transform\_wgmma.cu} (API
+\file{include/dec\_transform.hpp}), test \code{decoderEnd}. $X = Q\,B'$ with
+$B' = \mathrm{diag}(q)\,(C\otimes C)$, the same \code{m64n64k16} and operand layout as the encoder, then
+fancy upsampling and colour conversion to RGB.
+\begin{itemize}
+\item $B'$ alone in fp16 puts about 1 sample in 1000 off by one level.
+\item With the \hilo split only ties differ: 724 of 283\,200\,960 samples, all exact halves where the
+  float64 reference rounds the other way. RGB output is exact. 69\,652 tiles took 1.43\,ms (job 442493).
+\item The float64 reference itself had to snap $X$ to multiples of $2^{-20}$ before rounding, or its own
+  rounding errors made ties fall either way.
+\end{itemize}
+
+\section{D4: results}
+\file{tst/decoder\_bench.cpp} and \file{py/plots\_decoder.py} write \file{data/h100/decoder\_sweep.csv}
+(jobs 442500--442508), drawn in Figure~\ref{fig:sweep_decoder}. The strongest baseline is \nvjpeg on the
+H100's NVJPG hardware engines; \nvjpeg's CUDA paths are 8--50$\times$ slower than that.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{sweep_decoder.pdf}
+\caption{Decoder throughput over image size at q75 (left) and hjpg's speedup over \nvjpeg's hardware
+decoder (right). From \file{data/h100/decoder\_sweep.csv}.}
+\label{fig:sweep_decoder}
+\end{figure}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+size, batch 64, q75 & hjpg & \nvjpeg hardware & speedup \\
+\midrule
+$256^2$ & 1.04\,ms & 0.92\,ms & 0.9$\times$ \\
+1080p   & 3.71\,ms & 10.49\,ms & 2.8$\times$ \\
+4K      & 11.8\,ms & 40.7\,ms & 3.5$\times$ \\
+8K      & 64.0\,ms & 162\,ms & 2.5$\times$ \\
+\bottomrule
+\end{tabular}
+\caption{Key decoder numbers, GPU time without the host parse.}
+\label{tab:sweep_decoder}
+\end{table}
+
+\begin{itemize}
+\item From 1024$\times$768 up at batch 64 hjpg is 2.5--3.5$\times$ the hardware decoder.
+\item Against jpeggpu~\cite{jpeggpu} (planes output, commit 3ae7ac0, jobs 442525--442528): at batch 1
+  jpeggpu is 1.2--2$\times$ faster; at batch 16 hjpg is 2.7--10$\times$ faster, at batch 64
+  2.3--35$\times$ (1080p$\times$64: 3.0 against 81\,ms).
+\item RGB differs from the hardware decoder by up to 66 levels at chroma edges, PSNR $\ge$ 39.6\,dB:
+  the two use different chroma upsampling.
+\end{itemize}
+
+\paragraph{Open items.} The host parse is not competitive: 19\,ms for 64 1080p files and 578\,ms for 64
+8K files, more than the GPU work; it should move to the GPU or at least to many threads. At batch 1 the
+Huffman kernels are latency-bound (five launches and the sync passes), and the D2 kernels are untuned.

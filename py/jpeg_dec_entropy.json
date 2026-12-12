@@ -1,0 +1,7361 @@
+{
+ "photo": "ref.png",
+ "files": 104,
+ "exact": 104,
+ "summary": {
+  "gpu_420": {
+   "files": 8,
+   "sync_bits_mean": 4751.4,
+   "sync_bits_max": 101931,
+   "sync_codewords_mean": 755.4,
+   "never": 12,
+   "per_S": {
+    "256": {
+     "unsynced_share": 0.9361,
+     "passes_max": 1306,
+     "work_ratio_mean": 1.965
+    },
+    "512": {
+     "unsynced_share": 0.875,
+     "passes_max": 449,
+     "work_ratio_mean": 1.903
+    },
+    "1024": {
+     "unsynced_share": 0.7623,
+     "passes_max": 126,
+     "work_ratio_mean": 1.808
+    },
+    "2048": {
+     "unsynced_share": 0.6168,
+     "passes_max": 79,
+     "work_ratio_mean": 1.667
+    },
+    "4096": {
+     "unsynced_share": 0.4555,
+     "passes_max": 35,
+     "work_ratio_mean": 1.505
+    }
+   }
+  },
+  "pil_420": {
+   "files": 12,
+   "sync_bits_mean": 1427.4,
+   "sync_bits_max": 23850,
+   "sync_codewords_mean": 264.4,
+   "never": 3,
+   "per_S": {
+    "256": {
+     "unsynced_share": 0.863,
+     "passes_max": 186,
+     "work_ratio_mean": 1.846
+    },
+    "512": {
+     "unsynced_share": 0.7506,
+     "passes_max": 75,
+     "work_ratio_mean": 1.76
+    },
+    "1024": {
+     "unsynced_share": 0.5534,
+     "passes_max": 24,
+     "work_ratio_mean": 1.637
+    },
+    "2048": {
+     "unsynced_share": 0.322,
+     "passes_max": 11,
+     "work_ratio_mean": 1.475
+    },
+    "4096": {
+     "unsynced_share": 0.1181,
+     "passes_max": 6,
+     "work_ratio_mean": 1.302
+    }
+   }
+  },
+  "pil_420_opt": {
+   "files": 12,
+   "sync_bits_mean": 2264.5,
+   "sync_bits_max": 51025,
+   "sync_codewords_mean": 464.8,
+   "never": 25,
+   "per_S": {
+    "256": {
+     "unsynced_share": 0.8733,
+     "passes_max": 199,
+     "work_ratio_mean": 1.852
+    },
+    "512": {
+     "unsynced_share": 0.8196,
+     "passes_max": 110,
+     "work_ratio_mean": 1.777
+    },
+    "1024": {
+     "unsynced_share": 0.7307,
+     "passes_max": 74,
+     "work_ratio_mean": 1.687
+    },
+    "2048": {
+     "unsynced_share": 0.5788,
+     "passes_max": 26,
+     "work_ratio_mean": 1.557
+    },
+    "4096": {
+     "unsynced_share": 0.3522,
+     "passes_max": 12,
+     "work_ratio_mean": 1.387
+    }
+   }
+  },
+  "pil_422": {
+   "files": 12,
+   "sync_bits_mean": 575.5,
+   "sync_bits_max": 14033,
+   "sync_codewords_mean": 109.2,
+   "never": 6,
+   "per_S": {
+    "256": {
+     "unsynced_share": 0.7117,
+     "passes_max": 98,
+     "work_ratio_mean": 1.713
+    },
+    "512": {
+     "unsynced_share": 0.5219,
+     "passes_max": 35,
+     "work_ratio_mean": 1.553
+    },
+    "1024": {
+     "unsynced_share": 0.3248,
+     "passes_max": 14,
+     "work_ratio_mean": 1.385
+    },
+    "2048": {
+     "unsynced_share": 0.154,
+     "passes_max": 8,
+     "work_ratio_mean": 1.239
+    },
+    "4096": {
+     "unsynced_share": 0.039,
+     "passes_max": 4,
+     "work_ratio_mean": 1.136
+    }
+   }
+  },
+  "pil_422_opt": {
+   "files": 12,
+   "sync_bits_mean": 1053.2,
+   "sync_bits_max": 43059,
+   "sync_codewords_mean": 222.0,
+   "never": 17,
+   "per_S": {
+    "256": {
+     "unsynced_share": 0.7591,
+     "passes_max": 145,
+     "work_ratio_mean": 1.717
+    },
+    "512": {
+     "unsynced_share": 0.6429,
+     "passes_max": 80,
+     "work_ratio_mean": 1.576
+    },
+    "1024": {
+     "unsynced_share": 0.5052,
+     "passes_max": 42,
+     "work_ratio_mean": 1.429
+    },
+    "2048": {
+     "unsynced_share": 0.3704,
+     "passes_max": 18,
+     "work_ratio_mean": 1.296
+    },
+    "4096": {
+     "unsynced_share": 0.22,
+     "passes_max": 9,
+     "work_ratio_mean": 1.195
+    }
+   }
+  },
+  "pil_444": {
+   "files": 12,
+   "sync_bits_mean": 383.2,
+   "sync_bits_max": 13150,
+   "sync_codewords_mean": 74.5,
+   "never": 3,
+   "per_S": {
+    "256": {
+     "unsynced_share": 0.6197,
+     "passes_max": 83,
+     "work_ratio_mean": 1.556
+    },
+    "512": {
+     "unsynced_share": 0.45,
+     "passes_max": 30,
+     "work_ratio_mean": 1.39
+    },
+    "1024": {
+     "unsynced_share": 0.2889,
+     "passes_max": 14,
+     "work_ratio_mean": 1.26
+    },
+    "2048": {
+     "unsynced_share": 0.134,
+     "passes_max": 7,
+     "work_ratio_mean": 1.164
+    },
+    "4096": {
+     "unsynced_share": 0.0277,
+     "passes_max": 4,
+     "work_ratio_mean": 1.093
+    }
+   }
+  },
+  "pil_444_opt": {
+   "files": 12,
+   "sync_bits_mean": 709.5,
+   "sync_bits_max": 33416,
+   "sync_codewords_mean": 158.5,
+   "never": 6,
+   "per_S": {
+    "256": {
+     "unsynced_share": 0.6743,
+     "passes_max": 125,
+     "work_ratio_mean": 1.571
+    },
+    "512": {
+     "unsynced_share": 0.5645,
+     "passes_max": 45,
+     "work_ratio_mean": 1.432
+    },
+    "1024": {
+     "unsynced_share": 0.4466,
+     "passes_max": 24,
+     "work_ratio_mean": 1.31
+    },
+    "2048": {
+     "unsynced_share": 0.3208,
+     "passes_max": 14,
+     "work_ratio_mean": 1.213
+    },
+    "4096": {
+     "unsynced_share": 0.1646,
+     "passes_max": 10,
+     "work_ratio_mean": 1.14
+    }
+   }
+  },
+  "pil_gray": {
+   "files": 12,
+   "sync_bits_mean": 328.5,
+   "sync_bits_max": 13717,
+   "sync_codewords_mean": 59.1,
+   "never": 2,
+   "per_S": {
+    "256": {
+     "unsynced_share": 0.4485,
+     "passes_max": 41,
+     "work_ratio_mean": 1.482
+    },
+    "512": {
+     "unsynced_share": 0.3293,
+     "passes_max": 22,
+     "work_ratio_mean": 1.327
+    },
+    "1024": {
+     "unsynced_share": 0.2053,
+     "passes_max": 11,
+     "work_ratio_mean": 1.218
+    },
+    "2048": {
+     "unsynced_share": 0.0832,
+     "passes_max": 6,
+     "work_ratio_mean": 1.138
+    },
+    "4096": {
+     "unsynced_share": 0.0144,
+     "passes_max": 3,
+     "work_ratio_mean": 1.079
+    }
+   }
+  },
+  "pil_gray_opt": {
+   "files": 12,
+   "sync_bits_mean": 334.7,
+   "sync_bits_max": 12272,
+   "sync_codewords_mean": 64.1,
+   "never": 2,
+   "per_S": {
+    "256": {
+     "unsynced_share": 0.4567,
+     "passes_max": 52,
+     "work_ratio_mean": 1.467
+    },
+    "512": {
+     "unsynced_share": 0.3437,
+     "passes_max": 26,
+     "work_ratio_mean": 1.319
+    },
+    "1024": {
+     "unsynced_share": 0.2236,
+     "passes_max": 13,
+     "work_ratio_mean": 1.213
+    },
+    "2048": {
+     "unsynced_share": 0.1129,
+     "passes_max": 6,
+     "work_ratio_mean": 1.138
+    },
+    "4096": {
+     "unsynced_share": 0.0262,
+     "passes_max": 3,
+     "work_ratio_mean": 1.08
+    }
+   }
+  }
+ },
+ "rows": [
+  {
+   "file": "pil_synthetic_444_q50",
+   "bytes": 14296,
+   "segments": 1,
+   "bits": 105746,
+   "symbols": 24761,
+   "sync": {
+    "starts": 103,
+    "never": 0,
+    "bits_mean": 127.2,
+    "bits_p50": 58,
+    "bits_p99": 549,
+    "bits_max": 559,
+    "codewords_mean": 23.2,
+    "codewords_max": 106,
+    "phase_bits_mean": 102.1,
+    "phase_bits_max": 559
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 414,
+     "unsynced": 44,
+     "passes": 4,
+     "work": 32225,
+     "invalid": 46,
+     "overrun": 21,
+     "work_ratio": 1.301
+    },
+    "512": {
+     "subsequences": 207,
+     "unsynced": 5,
+     "passes": 2,
+     "work": 28794,
+     "invalid": 30,
+     "overrun": 15,
+     "work_ratio": 1.163
+    },
+    "1024": {
+     "subsequences": 104,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 27152,
+     "invalid": 25,
+     "overrun": 9,
+     "work_ratio": 1.097
+    },
+    "2048": {
+     "subsequences": 52,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 25837,
+     "invalid": 14,
+     "overrun": 2,
+     "work_ratio": 1.043
+    },
+    "4096": {
+     "subsequences": 26,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 25288,
+     "invalid": 5,
+     "overrun": 2,
+     "work_ratio": 1.021
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_synthetic_444_q50_opt",
+   "bytes": 10638,
+   "segments": 1,
+   "bits": 81743,
+   "symbols": 24761,
+   "sync": {
+    "starts": 79,
+    "never": 0,
+    "bits_mean": 354.2,
+    "bits_p50": 137,
+    "bits_p99": 3064,
+    "bits_max": 3235,
+    "codewords_mean": 121.4,
+    "codewords_max": 1778,
+    "phase_bits_mean": 62.5,
+    "phase_bits_max": 261
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 320,
+     "unsynced": 89,
+     "passes": 7,
+     "work": 39467,
+     "invalid": 79,
+     "overrun": 0,
+     "work_ratio": 1.594
+    },
+    "512": {
+     "subsequences": 160,
+     "unsynced": 29,
+     "passes": 4,
+     "work": 35084,
+     "invalid": 42,
+     "overrun": 0,
+     "work_ratio": 1.417
+    },
+    "1024": {
+     "subsequences": 80,
+     "unsynced": 8,
+     "passes": 2,
+     "work": 31919,
+     "invalid": 18,
+     "overrun": 0,
+     "work_ratio": 1.289
+    },
+    "2048": {
+     "subsequences": 40,
+     "unsynced": 1,
+     "passes": 2,
+     "work": 28791,
+     "invalid": 10,
+     "overrun": 0,
+     "work_ratio": 1.163
+    },
+    "4096": {
+     "subsequences": 20,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 26849,
+     "invalid": 6,
+     "overrun": 0,
+     "work_ratio": 1.084
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_synthetic_444_q75",
+   "bytes": 18743,
+   "segments": 1,
+   "bits": 140921,
+   "symbols": 29610,
+   "sync": {
+    "starts": 137,
+    "never": 0,
+    "bits_mean": 152.3,
+    "bits_p50": 106,
+    "bits_p99": 707,
+    "bits_max": 1448,
+    "codewords_mean": 28.1,
+    "codewords_max": 197,
+    "phase_bits_mean": 101.5,
+    "phase_bits_max": 740
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 551,
+     "unsynced": 89,
+     "passes": 3,
+     "work": 41245,
+     "invalid": 45,
+     "overrun": 19,
+     "work_ratio": 1.393
+    },
+    "512": {
+     "subsequences": 276,
+     "unsynced": 7,
+     "passes": 2,
+     "work": 36728,
+     "invalid": 36,
+     "overrun": 10,
+     "work_ratio": 1.24
+    },
+    "1024": {
+     "subsequences": 138,
+     "unsynced": 1,
+     "passes": 2,
+     "work": 33402,
+     "invalid": 10,
+     "overrun": 10,
+     "work_ratio": 1.128
+    },
+    "2048": {
+     "subsequences": 69,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 31452,
+     "invalid": 2,
+     "overrun": 1,
+     "work_ratio": 1.062
+    },
+    "4096": {
+     "subsequences": 35,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 30578,
+     "invalid": 0,
+     "overrun": 0,
+     "work_ratio": 1.033
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_synthetic_444_q75_opt",
+   "bytes": 15270,
+   "segments": 1,
+   "bits": 118545,
+   "symbols": 29610,
+   "sync": {
+    "starts": 115,
+    "never": 0,
+    "bits_mean": 143.7,
+    "bits_p50": 87,
+    "bits_p99": 658,
+    "bits_max": 906,
+    "codewords_mean": 35.7,
+    "codewords_max": 197,
+    "phase_bits_mean": 78.8,
+    "phase_bits_max": 352
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 464,
+     "unsynced": 74,
+     "passes": 4,
+     "work": 42812,
+     "invalid": 45,
+     "overrun": 9,
+     "work_ratio": 1.446
+    },
+    "512": {
+     "subsequences": 232,
+     "unsynced": 9,
+     "passes": 2,
+     "work": 37410,
+     "invalid": 29,
+     "overrun": 10,
+     "work_ratio": 1.263
+    },
+    "1024": {
+     "subsequences": 116,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 33718,
+     "invalid": 13,
+     "overrun": 4,
+     "work_ratio": 1.139
+    },
+    "2048": {
+     "subsequences": 58,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 31306,
+     "invalid": 7,
+     "overrun": 0,
+     "work_ratio": 1.057
+    },
+    "4096": {
+     "subsequences": 29,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 30327,
+     "invalid": 2,
+     "overrun": 0,
+     "work_ratio": 1.024
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_synthetic_444_q95",
+   "bytes": 37470,
+   "segments": 1,
+   "bits": 286820,
+   "symbols": 49710,
+   "sync": {
+    "starts": 280,
+    "never": 1,
+    "bits_mean": 411.5,
+    "bits_p50": 129,
+    "bits_p99": 3489,
+    "bits_max": 4470,
+    "codewords_mean": 63.4,
+    "codewords_max": 600,
+    "phase_bits_mean": 298.1,
+    "phase_bits_max": 3563
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 1121,
+     "unsynced": 394,
+     "passes": 20,
+     "work": 76788,
+     "invalid": 152,
+     "overrun": 87,
+     "work_ratio": 1.545
+    },
+    "512": {
+     "subsequences": 561,
+     "unsynced": 131,
+     "passes": 10,
+     "work": 69367,
+     "invalid": 112,
+     "overrun": 100,
+     "work_ratio": 1.395
+    },
+    "1024": {
+     "subsequences": 281,
+     "unsynced": 32,
+     "passes": 4,
+     "work": 62565,
+     "invalid": 73,
+     "overrun": 84,
+     "work_ratio": 1.259
+    },
+    "2048": {
+     "subsequences": 141,
+     "unsynced": 7,
+     "passes": 2,
+     "work": 58845,
+     "invalid": 54,
+     "overrun": 73,
+     "work_ratio": 1.184
+    },
+    "4096": {
+     "subsequences": 71,
+     "unsynced": 1,
+     "passes": 2,
+     "work": 54996,
+     "invalid": 35,
+     "overrun": 44,
+     "work_ratio": 1.106
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_synthetic_444_q95_opt",
+   "bytes": 33499,
+   "segments": 1,
+   "bits": 263606,
+   "symbols": 49710,
+   "sync": {
+    "starts": 257,
+    "never": 0,
+    "bits_mean": 312.5,
+    "bits_p50": 152,
+    "bits_p99": 1910,
+    "bits_max": 2106,
+    "codewords_mean": 54.4,
+    "codewords_max": 408,
+    "phase_bits_mean": 202.4,
+    "phase_bits_max": 1971
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 1030,
+     "unsynced": 342,
+     "passes": 17,
+     "work": 77151,
+     "invalid": 62,
+     "overrun": 61,
+     "work_ratio": 1.552
+    },
+    "512": {
+     "subsequences": 515,
+     "unsynced": 81,
+     "passes": 7,
+     "work": 69089,
+     "invalid": 43,
+     "overrun": 69,
+     "work_ratio": 1.39
+    },
+    "1024": {
+     "subsequences": 258,
+     "unsynced": 17,
+     "passes": 3,
+     "work": 62316,
+     "invalid": 36,
+     "overrun": 58,
+     "work_ratio": 1.254
+    },
+    "2048": {
+     "subsequences": 129,
+     "unsynced": 1,
+     "passes": 2,
+     "work": 56119,
+     "invalid": 14,
+     "overrun": 28,
+     "work_ratio": 1.129
+    },
+    "4096": {
+     "subsequences": 65,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 52352,
+     "invalid": 7,
+     "overrun": 11,
+     "work_ratio": 1.053
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_synthetic_422_q50",
+   "bytes": 12390,
+   "segments": 1,
+   "bits": 90623,
+   "symbols": 18451,
+   "sync": {
+    "starts": 88,
+    "never": 0,
+    "bits_mean": 234.4,
+    "bits_p50": 141,
+    "bits_p99": 881,
+    "bits_max": 948,
+    "codewords_mean": 39.9,
+    "codewords_max": 135,
+    "phase_bits_mean": 89.8,
+    "phase_bits_max": 410
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 354,
+     "unsynced": 138,
+     "passes": 7,
+     "work": 28378,
+     "invalid": 102,
+     "overrun": 44,
+     "work_ratio": 1.538
+    },
+    "512": {
+     "subsequences": 177,
+     "unsynced": 28,
+     "passes": 3,
+     "work": 25154,
+     "invalid": 70,
+     "overrun": 26,
+     "work_ratio": 1.363
+    },
+    "1024": {
+     "subsequences": 89,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 21966,
+     "invalid": 41,
+     "overrun": 13,
+     "work_ratio": 1.191
+    },
+    "2048": {
+     "subsequences": 45,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 20098,
+     "invalid": 15,
+     "overrun": 5,
+     "work_ratio": 1.089
+    },
+    "4096": {
+     "subsequences": 23,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 19167,
+     "invalid": 9,
+     "overrun": 3,
+     "work_ratio": 1.039
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_synthetic_422_q50_opt",
+   "bytes": 9409,
+   "segments": 1,
+   "bits": 71989,
+   "symbols": 18451,
+   "sync": {
+    "starts": 70,
+    "never": 1,
+    "bits_mean": 235.3,
+    "bits_p50": 130,
+    "bits_p99": 974,
+    "bits_max": 991,
+    "codewords_mean": 60.0,
+    "codewords_max": 303,
+    "phase_bits_mean": 54.4,
+    "phase_bits_max": 268
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 282,
+     "unsynced": 104,
+     "passes": 8,
+     "work": 29412,
+     "invalid": 82,
+     "overrun": 0,
+     "work_ratio": 1.594
+    },
+    "512": {
+     "subsequences": 141,
+     "unsynced": 18,
+     "passes": 3,
+     "work": 25820,
+     "invalid": 63,
+     "overrun": 0,
+     "work_ratio": 1.399
+    },
+    "1024": {
+     "subsequences": 71,
+     "unsynced": 1,
+     "passes": 2,
+     "work": 22740,
+     "invalid": 33,
+     "overrun": 0,
+     "work_ratio": 1.232
+    },
+    "2048": {
+     "subsequences": 36,
+     "unsynced": 1,
+     "passes": 2,
+     "work": 20749,
+     "invalid": 10,
+     "overrun": 0,
+     "work_ratio": 1.125
+    },
+    "4096": {
+     "subsequences": 18,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 19036,
+     "invalid": 0,
+     "overrun": 0,
+     "work_ratio": 1.032
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_synthetic_422_q75",
+   "bytes": 16251,
+   "segments": 1,
+   "bits": 121107,
+   "symbols": 22450,
+   "sync": {
+    "starts": 118,
+    "never": 0,
+    "bits_mean": 395.8,
+    "bits_p50": 163,
+    "bits_p99": 2615,
+    "bits_max": 3155,
+    "codewords_mean": 65.1,
+    "codewords_max": 457,
+    "phase_bits_mean": 98.5,
+    "phase_bits_max": 856
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 474,
+     "unsynced": 170,
+     "passes": 9,
+     "work": 35809,
+     "invalid": 71,
+     "overrun": 34,
+     "work_ratio": 1.595
+    },
+    "512": {
+     "subsequences": 237,
+     "unsynced": 42,
+     "passes": 5,
+     "work": 31287,
+     "invalid": 40,
+     "overrun": 40,
+     "work_ratio": 1.394
+    },
+    "1024": {
+     "subsequences": 119,
+     "unsynced": 14,
+     "passes": 3,
+     "work": 28207,
+     "invalid": 27,
+     "overrun": 31,
+     "work_ratio": 1.256
+    },
+    "2048": {
+     "subsequences": 60,
+     "unsynced": 2,
+     "passes": 2,
+     "work": 25838,
+     "invalid": 20,
+     "overrun": 21,
+     "work_ratio": 1.151
+    },
+    "4096": {
+     "subsequences": 30,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 24231,
+     "invalid": 10,
+     "overrun": 10,
+     "work_ratio": 1.079
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_synthetic_422_q75_opt",
+   "bytes": 13274,
+   "segments": 1,
+   "bits": 102623,
+   "symbols": 22450,
+   "sync": {
+    "starts": 100,
+    "never": 0,
+    "bits_mean": 314.8,
+    "bits_p50": 190,
+    "bits_p99": 1481,
+    "bits_max": 1497,
+    "codewords_mean": 65.4,
+    "codewords_max": 343,
+    "phase_bits_mean": 87.6,
+    "phase_bits_max": 612
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 401,
+     "unsynced": 161,
+     "passes": 7,
+     "work": 37066,
+     "invalid": 52,
+     "overrun": 13,
+     "work_ratio": 1.651
+    },
+    "512": {
+     "subsequences": 201,
+     "unsynced": 40,
+     "passes": 5,
+     "work": 33189,
+     "invalid": 55,
+     "overrun": 14,
+     "work_ratio": 1.478
+    },
+    "1024": {
+     "subsequences": 101,
+     "unsynced": 6,
+     "passes": 3,
+     "work": 28706,
+     "invalid": 38,
+     "overrun": 9,
+     "work_ratio": 1.279
+    },
+    "2048": {
+     "subsequences": 51,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 25802,
+     "invalid": 23,
+     "overrun": 7,
+     "work_ratio": 1.149
+    },
+    "4096": {
+     "subsequences": 26,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 24423,
+     "invalid": 11,
+     "overrun": 5,
+     "work_ratio": 1.088
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_synthetic_422_q95",
+   "bytes": 31137,
+   "segments": 1,
+   "bits": 237111,
+   "symbols": 37134,
+   "sync": {
+    "starts": 231,
+    "never": 0,
+    "bits_mean": 679.4,
+    "bits_p50": 270,
+    "bits_p99": 3782,
+    "bits_max": 4727,
+    "codewords_mean": 100.1,
+    "codewords_max": 642,
+    "phase_bits_mean": 305.2,
+    "phase_bits_max": 4727
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 927,
+     "unsynced": 500,
+     "passes": 48,
+     "work": 65676,
+     "invalid": 163,
+     "overrun": 95,
+     "work_ratio": 1.769
+    },
+    "512": {
+     "subsequences": 464,
+     "unsynced": 164,
+     "passes": 24,
+     "work": 58811,
+     "invalid": 131,
+     "overrun": 115,
+     "work_ratio": 1.584
+    },
+    "1024": {
+     "subsequences": 232,
+     "unsynced": 45,
+     "passes": 5,
+     "work": 52429,
+     "invalid": 130,
+     "overrun": 95,
+     "work_ratio": 1.412
+    },
+    "2048": {
+     "subsequences": 116,
+     "unsynced": 9,
+     "passes": 2,
+     "work": 46915,
+     "invalid": 83,
+     "overrun": 66,
+     "work_ratio": 1.263
+    },
+    "4096": {
+     "subsequences": 58,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 43659,
+     "invalid": 64,
+     "overrun": 51,
+     "work_ratio": 1.176
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_synthetic_422_q95_opt",
+   "bytes": 27389,
+   "segments": 1,
+   "bits": 215124,
+   "symbols": 37134,
+   "sync": {
+    "starts": 210,
+    "never": 1,
+    "bits_mean": 429.5,
+    "bits_p50": 231,
+    "bits_p99": 3258,
+    "bits_max": 5042,
+    "codewords_mean": 68.4,
+    "codewords_max": 707,
+    "phase_bits_mean": 208.1,
+    "phase_bits_max": 2585
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 841,
+     "unsynced": 381,
+     "passes": 37,
+     "work": 62190,
+     "invalid": 28,
+     "overrun": 35,
+     "work_ratio": 1.675
+    },
+    "512": {
+     "subsequences": 421,
+     "unsynced": 100,
+     "passes": 16,
+     "work": 55941,
+     "invalid": 20,
+     "overrun": 36,
+     "work_ratio": 1.506
+    },
+    "1024": {
+     "subsequences": 211,
+     "unsynced": 20,
+     "passes": 7,
+     "work": 48772,
+     "invalid": 11,
+     "overrun": 23,
+     "work_ratio": 1.313
+    },
+    "2048": {
+     "subsequences": 106,
+     "unsynced": 6,
+     "passes": 4,
+     "work": 43797,
+     "invalid": 5,
+     "overrun": 15,
+     "work_ratio": 1.179
+    },
+    "4096": {
+     "subsequences": 53,
+     "unsynced": 1,
+     "passes": 2,
+     "work": 40712,
+     "invalid": 5,
+     "overrun": 13,
+     "work_ratio": 1.096
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_synthetic_420_q50",
+   "bytes": 10912,
+   "segments": 1,
+   "bits": 78757,
+   "symbols": 14865,
+   "sync": {
+    "starts": 76,
+    "never": 0,
+    "bits_mean": 622.2,
+    "bits_p50": 358,
+    "bits_p99": 2165,
+    "bits_max": 2537,
+    "codewords_mean": 95.0,
+    "codewords_max": 399,
+    "phase_bits_mean": 84.9,
+    "phase_bits_max": 587
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 308,
+     "unsynced": 181,
+     "passes": 19,
+     "work": 24826,
+     "invalid": 62,
+     "overrun": 21,
+     "work_ratio": 1.67
+    },
+    "512": {
+     "subsequences": 154,
+     "unsynced": 65,
+     "passes": 10,
+     "work": 22742,
+     "invalid": 66,
+     "overrun": 31,
+     "work_ratio": 1.53
+    },
+    "1024": {
+     "subsequences": 77,
+     "unsynced": 18,
+     "passes": 4,
+     "work": 20618,
+     "invalid": 58,
+     "overrun": 25,
+     "work_ratio": 1.387
+    },
+    "2048": {
+     "subsequences": 39,
+     "unsynced": 1,
+     "passes": 2,
+     "work": 18574,
+     "invalid": 33,
+     "overrun": 16,
+     "work_ratio": 1.25
+    },
+    "4096": {
+     "subsequences": 20,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 16826,
+     "invalid": 14,
+     "overrun": 10,
+     "work_ratio": 1.132
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_synthetic_420_q50_opt",
+   "bytes": 8138,
+   "segments": 1,
+   "bits": 61681,
+   "symbols": 14865,
+   "sync": {
+    "starts": 60,
+    "never": 0,
+    "bits_mean": 837.6,
+    "bits_p50": 467,
+    "bits_p99": 3565,
+    "bits_max": 3639,
+    "codewords_mean": 196.3,
+    "codewords_max": 840,
+    "phase_bits_mean": 64.0,
+    "phase_bits_max": 215
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 241,
+     "unsynced": 139,
+     "passes": 9,
+     "work": 26031,
+     "invalid": 46,
+     "overrun": 1,
+     "work_ratio": 1.751
+    },
+    "512": {
+     "subsequences": 121,
+     "unsynced": 49,
+     "passes": 6,
+     "work": 23857,
+     "invalid": 36,
+     "overrun": 1,
+     "work_ratio": 1.605
+    },
+    "1024": {
+     "subsequences": 61,
+     "unsynced": 19,
+     "passes": 4,
+     "work": 22365,
+     "invalid": 20,
+     "overrun": 1,
+     "work_ratio": 1.505
+    },
+    "2048": {
+     "subsequences": 31,
+     "unsynced": 6,
+     "passes": 2,
+     "work": 20116,
+     "invalid": 12,
+     "overrun": 0,
+     "work_ratio": 1.353
+    },
+    "4096": {
+     "subsequences": 16,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 17446,
+     "invalid": 15,
+     "overrun": 0,
+     "work_ratio": 1.174
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_synthetic_420_q75",
+   "bytes": 14377,
+   "segments": 1,
+   "bits": 106269,
+   "symbols": 18499,
+   "sync": {
+    "starts": 103,
+    "never": 0,
+    "bits_mean": 1188.6,
+    "bits_p50": 438,
+    "bits_p99": 8010,
+    "bits_max": 10111,
+    "codewords_mean": 178.9,
+    "codewords_max": 1596,
+    "phase_bits_mean": 103.5,
+    "phase_bits_max": 739
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 416,
+     "unsynced": 255,
+     "passes": 18,
+     "work": 31918,
+     "invalid": 68,
+     "overrun": 22,
+     "work_ratio": 1.725
+    },
+    "512": {
+     "subsequences": 208,
+     "unsynced": 94,
+     "passes": 10,
+     "work": 29133,
+     "invalid": 40,
+     "overrun": 24,
+     "work_ratio": 1.575
+    },
+    "1024": {
+     "subsequences": 104,
+     "unsynced": 29,
+     "passes": 4,
+     "work": 26504,
+     "invalid": 28,
+     "overrun": 20,
+     "work_ratio": 1.433
+    },
+    "2048": {
+     "subsequences": 52,
+     "unsynced": 9,
+     "passes": 4,
+     "work": 23752,
+     "invalid": 17,
+     "overrun": 22,
+     "work_ratio": 1.284
+    },
+    "4096": {
+     "subsequences": 26,
+     "unsynced": 1,
+     "passes": 2,
+     "work": 22055,
+     "invalid": 7,
+     "overrun": 8,
+     "work_ratio": 1.192
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_synthetic_420_q75_opt",
+   "bytes": 11595,
+   "segments": 1,
+   "bits": 89294,
+   "symbols": 18499,
+   "sync": {
+    "starts": 87,
+    "never": 0,
+    "bits_mean": 569.2,
+    "bits_p50": 467,
+    "bits_p99": 2115,
+    "bits_max": 2584,
+    "codewords_mean": 115.8,
+    "codewords_max": 536,
+    "phase_bits_mean": 100.1,
+    "phase_bits_max": 793
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 349,
+     "unsynced": 232,
+     "passes": 18,
+     "work": 32911,
+     "invalid": 28,
+     "overrun": 8,
+     "work_ratio": 1.779
+    },
+    "512": {
+     "subsequences": 175,
+     "unsynced": 71,
+     "passes": 7,
+     "work": 30395,
+     "invalid": 33,
+     "overrun": 8,
+     "work_ratio": 1.643
+    },
+    "1024": {
+     "subsequences": 88,
+     "unsynced": 13,
+     "passes": 3,
+     "work": 27357,
+     "invalid": 21,
+     "overrun": 7,
+     "work_ratio": 1.479
+    },
+    "2048": {
+     "subsequences": 44,
+     "unsynced": 1,
+     "passes": 2,
+     "work": 23544,
+     "invalid": 15,
+     "overrun": 5,
+     "work_ratio": 1.273
+    },
+    "4096": {
+     "subsequences": 22,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 19726,
+     "invalid": 5,
+     "overrun": 3,
+     "work_ratio": 1.066
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_synthetic_420_q95",
+   "bytes": 27003,
+   "segments": 1,
+   "bits": 204453,
+   "symbols": 30764,
+   "sync": {
+    "starts": 199,
+    "never": 0,
+    "bits_mean": 1686.2,
+    "bits_p50": 840,
+    "bits_p99": 7893,
+    "bits_max": 8537,
+    "codewords_mean": 247.3,
+    "codewords_max": 1150,
+    "phase_bits_mean": 237.9,
+    "phase_bits_max": 2084
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 799,
+     "unsynced": 592,
+     "passes": 24,
+     "work": 58413,
+     "invalid": 152,
+     "overrun": 74,
+     "work_ratio": 1.899
+    },
+    "512": {
+     "subsequences": 400,
+     "unsynced": 252,
+     "passes": 17,
+     "work": 55475,
+     "invalid": 122,
+     "overrun": 93,
+     "work_ratio": 1.803
+    },
+    "1024": {
+     "subsequences": 200,
+     "unsynced": 95,
+     "passes": 8,
+     "work": 51259,
+     "invalid": 123,
+     "overrun": 98,
+     "work_ratio": 1.666
+    },
+    "2048": {
+     "subsequences": 100,
+     "unsynced": 30,
+     "passes": 8,
+     "work": 47142,
+     "invalid": 93,
+     "overrun": 92,
+     "work_ratio": 1.532
+    },
+    "4096": {
+     "subsequences": 50,
+     "unsynced": 5,
+     "passes": 3,
+     "work": 40677,
+     "invalid": 69,
+     "overrun": 68,
+     "work_ratio": 1.322
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_synthetic_420_q95_opt",
+   "bytes": 23535,
+   "segments": 1,
+   "bits": 184451,
+   "symbols": 30764,
+   "sync": {
+    "starts": 180,
+    "never": 0,
+    "bits_mean": 1096.0,
+    "bits_p50": 565,
+    "bits_p99": 5985,
+    "bits_max": 11035,
+    "codewords_mean": 174.5,
+    "codewords_max": 1508,
+    "phase_bits_mean": 195.2,
+    "phase_bits_max": 2166
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 721,
+     "unsynced": 530,
+     "passes": 33,
+     "work": 56330,
+     "invalid": 19,
+     "overrun": 23,
+     "work_ratio": 1.831
+    },
+    "512": {
+     "subsequences": 361,
+     "unsynced": 204,
+     "passes": 15,
+     "work": 53236,
+     "invalid": 24,
+     "overrun": 31,
+     "work_ratio": 1.73
+    },
+    "1024": {
+     "subsequences": 181,
+     "unsynced": 64,
+     "passes": 6,
+     "work": 47977,
+     "invalid": 24,
+     "overrun": 18,
+     "work_ratio": 1.56
+    },
+    "2048": {
+     "subsequences": 91,
+     "unsynced": 16,
+     "passes": 3,
+     "work": 43581,
+     "invalid": 23,
+     "overrun": 18,
+     "work_ratio": 1.417
+    },
+    "4096": {
+     "subsequences": 46,
+     "unsynced": 1,
+     "passes": 2,
+     "work": 37233,
+     "invalid": 18,
+     "overrun": 12,
+     "work_ratio": 1.21
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_synthetic_gray_q50",
+   "bytes": 8923,
+   "segments": 1,
+   "bits": 65376,
+   "symbols": 10638,
+   "sync": {
+    "starts": 63,
+    "never": 0,
+    "bits_mean": 77.2,
+    "bits_p50": 44,
+    "bits_p99": 409,
+    "bits_max": 623,
+    "codewords_mean": 11.2,
+    "codewords_max": 62,
+    "phase_bits_mean": 77.2,
+    "phase_bits_max": 623
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 256,
+     "unsynced": 10,
+     "passes": 5,
+     "work": 13550,
+     "invalid": 41,
+     "overrun": 17,
+     "work_ratio": 1.274
+    },
+    "512": {
+     "subsequences": 128,
+     "unsynced": 2,
+     "passes": 3,
+     "work": 12077,
+     "invalid": 25,
+     "overrun": 7,
+     "work_ratio": 1.135
+    },
+    "1024": {
+     "subsequences": 64,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 11346,
+     "invalid": 15,
+     "overrun": 3,
+     "work_ratio": 1.067
+    },
+    "2048": {
+     "subsequences": 32,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 10990,
+     "invalid": 7,
+     "overrun": 2,
+     "work_ratio": 1.033
+    },
+    "4096": {
+     "subsequences": 16,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 10853,
+     "invalid": 7,
+     "overrun": 2,
+     "work_ratio": 1.02
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_synthetic_gray_q50_opt",
+   "bytes": 6446,
+   "segments": 1,
+   "bits": 49511,
+   "symbols": 10638,
+   "sync": {
+    "starts": 48,
+    "never": 0,
+    "bits_mean": 78.4,
+    "bits_p50": 59,
+    "bits_p99": 243,
+    "bits_max": 263,
+    "codewords_mean": 14.7,
+    "codewords_max": 45,
+    "phase_bits_mean": 78.4,
+    "phase_bits_max": 263
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 194,
+     "unsynced": 4,
+     "passes": 2,
+     "work": 13283,
+     "invalid": 36,
+     "overrun": 0,
+     "work_ratio": 1.249
+    },
+    "512": {
+     "subsequences": 97,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 11967,
+     "invalid": 19,
+     "overrun": 0,
+     "work_ratio": 1.125
+    },
+    "1024": {
+     "subsequences": 49,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 11345,
+     "invalid": 13,
+     "overrun": 0,
+     "work_ratio": 1.066
+    },
+    "2048": {
+     "subsequences": 25,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 10972,
+     "invalid": 13,
+     "overrun": 0,
+     "work_ratio": 1.031
+    },
+    "4096": {
+     "subsequences": 13,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 10818,
+     "invalid": 0,
+     "overrun": 0,
+     "work_ratio": 1.017
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_synthetic_gray_q75",
+   "bytes": 11486,
+   "segments": 1,
+   "bits": 85411,
+   "symbols": 13114,
+   "sync": {
+    "starts": 83,
+    "never": 0,
+    "bits_mean": 91.5,
+    "bits_p50": 70,
+    "bits_p99": 389,
+    "bits_max": 581,
+    "codewords_mean": 13.6,
+    "codewords_max": 57,
+    "phase_bits_mean": 91.5,
+    "phase_bits_max": 581
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 334,
+     "unsynced": 30,
+     "passes": 4,
+     "work": 17842,
+     "invalid": 58,
+     "overrun": 20,
+     "work_ratio": 1.361
+    },
+    "512": {
+     "subsequences": 167,
+     "unsynced": 2,
+     "passes": 2,
+     "work": 15758,
+     "invalid": 32,
+     "overrun": 13,
+     "work_ratio": 1.202
+    },
+    "1024": {
+     "subsequences": 84,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 14241,
+     "invalid": 10,
+     "overrun": 6,
+     "work_ratio": 1.086
+    },
+    "2048": {
+     "subsequences": 42,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 13712,
+     "invalid": 5,
+     "overrun": 2,
+     "work_ratio": 1.046
+    },
+    "4096": {
+     "subsequences": 21,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 13371,
+     "invalid": 0,
+     "overrun": 1,
+     "work_ratio": 1.02
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_synthetic_gray_q75_opt",
+   "bytes": 8901,
+   "segments": 1,
+   "bits": 69166,
+   "symbols": 13114,
+   "sync": {
+    "starts": 67,
+    "never": 0,
+    "bits_mean": 70.0,
+    "bits_p50": 55,
+    "bits_p99": 213,
+    "bits_max": 223,
+    "codewords_mean": 12.8,
+    "codewords_max": 40,
+    "phase_bits_mean": 70.0,
+    "phase_bits_max": 223
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 271,
+     "unsynced": 10,
+     "passes": 3,
+     "work": 17545,
+     "invalid": 9,
+     "overrun": 1,
+     "work_ratio": 1.338
+    },
+    "512": {
+     "subsequences": 136,
+     "unsynced": 2,
+     "passes": 2,
+     "work": 15539,
+     "invalid": 9,
+     "overrun": 2,
+     "work_ratio": 1.185
+    },
+    "1024": {
+     "subsequences": 68,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 13973,
+     "invalid": 9,
+     "overrun": 1,
+     "work_ratio": 1.066
+    },
+    "2048": {
+     "subsequences": 34,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 13556,
+     "invalid": 9,
+     "overrun": 0,
+     "work_ratio": 1.034
+    },
+    "4096": {
+     "subsequences": 17,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 13362,
+     "invalid": 4,
+     "overrun": 0,
+     "work_ratio": 1.019
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_synthetic_gray_q95",
+   "bytes": 20997,
+   "segments": 1,
+   "bits": 159630,
+   "symbols": 22701,
+   "sync": {
+    "starts": 155,
+    "never": 0,
+    "bits_mean": 601.4,
+    "bits_p50": 108,
+    "bits_p99": 8151,
+    "bits_max": 10281,
+    "codewords_mean": 75.2,
+    "codewords_max": 1198,
+    "phase_bits_mean": 601.4,
+    "phase_bits_max": 10281
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 624,
+     "unsynced": 173,
+     "passes": 41,
+     "work": 34336,
+     "invalid": 192,
+     "overrun": 71,
+     "work_ratio": 1.513
+    },
+    "512": {
+     "subsequences": 312,
+     "unsynced": 47,
+     "passes": 17,
+     "work": 30108,
+     "invalid": 125,
+     "overrun": 76,
+     "work_ratio": 1.326
+    },
+    "1024": {
+     "subsequences": 156,
+     "unsynced": 18,
+     "passes": 11,
+     "work": 27846,
+     "invalid": 77,
+     "overrun": 52,
+     "work_ratio": 1.227
+    },
+    "2048": {
+     "subsequences": 78,
+     "unsynced": 7,
+     "passes": 6,
+     "work": 26317,
+     "invalid": 38,
+     "overrun": 33,
+     "work_ratio": 1.159
+    },
+    "4096": {
+     "subsequences": 39,
+     "unsynced": 1,
+     "passes": 2,
+     "work": 25319,
+     "invalid": 6,
+     "overrun": 25,
+     "work_ratio": 1.115
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_synthetic_gray_q95_opt",
+   "bytes": 18093,
+   "segments": 1,
+   "bits": 142535,
+   "symbols": 22701,
+   "sync": {
+    "starts": 139,
+    "never": 0,
+    "bits_mean": 322.2,
+    "bits_p50": 86,
+    "bits_p99": 3933,
+    "bits_max": 5736,
+    "codewords_mean": 44.5,
+    "codewords_max": 706,
+    "phase_bits_mean": 322.2,
+    "phase_bits_max": 5736
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 557,
+     "unsynced": 136,
+     "passes": 40,
+     "work": 32978,
+     "invalid": 8,
+     "overrun": 10,
+     "work_ratio": 1.453
+    },
+    "512": {
+     "subsequences": 279,
+     "unsynced": 41,
+     "passes": 14,
+     "work": 29762,
+     "invalid": 7,
+     "overrun": 22,
+     "work_ratio": 1.311
+    },
+    "1024": {
+     "subsequences": 140,
+     "unsynced": 11,
+     "passes": 3,
+     "work": 27263,
+     "invalid": 6,
+     "overrun": 23,
+     "work_ratio": 1.201
+    },
+    "2048": {
+     "subsequences": 70,
+     "unsynced": 1,
+     "passes": 2,
+     "work": 25441,
+     "invalid": 5,
+     "overrun": 19,
+     "work_ratio": 1.121
+    },
+    "4096": {
+     "subsequences": 35,
+     "unsynced": 1,
+     "passes": 2,
+     "work": 24307,
+     "invalid": 4,
+     "overrun": 13,
+     "work_ratio": 1.071
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_noise_444_q50",
+   "bytes": 188060,
+   "segments": 1,
+   "bits": 1487539,
+   "symbols": 326279,
+   "sync": {
+    "starts": 1452,
+    "never": 0,
+    "bits_mean": 98.4,
+    "bits_p50": 85,
+    "bits_p99": 318,
+    "bits_max": 505,
+    "codewords_mean": 19.2,
+    "codewords_max": 89,
+    "phase_bits_mean": 78.6,
+    "phase_bits_max": 452
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 5811,
+     "unsynced": 205,
+     "passes": 3,
+     "work": 435014,
+     "invalid": 88,
+     "overrun": 150,
+     "work_ratio": 1.333
+    },
+    "512": {
+     "subsequences": 2906,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 381675,
+     "invalid": 38,
+     "overrun": 89,
+     "work_ratio": 1.17
+    },
+    "1024": {
+     "subsequences": 1453,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 354142,
+     "invalid": 15,
+     "overrun": 41,
+     "work_ratio": 1.085
+    },
+    "2048": {
+     "subsequences": 727,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 339960,
+     "invalid": 11,
+     "overrun": 19,
+     "work_ratio": 1.042
+    },
+    "4096": {
+     "subsequences": 364,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 333479,
+     "invalid": 4,
+     "overrun": 11,
+     "work_ratio": 1.022
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_noise_444_q50_opt",
+   "bytes": 169003,
+   "segments": 1,
+   "bits": 1343440,
+   "symbols": 326279,
+   "sync": {
+    "starts": 1311,
+    "never": 0,
+    "bits_mean": 107.4,
+    "bits_p50": 82,
+    "bits_p99": 441,
+    "bits_max": 709,
+    "codewords_mean": 26.4,
+    "codewords_max": 186,
+    "phase_bits_mean": 80.5,
+    "phase_bits_max": 447
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 5248,
+     "unsynced": 363,
+     "passes": 4,
+     "work": 454264,
+     "invalid": 379,
+     "overrun": 530,
+     "work_ratio": 1.392
+    },
+    "512": {
+     "subsequences": 2624,
+     "unsynced": 12,
+     "passes": 2,
+     "work": 393572,
+     "invalid": 173,
+     "overrun": 297,
+     "work_ratio": 1.206
+    },
+    "1024": {
+     "subsequences": 1312,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 360838,
+     "invalid": 92,
+     "overrun": 159,
+     "work_ratio": 1.106
+    },
+    "2048": {
+     "subsequences": 656,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 342989,
+     "invalid": 43,
+     "overrun": 74,
+     "work_ratio": 1.051
+    },
+    "4096": {
+     "subsequences": 328,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 334371,
+     "invalid": 16,
+     "overrun": 32,
+     "work_ratio": 1.025
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_noise_444_q75",
+   "bytes": 450268,
+   "segments": 1,
+   "bits": 3546940,
+   "symbols": 669725,
+   "sync": {
+    "starts": 3463,
+    "never": 0,
+    "bits_mean": 226.2,
+    "bits_p50": 183,
+    "bits_p99": 911,
+    "bits_max": 1381,
+    "codewords_mean": 41.8,
+    "codewords_max": 251,
+    "phase_bits_mean": 161.8,
+    "phase_bits_max": 1199
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 13856,
+     "unsynced": 4755,
+     "passes": 9,
+     "work": 1110689,
+     "invalid": 254,
+     "overrun": 2022,
+     "work_ratio": 1.658
+    },
+    "512": {
+     "subsequences": 6928,
+     "unsynced": 615,
+     "passes": 4,
+     "work": 943066,
+     "invalid": 113,
+     "overrun": 1451,
+     "work_ratio": 1.408
+    },
+    "1024": {
+     "subsequences": 3464,
+     "unsynced": 19,
+     "passes": 2,
+     "work": 813950,
+     "invalid": 64,
+     "overrun": 790,
+     "work_ratio": 1.215
+    },
+    "2048": {
+     "subsequences": 1732,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 741909,
+     "invalid": 32,
+     "overrun": 373,
+     "work_ratio": 1.108
+    },
+    "4096": {
+     "subsequences": 866,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 706448,
+     "invalid": 22,
+     "overrun": 178,
+     "work_ratio": 1.055
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_noise_444_q75_opt",
+   "bytes": 398614,
+   "segments": 1,
+   "bits": 3176919,
+   "symbols": 669725,
+   "sync": {
+    "starts": 3102,
+    "never": 0,
+    "bits_mean": 321.2,
+    "bits_p50": 211,
+    "bits_p99": 1616,
+    "bits_max": 2773,
+    "codewords_mean": 67.9,
+    "codewords_max": 595,
+    "phase_bits_mean": 204.4,
+    "phase_bits_max": 1714
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 12410,
+     "unsynced": 5274,
+     "passes": 9,
+     "work": 1129480,
+     "invalid": 367,
+     "overrun": 4828,
+     "work_ratio": 1.686
+    },
+    "512": {
+     "subsequences": 6205,
+     "unsynced": 1276,
+     "passes": 7,
+     "work": 997648,
+     "invalid": 278,
+     "overrun": 3887,
+     "work_ratio": 1.49
+    },
+    "1024": {
+     "subsequences": 3103,
+     "unsynced": 165,
+     "passes": 4,
+     "work": 869273,
+     "invalid": 131,
+     "overrun": 2562,
+     "work_ratio": 1.298
+    },
+    "2048": {
+     "subsequences": 1552,
+     "unsynced": 5,
+     "passes": 2,
+     "work": 773267,
+     "invalid": 91,
+     "overrun": 1322,
+     "work_ratio": 1.155
+    },
+    "4096": {
+     "subsequences": 776,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 721465,
+     "invalid": 37,
+     "overrun": 646,
+     "work_ratio": 1.077
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_noise_444_q95",
+   "bytes": 1138052,
+   "segments": 1,
+   "bits": 9091101,
+   "symbols": 1727950,
+   "sync": {
+    "starts": 8877,
+    "never": 1,
+    "bits_mean": 1390.6,
+    "bits_p50": 976,
+    "bits_p99": 6144,
+    "bits_max": 12508,
+    "codewords_mean": 282.0,
+    "codewords_max": 2511,
+    "phase_bits_mean": 817.4,
+    "phase_bits_max": 7849
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 35513,
+     "unsynced": 30627,
+     "passes": 60,
+     "work": 3462133,
+     "invalid": 25,
+     "overrun": 1303,
+     "work_ratio": 2.004
+    },
+    "512": {
+     "subsequences": 17757,
+     "unsynced": 12550,
+     "passes": 27,
+     "work": 3320262,
+     "invalid": 33,
+     "overrun": 3495,
+     "work_ratio": 1.922
+    },
+    "1024": {
+     "subsequences": 8879,
+     "unsynced": 4290,
+     "passes": 12,
+     "work": 3064082,
+     "invalid": 29,
+     "overrun": 4047,
+     "work_ratio": 1.773
+    },
+    "2048": {
+     "subsequences": 4440,
+     "unsynced": 994,
+     "passes": 6,
+     "work": 2698480,
+     "invalid": 23,
+     "overrun": 3278,
+     "work_ratio": 1.562
+    },
+    "4096": {
+     "subsequences": 2220,
+     "unsynced": 106,
+     "passes": 3,
+     "work": 2330844,
+     "invalid": 17,
+     "overrun": 2070,
+     "work_ratio": 1.349
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_noise_444_q95_opt",
+   "bytes": 1026191,
+   "segments": 1,
+   "bits": 8171585,
+   "symbols": 1727950,
+   "sync": {
+    "starts": 7980,
+    "never": 3,
+    "bits_mean": 3119.2,
+    "bits_p50": 2276,
+    "bits_p99": 14161,
+    "bits_max": 25047,
+    "codewords_mean": 690.6,
+    "codewords_max": 5425,
+    "phase_bits_mean": 1015.0,
+    "phase_bits_max": 9866
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 31921,
+     "unsynced": 29335,
+     "passes": 93,
+     "work": 3246437,
+     "invalid": 154,
+     "overrun": 826,
+     "work_ratio": 1.879
+    },
+    "512": {
+     "subsequences": 15961,
+     "unsynced": 13506,
+     "passes": 45,
+     "work": 3345214,
+     "invalid": 147,
+     "overrun": 3846,
+     "work_ratio": 1.936
+    },
+    "1024": {
+     "subsequences": 7981,
+     "unsynced": 5758,
+     "passes": 21,
+     "work": 3226181,
+     "invalid": 97,
+     "overrun": 4169,
+     "work_ratio": 1.867
+    },
+    "2048": {
+     "subsequences": 3991,
+     "unsynced": 2138,
+     "passes": 12,
+     "work": 3048452,
+     "invalid": 70,
+     "overrun": 3839,
+     "work_ratio": 1.764
+    },
+    "4096": {
+     "subsequences": 1996,
+     "unsynced": 526,
+     "passes": 6,
+     "work": 2744596,
+     "invalid": 56,
+     "overrun": 3035,
+     "work_ratio": 1.588
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_noise_422_q50",
+   "bytes": 143638,
+   "segments": 1,
+   "bits": 1134608,
+   "symbols": 243713,
+   "sync": {
+    "starts": 1107,
+    "never": 0,
+    "bits_mean": 233.9,
+    "bits_p50": 125,
+    "bits_p99": 1167,
+    "bits_max": 1876,
+    "codewords_mean": 46.6,
+    "codewords_max": 365,
+    "phase_bits_mean": 76.8,
+    "phase_bits_max": 337
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 4433,
+     "unsynced": 1377,
+     "passes": 7,
+     "work": 375379,
+     "invalid": 46,
+     "overrun": 99,
+     "work_ratio": 1.54
+    },
+    "512": {
+     "subsequences": 2217,
+     "unsynced": 298,
+     "passes": 5,
+     "work": 333931,
+     "invalid": 35,
+     "overrun": 83,
+     "work_ratio": 1.37
+    },
+    "1024": {
+     "subsequences": 1109,
+     "unsynced": 26,
+     "passes": 2,
+     "work": 294011,
+     "invalid": 22,
+     "overrun": 38,
+     "work_ratio": 1.206
+    },
+    "2048": {
+     "subsequences": 555,
+     "unsynced": 1,
+     "passes": 2,
+     "work": 269447,
+     "invalid": 13,
+     "overrun": 20,
+     "work_ratio": 1.106
+    },
+    "4096": {
+     "subsequences": 278,
+     "unsynced": 1,
+     "passes": 2,
+     "work": 256037,
+     "invalid": 6,
+     "overrun": 10,
+     "work_ratio": 1.051
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_noise_422_q50_opt",
+   "bytes": 128580,
+   "segments": 1,
+   "bits": 1021486,
+   "symbols": 243713,
+   "sync": {
+    "starts": 997,
+    "never": 0,
+    "bits_mean": 288.2,
+    "bits_p50": 155,
+    "bits_p99": 1440,
+    "bits_max": 2476,
+    "codewords_mean": 71.1,
+    "codewords_max": 610,
+    "phase_bits_mean": 78.2,
+    "phase_bits_max": 486
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 3991,
+     "unsynced": 1517,
+     "passes": 7,
+     "work": 398507,
+     "invalid": 279,
+     "overrun": 477,
+     "work_ratio": 1.635
+    },
+    "512": {
+     "subsequences": 1996,
+     "unsynced": 367,
+     "passes": 6,
+     "work": 354925,
+     "invalid": 203,
+     "overrun": 389,
+     "work_ratio": 1.456
+    },
+    "1024": {
+     "subsequences": 998,
+     "unsynced": 48,
+     "passes": 3,
+     "work": 310556,
+     "invalid": 134,
+     "overrun": 247,
+     "work_ratio": 1.274
+    },
+    "2048": {
+     "subsequences": 499,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 278445,
+     "invalid": 73,
+     "overrun": 141,
+     "work_ratio": 1.143
+    },
+    "4096": {
+     "subsequences": 250,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 260353,
+     "invalid": 32,
+     "overrun": 71,
+     "work_ratio": 1.068
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_noise_422_q75",
+   "bytes": 282788,
+   "segments": 1,
+   "bits": 2236485,
+   "symbols": 439659,
+   "sync": {
+    "starts": 2184,
+    "never": 1,
+    "bits_mean": 330.8,
+    "bits_p50": 263,
+    "bits_p99": 1347,
+    "bits_max": 1857,
+    "codewords_mean": 63.1,
+    "codewords_max": 357,
+    "phase_bits_mean": 152.5,
+    "phase_bits_max": 1063
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 8737,
+     "unsynced": 4450,
+     "passes": 11,
+     "work": 758143,
+     "invalid": 150,
+     "overrun": 1311,
+     "work_ratio": 1.724
+    },
+    "512": {
+     "subsequences": 4369,
+     "unsynced": 905,
+     "passes": 5,
+     "work": 670476,
+     "invalid": 73,
+     "overrun": 972,
+     "work_ratio": 1.525
+    },
+    "1024": {
+     "subsequences": 2185,
+     "unsynced": 63,
+     "passes": 3,
+     "work": 574555,
+     "invalid": 41,
+     "overrun": 578,
+     "work_ratio": 1.307
+    },
+    "2048": {
+     "subsequences": 1093,
+     "unsynced": 1,
+     "passes": 2,
+     "work": 508802,
+     "invalid": 14,
+     "overrun": 274,
+     "work_ratio": 1.157
+    },
+    "4096": {
+     "subsequences": 547,
+     "unsynced": 1,
+     "passes": 2,
+     "work": 474524,
+     "invalid": 7,
+     "overrun": 140,
+     "work_ratio": 1.079
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_noise_422_q75_opt",
+   "bytes": 256070,
+   "segments": 1,
+   "bits": 2038771,
+   "symbols": 439659,
+   "sync": {
+    "starts": 1990,
+    "never": 0,
+    "bits_mean": 471.3,
+    "bits_p50": 331,
+    "bits_p99": 2219,
+    "bits_max": 3989,
+    "codewords_mean": 102.3,
+    "codewords_max": 862,
+    "phase_bits_mean": 157.1,
+    "phase_bits_max": 1107
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 7964,
+     "unsynced": 4639,
+     "passes": 13,
+     "work": 772599,
+     "invalid": 287,
+     "overrun": 2297,
+     "work_ratio": 1.757
+    },
+    "512": {
+     "subsequences": 3982,
+     "unsynced": 1383,
+     "passes": 6,
+     "work": 704889,
+     "invalid": 176,
+     "overrun": 2082,
+     "work_ratio": 1.603
+    },
+    "1024": {
+     "subsequences": 1991,
+     "unsynced": 236,
+     "passes": 3,
+     "work": 619541,
+     "invalid": 97,
+     "overrun": 1562,
+     "work_ratio": 1.409
+    },
+    "2048": {
+     "subsequences": 996,
+     "unsynced": 13,
+     "passes": 2,
+     "work": 539847,
+     "invalid": 54,
+     "overrun": 885,
+     "work_ratio": 1.228
+    },
+    "4096": {
+     "subsequences": 498,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 487988,
+     "invalid": 31,
+     "overrun": 430,
+     "work_ratio": 1.11
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_noise_422_q95",
+   "bytes": 736322,
+   "segments": 1,
+   "bits": 5878484,
+   "symbols": 1116588,
+   "sync": {
+    "starts": 5740,
+    "never": 2,
+    "bits_mean": 1563.1,
+    "bits_p50": 1113,
+    "bits_p99": 7061,
+    "bits_max": 11439,
+    "codewords_mean": 313.0,
+    "codewords_max": 2281,
+    "phase_bits_mean": 789.7,
+    "phase_bits_max": 6811
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 22963,
+     "unsynced": 20573,
+     "passes": 79,
+     "work": 2226972,
+     "invalid": 47,
+     "overrun": 852,
+     "work_ratio": 1.994
+    },
+    "512": {
+     "subsequences": 11482,
+     "unsynced": 8571,
+     "passes": 29,
+     "work": 2157174,
+     "invalid": 38,
+     "overrun": 2128,
+     "work_ratio": 1.932
+    },
+    "1024": {
+     "subsequences": 5741,
+     "unsynced": 3050,
+     "passes": 13,
+     "work": 2016004,
+     "invalid": 18,
+     "overrun": 2469,
+     "work_ratio": 1.806
+    },
+    "2048": {
+     "subsequences": 2871,
+     "unsynced": 766,
+     "passes": 8,
+     "work": 1796858,
+     "invalid": 14,
+     "overrun": 2097,
+     "work_ratio": 1.609
+    },
+    "4096": {
+     "subsequences": 1436,
+     "unsynced": 99,
+     "passes": 3,
+     "work": 1543356,
+     "invalid": 12,
+     "overrun": 1367,
+     "work_ratio": 1.382
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_noise_422_q95_opt",
+   "bytes": 681077,
+   "segments": 1,
+   "bits": 5419315,
+   "symbols": 1116588,
+   "sync": {
+    "starts": 5292,
+    "never": 3,
+    "bits_mean": 4328.4,
+    "bits_p50": 3045,
+    "bits_p99": 19417,
+    "bits_max": 43059,
+    "codewords_mean": 919.4,
+    "codewords_max": 9121,
+    "phase_bits_mean": 1071.8,
+    "phase_bits_max": 7926
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 21170,
+     "unsynced": 19875,
+     "passes": 145,
+     "work": 2135108,
+     "invalid": 127,
+     "overrun": 458,
+     "work_ratio": 1.912
+    },
+    "512": {
+     "subsequences": 10585,
+     "unsynced": 9362,
+     "passes": 80,
+     "work": 2115685,
+     "invalid": 109,
+     "overrun": 1616,
+     "work_ratio": 1.895
+    },
+    "1024": {
+     "subsequences": 5293,
+     "unsynced": 4189,
+     "passes": 42,
+     "work": 2127764,
+     "invalid": 112,
+     "overrun": 3126,
+     "work_ratio": 1.906
+    },
+    "2048": {
+     "subsequences": 2647,
+     "unsynced": 1654,
+     "passes": 17,
+     "work": 2026053,
+     "invalid": 95,
+     "overrun": 3048,
+     "work_ratio": 1.815
+    },
+    "4096": {
+     "subsequences": 1324,
+     "unsynced": 529,
+     "passes": 9,
+     "work": 1871007,
+     "invalid": 62,
+     "overrun": 2594,
+     "work_ratio": 1.676
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_noise_420_q50",
+   "bytes": 127195,
+   "segments": 1,
+   "bits": 1003371,
+   "symbols": 211678,
+   "sync": {
+    "starts": 979,
+    "never": 0,
+    "bits_mean": 1022.9,
+    "bits_p50": 646,
+    "bits_p99": 5745,
+    "bits_max": 8743,
+    "codewords_mean": 208.3,
+    "codewords_max": 1800,
+    "phase_bits_mean": 69.0,
+    "phase_bits_max": 481
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 3920,
+     "unsynced": 2785,
+     "passes": 16,
+     "work": 376904,
+     "invalid": 44,
+     "overrun": 66,
+     "work_ratio": 1.781
+    },
+    "512": {
+     "subsequences": 1960,
+     "unsynced": 1123,
+     "passes": 10,
+     "work": 358721,
+     "invalid": 32,
+     "overrun": 56,
+     "work_ratio": 1.695
+    },
+    "1024": {
+     "subsequences": 980,
+     "unsynced": 348,
+     "passes": 7,
+     "work": 330175,
+     "invalid": 20,
+     "overrun": 59,
+     "work_ratio": 1.56
+    },
+    "2048": {
+     "subsequences": 490,
+     "unsynced": 59,
+     "passes": 4,
+     "work": 291560,
+     "invalid": 10,
+     "overrun": 48,
+     "work_ratio": 1.377
+    },
+    "4096": {
+     "subsequences": 245,
+     "unsynced": 5,
+     "passes": 2,
+     "work": 257585,
+     "invalid": 7,
+     "overrun": 26,
+     "work_ratio": 1.217
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_noise_420_q50_opt",
+   "bytes": 113559,
+   "segments": 1,
+   "bits": 901904,
+   "symbols": 211678,
+   "sync": {
+    "starts": 880,
+    "never": 5,
+    "bits_mean": 1508.7,
+    "bits_p50": 938,
+    "bits_p99": 8081,
+    "bits_max": 13210,
+    "codewords_mean": 365.4,
+    "codewords_max": 3232,
+    "phase_bits_mean": 70.9,
+    "phase_bits_max": 489
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 3524,
+     "unsynced": 2519,
+     "passes": 17,
+     "work": 387606,
+     "invalid": 193,
+     "overrun": 354,
+     "work_ratio": 1.831
+    },
+    "512": {
+     "subsequences": 1762,
+     "unsynced": 1086,
+     "passes": 13,
+     "work": 373172,
+     "invalid": 164,
+     "overrun": 313,
+     "work_ratio": 1.763
+    },
+    "1024": {
+     "subsequences": 881,
+     "unsynced": 416,
+     "passes": 10,
+     "work": 354753,
+     "invalid": 159,
+     "overrun": 304,
+     "work_ratio": 1.676
+    },
+    "2048": {
+     "subsequences": 441,
+     "unsynced": 113,
+     "passes": 5,
+     "work": 317704,
+     "invalid": 111,
+     "overrun": 231,
+     "work_ratio": 1.501
+    },
+    "4096": {
+     "subsequences": 221,
+     "unsynced": 14,
+     "passes": 3,
+     "work": 278479,
+     "invalid": 55,
+     "overrun": 148,
+     "work_ratio": 1.316
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_noise_420_q75",
+   "bytes": 225483,
+   "segments": 1,
+   "bits": 1790650,
+   "symbols": 365238,
+   "sync": {
+    "starts": 1748,
+    "never": 0,
+    "bits_mean": 875.5,
+    "bits_p50": 622,
+    "bits_p99": 3735,
+    "bits_max": 5948,
+    "codewords_mean": 176.0,
+    "codewords_max": 1226,
+    "phase_bits_mean": 133.6,
+    "phase_bits_max": 881
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 6995,
+     "unsynced": 5454,
+     "passes": 20,
+     "work": 678836,
+     "invalid": 63,
+     "overrun": 850,
+     "work_ratio": 1.859
+    },
+    "512": {
+     "subsequences": 3498,
+     "unsynced": 2040,
+     "passes": 15,
+     "work": 645596,
+     "invalid": 32,
+     "overrun": 955,
+     "work_ratio": 1.768
+    },
+    "1024": {
+     "subsequences": 1749,
+     "unsynced": 567,
+     "passes": 6,
+     "work": 582907,
+     "invalid": 17,
+     "overrun": 724,
+     "work_ratio": 1.596
+    },
+    "2048": {
+     "subsequences": 875,
+     "unsynced": 84,
+     "passes": 4,
+     "work": 510711,
+     "invalid": 10,
+     "overrun": 477,
+     "work_ratio": 1.398
+    },
+    "4096": {
+     "subsequences": 438,
+     "unsynced": 1,
+     "passes": 2,
+     "work": 440724,
+     "invalid": 3,
+     "overrun": 250,
+     "work_ratio": 1.207
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_noise_420_q75_opt",
+   "bytes": 211796,
+   "segments": 1,
+   "bits": 1685947,
+   "symbols": 365238,
+   "sync": {
+    "starts": 1646,
+    "never": 4,
+    "bits_mean": 1705.9,
+    "bits_p50": 1295,
+    "bits_p99": 7455,
+    "bits_max": 12597,
+    "codewords_mean": 371.8,
+    "codewords_max": 2736,
+    "phase_bits_mean": 128.7,
+    "phase_bits_max": 1029
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 6586,
+     "unsynced": 5176,
+     "passes": 24,
+     "work": 682441,
+     "invalid": 153,
+     "overrun": 1344,
+     "work_ratio": 1.868
+    },
+    "512": {
+     "subsequences": 3293,
+     "unsynced": 2343,
+     "passes": 15,
+     "work": 661130,
+     "invalid": 124,
+     "overrun": 1596,
+     "work_ratio": 1.81
+    },
+    "1024": {
+     "subsequences": 1647,
+     "unsynced": 938,
+     "passes": 10,
+     "work": 631622,
+     "invalid": 94,
+     "overrun": 1456,
+     "work_ratio": 1.729
+    },
+    "2048": {
+     "subsequences": 824,
+     "unsynced": 265,
+     "passes": 5,
+     "work": 580836,
+     "invalid": 81,
+     "overrun": 1163,
+     "work_ratio": 1.59
+    },
+    "4096": {
+     "subsequences": 412,
+     "unsynced": 42,
+     "passes": 3,
+     "work": 507753,
+     "invalid": 62,
+     "overrun": 767,
+     "work_ratio": 1.39
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_noise_420_q95",
+   "bytes": 556712,
+   "segments": 1,
+   "bits": 4442128,
+   "symbols": 826772,
+   "sync": {
+    "starts": 4337,
+    "never": 1,
+    "bits_mean": 2605.7,
+    "bits_p50": 1866,
+    "bits_p99": 11228,
+    "bits_max": 23850,
+    "codewords_mean": 503.1,
+    "codewords_max": 4631,
+    "phase_bits_mean": 900.3,
+    "phase_bits_max": 10291
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 17353,
+     "unsynced": 16507,
+     "passes": 115,
+     "work": 1652075,
+     "invalid": 47,
+     "overrun": 595,
+     "work_ratio": 1.998
+    },
+    "512": {
+     "subsequences": 8677,
+     "unsynced": 7531,
+     "passes": 44,
+     "work": 1628296,
+     "invalid": 37,
+     "overrun": 1466,
+     "work_ratio": 1.969
+    },
+    "1024": {
+     "subsequences": 4339,
+     "unsynced": 3018,
+     "passes": 18,
+     "work": 1564065,
+     "invalid": 33,
+     "overrun": 1800,
+     "work_ratio": 1.892
+    },
+    "2048": {
+     "subsequences": 2170,
+     "unsynced": 1002,
+     "passes": 9,
+     "work": 1443805,
+     "invalid": 28,
+     "overrun": 1636,
+     "work_ratio": 1.746
+    },
+    "4096": {
+     "subsequences": 1085,
+     "unsynced": 230,
+     "passes": 4,
+     "work": 1274454,
+     "invalid": 27,
+     "overrun": 1256,
+     "work_ratio": 1.541
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_noise_420_q95_opt",
+   "bytes": 524614,
+   "segments": 1,
+   "bits": 4176739,
+   "symbols": 826772,
+   "sync": {
+    "starts": 4078,
+    "never": 3,
+    "bits_mean": 6343.4,
+    "bits_p50": 4949,
+    "bits_p99": 26084,
+    "bits_max": 39279,
+    "codewords_mean": 1287.7,
+    "codewords_max": 8036,
+    "phase_bits_mean": 1212.7,
+    "phase_bits_max": 11074
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 16316,
+     "unsynced": 15730,
+     "passes": 199,
+     "work": 1620664,
+     "invalid": 73,
+     "overrun": 366,
+     "work_ratio": 1.96
+    },
+    "512": {
+     "subsequences": 8158,
+     "unsynced": 7631,
+     "passes": 102,
+     "work": 1603081,
+     "invalid": 62,
+     "overrun": 1137,
+     "work_ratio": 1.939
+    },
+    "1024": {
+     "subsequences": 4079,
+     "unsynced": 3612,
+     "passes": 57,
+     "work": 1589827,
+     "invalid": 72,
+     "overrun": 1716,
+     "work_ratio": 1.923
+    },
+    "2048": {
+     "subsequences": 2040,
+     "unsynced": 1601,
+     "passes": 23,
+     "work": 1567897,
+     "invalid": 76,
+     "overrun": 2248,
+     "work_ratio": 1.896
+    },
+    "4096": {
+     "subsequences": 1020,
+     "unsynced": 582,
+     "passes": 11,
+     "work": 1487408,
+     "invalid": 57,
+     "overrun": 2205,
+     "work_ratio": 1.799
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_noise_gray_q50",
+   "bytes": 113677,
+   "segments": 1,
+   "bits": 897313,
+   "symbols": 186368,
+   "sync": {
+    "starts": 876,
+    "never": 0,
+    "bits_mean": 64.1,
+    "bits_p50": 60,
+    "bits_p99": 183,
+    "bits_max": 323,
+    "codewords_mean": 12.3,
+    "codewords_max": 61,
+    "phase_bits_mean": 64.1,
+    "phase_bits_max": 323
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 3506,
+     "unsynced": 8,
+     "passes": 2,
+     "work": 229537,
+     "invalid": 40,
+     "overrun": 25,
+     "work_ratio": 1.232
+    },
+    "512": {
+     "subsequences": 1753,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 208015,
+     "invalid": 22,
+     "overrun": 11,
+     "work_ratio": 1.116
+    },
+    "1024": {
+     "subsequences": 877,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 197152,
+     "invalid": 8,
+     "overrun": 5,
+     "work_ratio": 1.058
+    },
+    "2048": {
+     "subsequences": 439,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 191861,
+     "invalid": 1,
+     "overrun": 3,
+     "work_ratio": 1.029
+    },
+    "4096": {
+     "subsequences": 220,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 189065,
+     "invalid": 1,
+     "overrun": 2,
+     "work_ratio": 1.014
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_noise_gray_q50_opt",
+   "bytes": 101519,
+   "segments": 1,
+   "bits": 806824,
+   "symbols": 186368,
+   "sync": {
+    "starts": 787,
+    "never": 0,
+    "bits_mean": 66.8,
+    "bits_p50": 60,
+    "bits_p99": 223,
+    "bits_max": 388,
+    "codewords_mean": 15.7,
+    "codewords_max": 101,
+    "phase_bits_mean": 66.8,
+    "phase_bits_max": 388
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 3152,
+     "unsynced": 10,
+     "passes": 2,
+     "work": 233085,
+     "invalid": 146,
+     "overrun": 114,
+     "work_ratio": 1.251
+    },
+    "512": {
+     "subsequences": 1576,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 210212,
+     "invalid": 91,
+     "overrun": 59,
+     "work_ratio": 1.128
+    },
+    "1024": {
+     "subsequences": 788,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 198707,
+     "invalid": 51,
+     "overrun": 42,
+     "work_ratio": 1.066
+    },
+    "2048": {
+     "subsequences": 394,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 192472,
+     "invalid": 28,
+     "overrun": 25,
+     "work_ratio": 1.033
+    },
+    "4096": {
+     "subsequences": 197,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 189403,
+     "invalid": 8,
+     "overrun": 12,
+     "work_ratio": 1.016
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_noise_gray_q75",
+   "bytes": 200982,
+   "segments": 1,
+   "bits": 1597262,
+   "symbols": 326512,
+   "sync": {
+    "starts": 1559,
+    "never": 0,
+    "bits_mean": 119.6,
+    "bits_p50": 99,
+    "bits_p99": 446,
+    "bits_max": 645,
+    "codewords_mean": 23.4,
+    "codewords_max": 134,
+    "phase_bits_mean": 119.6,
+    "phase_bits_max": 645
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 6240,
+     "unsynced": 561,
+     "passes": 4,
+     "work": 463514,
+     "invalid": 20,
+     "overrun": 398,
+     "work_ratio": 1.42
+    },
+    "512": {
+     "subsequences": 3120,
+     "unsynced": 11,
+     "passes": 2,
+     "work": 398858,
+     "invalid": 6,
+     "overrun": 243,
+     "work_ratio": 1.222
+    },
+    "1024": {
+     "subsequences": 1560,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 362983,
+     "invalid": 1,
+     "overrun": 117,
+     "work_ratio": 1.112
+    },
+    "2048": {
+     "subsequences": 780,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 344595,
+     "invalid": 0,
+     "overrun": 66,
+     "work_ratio": 1.055
+    },
+    "4096": {
+     "subsequences": 390,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 335511,
+     "invalid": 0,
+     "overrun": 34,
+     "work_ratio": 1.028
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_noise_gray_q75_opt",
+   "bytes": 189636,
+   "segments": 1,
+   "bits": 1510694,
+   "symbols": 326512,
+   "sync": {
+    "starts": 1475,
+    "never": 0,
+    "bits_mean": 114.8,
+    "bits_p50": 91,
+    "bits_p99": 570,
+    "bits_max": 952,
+    "codewords_mean": 24.7,
+    "codewords_max": 201,
+    "phase_bits_mean": 114.8,
+    "phase_bits_max": 952
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 5902,
+     "unsynced": 551,
+     "passes": 5,
+     "work": 460876,
+     "invalid": 97,
+     "overrun": 676,
+     "work_ratio": 1.412
+    },
+    "512": {
+     "subsequences": 2951,
+     "unsynced": 43,
+     "passes": 2,
+     "work": 398947,
+     "invalid": 48,
+     "overrun": 437,
+     "work_ratio": 1.222
+    },
+    "1024": {
+     "subsequences": 1476,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 362937,
+     "invalid": 29,
+     "overrun": 228,
+     "work_ratio": 1.112
+    },
+    "2048": {
+     "subsequences": 738,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 345291,
+     "invalid": 14,
+     "overrun": 127,
+     "work_ratio": 1.058
+    },
+    "4096": {
+     "subsequences": 369,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 336490,
+     "invalid": 9,
+     "overrun": 71,
+     "work_ratio": 1.031
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_noise_gray_q95",
+   "bytes": 422247,
+   "segments": 1,
+   "bits": 3370278,
+   "symbols": 612692,
+   "sync": {
+    "starts": 3291,
+    "never": 0,
+    "bits_mean": 1142.2,
+    "bits_p50": 775,
+    "bits_p99": 5265,
+    "bits_max": 8919,
+    "codewords_mean": 220.5,
+    "codewords_max": 1688,
+    "phase_bits_mean": 1142.2,
+    "phase_bits_max": 8919
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 13166,
+     "unsynced": 10443,
+     "passes": 32,
+     "work": 1202970,
+     "invalid": 54,
+     "overrun": 460,
+     "work_ratio": 1.963
+    },
+    "512": {
+     "subsequences": 6583,
+     "unsynced": 4139,
+     "passes": 22,
+     "work": 1137639,
+     "invalid": 39,
+     "overrun": 1088,
+     "work_ratio": 1.857
+    },
+    "1024": {
+     "subsequences": 3292,
+     "unsynced": 1328,
+     "passes": 10,
+     "work": 1038223,
+     "invalid": 29,
+     "overrun": 1204,
+     "work_ratio": 1.695
+    },
+    "2048": {
+     "subsequences": 1646,
+     "unsynced": 289,
+     "passes": 5,
+     "work": 911483,
+     "invalid": 21,
+     "overrun": 960,
+     "work_ratio": 1.488
+    },
+    "4096": {
+     "subsequences": 823,
+     "unsynced": 22,
+     "passes": 2,
+     "work": 790213,
+     "invalid": 11,
+     "overrun": 576,
+     "work_ratio": 1.29
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_noise_gray_q95_opt",
+   "bytes": 406168,
+   "segments": 1,
+   "bits": 3234578,
+   "symbols": 612692,
+   "sync": {
+    "starts": 3158,
+    "never": 0,
+    "bits_mean": 1339.4,
+    "bits_p50": 809,
+    "bits_p99": 7095,
+    "bits_max": 11395,
+    "codewords_mean": 262.2,
+    "codewords_max": 2211,
+    "phase_bits_mean": 1339.4,
+    "phase_bits_max": 11395
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 12636,
+     "unsynced": 10141,
+     "passes": 52,
+     "work": 1192697,
+     "invalid": 65,
+     "overrun": 241,
+     "work_ratio": 1.947
+    },
+    "512": {
+     "subsequences": 6318,
+     "unsynced": 4086,
+     "passes": 26,
+     "work": 1131637,
+     "invalid": 66,
+     "overrun": 809,
+     "work_ratio": 1.847
+    },
+    "1024": {
+     "subsequences": 3159,
+     "unsynced": 1351,
+     "passes": 13,
+     "work": 1037298,
+     "invalid": 57,
+     "overrun": 983,
+     "work_ratio": 1.693
+    },
+    "2048": {
+     "subsequences": 1580,
+     "unsynced": 362,
+     "passes": 6,
+     "work": 928817,
+     "invalid": 29,
+     "overrun": 868,
+     "work_ratio": 1.516
+    },
+    "4096": {
+     "subsequences": 790,
+     "unsynced": 43,
+     "passes": 3,
+     "work": 805412,
+     "invalid": 10,
+     "overrun": 600,
+     "work_ratio": 1.315
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_noise1080_444_q50",
+   "bytes": 552493,
+   "segments": 1,
+   "bits": 4380437,
+   "symbols": 961017,
+   "sync": {
+    "starts": 4277,
+    "never": 0,
+    "bits_mean": 99.5,
+    "bits_p50": 88,
+    "bits_p99": 330,
+    "bits_max": 585,
+    "codewords_mean": 19.5,
+    "codewords_max": 112,
+    "phase_bits_mean": 79.2,
+    "phase_bits_max": 488
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 17112,
+     "unsynced": 652,
+     "passes": 3,
+     "work": 1285278,
+     "invalid": 191,
+     "overrun": 438,
+     "work_ratio": 1.337
+    },
+    "512": {
+     "subsequences": 8556,
+     "unsynced": 6,
+     "passes": 2,
+     "work": 1127612,
+     "invalid": 123,
+     "overrun": 252,
+     "work_ratio": 1.173
+    },
+    "1024": {
+     "subsequences": 4278,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 1044309,
+     "invalid": 59,
+     "overrun": 129,
+     "work_ratio": 1.087
+    },
+    "2048": {
+     "subsequences": 2139,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 1002915,
+     "invalid": 37,
+     "overrun": 65,
+     "work_ratio": 1.044
+    },
+    "4096": {
+     "subsequences": 1070,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 982023,
+     "invalid": 20,
+     "overrun": 28,
+     "work_ratio": 1.022
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_noise1080_444_q50_opt",
+   "bytes": 497125,
+   "segments": 1,
+   "bits": 3958186,
+   "symbols": 961017,
+   "sync": {
+    "starts": 3865,
+    "never": 0,
+    "bits_mean": 106.4,
+    "bits_p50": 86,
+    "bits_p99": 438,
+    "bits_max": 709,
+    "codewords_mean": 26.1,
+    "codewords_max": 166,
+    "phase_bits_mean": 81.6,
+    "phase_bits_max": 585
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 15462,
+     "unsynced": 1044,
+     "passes": 5,
+     "work": 1344233,
+     "invalid": 965,
+     "overrun": 1604,
+     "work_ratio": 1.399
+    },
+    "512": {
+     "subsequences": 7731,
+     "unsynced": 26,
+     "passes": 2,
+     "work": 1162881,
+     "invalid": 559,
+     "overrun": 884,
+     "work_ratio": 1.21
+    },
+    "1024": {
+     "subsequences": 3866,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 1061944,
+     "invalid": 300,
+     "overrun": 414,
+     "work_ratio": 1.105
+    },
+    "2048": {
+     "subsequences": 1933,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 1012396,
+     "invalid": 178,
+     "overrun": 219,
+     "work_ratio": 1.053
+    },
+    "4096": {
+     "subsequences": 967,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 986448,
+     "invalid": 91,
+     "overrun": 109,
+     "work_ratio": 1.026
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_noise1080_444_q75",
+   "bytes": 1327569,
+   "segments": 1,
+   "bits": 10471044,
+   "symbols": 1975872,
+   "sync": {
+    "starts": 10225,
+    "never": 0,
+    "bits_mean": 225.6,
+    "bits_p50": 184,
+    "bits_p99": 870,
+    "bits_max": 1847,
+    "codewords_mean": 41.7,
+    "codewords_max": 331,
+    "phase_bits_mean": 162.3,
+    "phase_bits_max": 997
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 40903,
+     "unsynced": 14288,
+     "passes": 10,
+     "work": 3284572,
+     "invalid": 657,
+     "overrun": 5889,
+     "work_ratio": 1.662
+    },
+    "512": {
+     "subsequences": 20452,
+     "unsynced": 1702,
+     "passes": 4,
+     "work": 2782589,
+     "invalid": 376,
+     "overrun": 4209,
+     "work_ratio": 1.408
+    },
+    "1024": {
+     "subsequences": 10226,
+     "unsynced": 38,
+     "passes": 2,
+     "work": 2401007,
+     "invalid": 201,
+     "overrun": 2294,
+     "work_ratio": 1.215
+    },
+    "2048": {
+     "subsequences": 5113,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 2189136,
+     "invalid": 108,
+     "overrun": 1142,
+     "work_ratio": 1.108
+    },
+    "4096": {
+     "subsequences": 2557,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 2084672,
+     "invalid": 51,
+     "overrun": 585,
+     "work_ratio": 1.055
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_noise1080_444_q75_opt",
+   "bytes": 1175660,
+   "segments": 1,
+   "bits": 9373590,
+   "symbols": 1975872,
+   "sync": {
+    "starts": 9153,
+    "never": 0,
+    "bits_mean": 337.6,
+    "bits_p50": 221,
+    "bits_p99": 1672,
+    "bits_max": 3235,
+    "codewords_mean": 71.4,
+    "codewords_max": 691,
+    "phase_bits_mean": 208.4,
+    "phase_bits_max": 1910
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 36616,
+     "unsynced": 16089,
+     "passes": 13,
+     "work": 3350818,
+     "invalid": 1022,
+     "overrun": 14624,
+     "work_ratio": 1.696
+    },
+    "512": {
+     "subsequences": 18308,
+     "unsynced": 3991,
+     "passes": 6,
+     "work": 2971162,
+     "invalid": 678,
+     "overrun": 12181,
+     "work_ratio": 1.504
+    },
+    "1024": {
+     "subsequences": 9154,
+     "unsynced": 555,
+     "passes": 4,
+     "work": 2589804,
+     "invalid": 393,
+     "overrun": 8086,
+     "work_ratio": 1.311
+    },
+    "2048": {
+     "subsequences": 4577,
+     "unsynced": 17,
+     "passes": 2,
+     "work": 2291164,
+     "invalid": 190,
+     "overrun": 4226,
+     "work_ratio": 1.16
+    },
+    "4096": {
+     "subsequences": 2289,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 2131506,
+     "invalid": 90,
+     "overrun": 2060,
+     "work_ratio": 1.079
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_noise1080_444_q95",
+   "bytes": 3354387,
+   "segments": 1,
+   "bits": 26804958,
+   "symbols": 5093715,
+   "sync": {
+    "starts": 26176,
+    "never": 1,
+    "bits_mean": 1366.5,
+    "bits_p50": 959,
+    "bits_p99": 6046,
+    "bits_max": 13150,
+    "codewords_mean": 277.2,
+    "codewords_max": 2644,
+    "phase_bits_mean": 812.1,
+    "phase_bits_max": 7545
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 104707,
+     "unsynced": 90479,
+     "passes": 83,
+     "work": 10210521,
+     "invalid": 130,
+     "overrun": 3709,
+     "work_ratio": 2.005
+    },
+    "512": {
+     "subsequences": 52354,
+     "unsynced": 36992,
+     "passes": 30,
+     "work": 9784719,
+     "invalid": 129,
+     "overrun": 10484,
+     "work_ratio": 1.921
+    },
+    "1024": {
+     "subsequences": 26177,
+     "unsynced": 12484,
+     "passes": 14,
+     "work": 9015312,
+     "invalid": 90,
+     "overrun": 11952,
+     "work_ratio": 1.77
+    },
+    "2048": {
+     "subsequences": 13089,
+     "unsynced": 2930,
+     "passes": 7,
+     "work": 7969894,
+     "invalid": 72,
+     "overrun": 9851,
+     "work_ratio": 1.565
+    },
+    "4096": {
+     "subsequences": 6545,
+     "unsynced": 299,
+     "passes": 4,
+     "work": 6821339,
+     "invalid": 45,
+     "overrun": 6167,
+     "work_ratio": 1.339
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_noise1080_444_q95_opt",
+   "bytes": 3024226,
+   "segments": 1,
+   "bits": 24089931,
+   "symbols": 5093715,
+   "sync": {
+    "starts": 23525,
+    "never": 3,
+    "bits_mean": 3190.5,
+    "bits_p50": 2282,
+    "bits_p99": 14409,
+    "bits_max": 33416,
+    "codewords_mean": 706.6,
+    "codewords_max": 7296,
+    "phase_bits_mean": 1018.3,
+    "phase_bits_max": 9936
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 94102,
+     "unsynced": 86453,
+     "passes": 125,
+     "work": 9570058,
+     "invalid": 873,
+     "overrun": 2334,
+     "work_ratio": 1.879
+    },
+    "512": {
+     "subsequences": 47051,
+     "unsynced": 39976,
+     "passes": 44,
+     "work": 9868759,
+     "invalid": 699,
+     "overrun": 11319,
+     "work_ratio": 1.937
+    },
+    "1024": {
+     "subsequences": 23526,
+     "unsynced": 17029,
+     "passes": 24,
+     "work": 9520787,
+     "invalid": 596,
+     "overrun": 11770,
+     "work_ratio": 1.869
+    },
+    "2048": {
+     "subsequences": 11763,
+     "unsynced": 6328,
+     "passes": 14,
+     "work": 9031029,
+     "invalid": 454,
+     "overrun": 11115,
+     "work_ratio": 1.773
+    },
+    "4096": {
+     "subsequences": 5882,
+     "unsynced": 1656,
+     "passes": 10,
+     "work": 8120616,
+     "invalid": 333,
+     "overrun": 8999,
+     "work_ratio": 1.594
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_noise1080_422_q50",
+   "bytes": 420488,
+   "segments": 1,
+   "bits": 3332225,
+   "symbols": 715403,
+   "sync": {
+    "starts": 3254,
+    "never": 1,
+    "bits_mean": 241.9,
+    "bits_p50": 132,
+    "bits_p99": 1205,
+    "bits_max": 2437,
+    "codewords_mean": 48.3,
+    "codewords_max": 496,
+    "phase_bits_mean": 74.6,
+    "phase_bits_max": 390
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 13017,
+     "unsynced": 4054,
+     "passes": 11,
+     "work": 1102942,
+     "invalid": 189,
+     "overrun": 294,
+     "work_ratio": 1.542
+    },
+    "512": {
+     "subsequences": 6509,
+     "unsynced": 861,
+     "passes": 4,
+     "work": 980293,
+     "invalid": 144,
+     "overrun": 207,
+     "work_ratio": 1.37
+    },
+    "1024": {
+     "subsequences": 3255,
+     "unsynced": 68,
+     "passes": 2,
+     "work": 869162,
+     "invalid": 69,
+     "overrun": 137,
+     "work_ratio": 1.215
+    },
+    "2048": {
+     "subsequences": 1628,
+     "unsynced": 1,
+     "passes": 2,
+     "work": 794713,
+     "invalid": 35,
+     "overrun": 75,
+     "work_ratio": 1.111
+    },
+    "4096": {
+     "subsequences": 814,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 755957,
+     "invalid": 17,
+     "overrun": 34,
+     "work_ratio": 1.057
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_noise1080_422_q50_opt",
+   "bytes": 376752,
+   "segments": 1,
+   "bits": 2998528,
+   "symbols": 715403,
+   "sync": {
+    "starts": 2928,
+    "never": 0,
+    "bits_mean": 279.1,
+    "bits_p50": 135,
+    "bits_p99": 1504,
+    "bits_max": 2691,
+    "codewords_mean": 68.8,
+    "codewords_max": 652,
+    "phase_bits_mean": 77.3,
+    "phase_bits_max": 568
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 11713,
+     "unsynced": 4337,
+     "passes": 8,
+     "work": 1162487,
+     "invalid": 1048,
+     "overrun": 1279,
+     "work_ratio": 1.625
+    },
+    "512": {
+     "subsequences": 5857,
+     "unsynced": 1026,
+     "passes": 7,
+     "work": 1032066,
+     "invalid": 685,
+     "overrun": 1017,
+     "work_ratio": 1.443
+    },
+    "1024": {
+     "subsequences": 2929,
+     "unsynced": 136,
+     "passes": 3,
+     "work": 906411,
+     "invalid": 377,
+     "overrun": 611,
+     "work_ratio": 1.267
+    },
+    "2048": {
+     "subsequences": 1465,
+     "unsynced": 5,
+     "passes": 2,
+     "work": 818329,
+     "invalid": 207,
+     "overrun": 363,
+     "work_ratio": 1.144
+    },
+    "4096": {
+     "subsequences": 733,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 767427,
+     "invalid": 122,
+     "overrun": 186,
+     "work_ratio": 1.073
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_noise1080_422_q75",
+   "bytes": 829694,
+   "segments": 1,
+   "bits": 6570226,
+   "symbols": 1291344,
+   "sync": {
+    "starts": 6416,
+    "never": 0,
+    "bits_mean": 338.3,
+    "bits_p50": 270,
+    "bits_p99": 1322,
+    "bits_max": 2688,
+    "codewords_mean": 64.7,
+    "codewords_max": 520,
+    "phase_bits_mean": 154.8,
+    "phase_bits_max": 936
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 25665,
+     "unsynced": 13062,
+     "passes": 12,
+     "work": 2230964,
+     "invalid": 417,
+     "overrun": 3899,
+     "work_ratio": 1.728
+    },
+    "512": {
+     "subsequences": 12833,
+     "unsynced": 2729,
+     "passes": 7,
+     "work": 1973427,
+     "invalid": 213,
+     "overrun": 2953,
+     "work_ratio": 1.528
+    },
+    "1024": {
+     "subsequences": 6417,
+     "unsynced": 191,
+     "passes": 3,
+     "work": 1696269,
+     "invalid": 128,
+     "overrun": 1819,
+     "work_ratio": 1.314
+    },
+    "2048": {
+     "subsequences": 3209,
+     "unsynced": 3,
+     "passes": 2,
+     "work": 1494918,
+     "invalid": 58,
+     "overrun": 907,
+     "work_ratio": 1.158
+    },
+    "4096": {
+     "subsequences": 1605,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 1390502,
+     "invalid": 27,
+     "overrun": 425,
+     "work_ratio": 1.077
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_noise1080_422_q75_opt",
+   "bytes": 751275,
+   "segments": 1,
+   "bits": 5987944,
+   "symbols": 1291344,
+   "sync": {
+    "starts": 5847,
+    "never": 0,
+    "bits_mean": 495.9,
+    "bits_p50": 325,
+    "bits_p99": 2378,
+    "bits_max": 7184,
+    "codewords_mean": 107.8,
+    "codewords_max": 1563,
+    "phase_bits_mean": 156.6,
+    "phase_bits_max": 1384
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 23391,
+     "unsynced": 13436,
+     "passes": 13,
+     "work": 2266643,
+     "invalid": 602,
+     "overrun": 6884,
+     "work_ratio": 1.755
+    },
+    "512": {
+     "subsequences": 11696,
+     "unsynced": 4173,
+     "passes": 8,
+     "work": 2068729,
+     "invalid": 438,
+     "overrun": 6534,
+     "work_ratio": 1.602
+    },
+    "1024": {
+     "subsequences": 5848,
+     "unsynced": 797,
+     "passes": 5,
+     "work": 1826436,
+     "invalid": 296,
+     "overrun": 4838,
+     "work_ratio": 1.414
+    },
+    "2048": {
+     "subsequences": 2924,
+     "unsynced": 62,
+     "passes": 3,
+     "work": 1598352,
+     "invalid": 157,
+     "overrun": 2827,
+     "work_ratio": 1.238
+    },
+    "4096": {
+     "subsequences": 1462,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 1454027,
+     "invalid": 97,
+     "overrun": 1508,
+     "work_ratio": 1.126
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_noise1080_422_q95",
+   "bytes": 2163288,
+   "segments": 1,
+   "bits": 17280778,
+   "symbols": 3283149,
+   "sync": {
+    "starts": 16875,
+    "never": 2,
+    "bits_mean": 1570.5,
+    "bits_p50": 1088,
+    "bits_p99": 7242,
+    "bits_max": 14033,
+    "codewords_mean": 314.6,
+    "codewords_max": 2781,
+    "phase_bits_mean": 758.6,
+    "phase_bits_max": 7159
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 67504,
+     "unsynced": 60516,
+     "passes": 98,
+     "work": 6551308,
+     "invalid": 147,
+     "overrun": 2461,
+     "work_ratio": 1.995
+    },
+    "512": {
+     "subsequences": 33752,
+     "unsynced": 25176,
+     "passes": 35,
+     "work": 6343964,
+     "invalid": 120,
+     "overrun": 6276,
+     "work_ratio": 1.932
+    },
+    "1024": {
+     "subsequences": 16876,
+     "unsynced": 8807,
+     "passes": 14,
+     "work": 5902609,
+     "invalid": 89,
+     "overrun": 7038,
+     "work_ratio": 1.798
+    },
+    "2048": {
+     "subsequences": 8438,
+     "unsynced": 2192,
+     "passes": 7,
+     "work": 5239292,
+     "invalid": 60,
+     "overrun": 5834,
+     "work_ratio": 1.596
+    },
+    "4096": {
+     "subsequences": 4219,
+     "unsynced": 284,
+     "passes": 4,
+     "work": 4488999,
+     "invalid": 30,
+     "overrun": 3732,
+     "work_ratio": 1.367
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_noise1080_422_q95_opt",
+   "bytes": 1999620,
+   "segments": 1,
+   "bits": 15920343,
+   "symbols": 3283149,
+   "sync": {
+    "starts": 15547,
+    "never": 12,
+    "bits_mean": 4148.4,
+    "bits_p50": 2986,
+    "bits_p99": 18758,
+    "bits_max": 39818,
+    "codewords_mean": 881.5,
+    "codewords_max": 8559,
+    "phase_bits_mean": 1057.0,
+    "phase_bits_max": 8947
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 62189,
+     "unsynced": 58415,
+     "passes": 139,
+     "work": 6278398,
+     "invalid": 722,
+     "overrun": 1346,
+     "work_ratio": 1.912
+    },
+    "512": {
+     "subsequences": 31095,
+     "unsynced": 27564,
+     "passes": 71,
+     "work": 6225274,
+     "invalid": 633,
+     "overrun": 4761,
+     "work_ratio": 1.896
+    },
+    "1024": {
+     "subsequences": 15548,
+     "unsynced": 12133,
+     "passes": 28,
+     "work": 6236958,
+     "invalid": 686,
+     "overrun": 9135,
+     "work_ratio": 1.9
+    },
+    "2048": {
+     "subsequences": 7774,
+     "unsynced": 4830,
+     "passes": 18,
+     "work": 5933620,
+     "invalid": 563,
+     "overrun": 8750,
+     "work_ratio": 1.807
+    },
+    "4096": {
+     "subsequences": 3887,
+     "unsynced": 1458,
+     "passes": 8,
+     "work": 5430010,
+     "invalid": 433,
+     "overrun": 7220,
+     "work_ratio": 1.654
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_noise1080_420_q50",
+   "bytes": 373438,
+   "segments": 1,
+   "bits": 2955950,
+   "symbols": 623399,
+   "sync": {
+    "starts": 2886,
+    "never": 0,
+    "bits_mean": 1226.2,
+    "bits_p50": 738,
+    "bits_p99": 6473,
+    "bits_max": 10034,
+    "codewords_mean": 249.8,
+    "codewords_max": 2042,
+    "phase_bits_mean": 69.3,
+    "phase_bits_max": 316
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 11547,
+     "unsynced": 8107,
+     "passes": 17,
+     "work": 1104855,
+     "invalid": 168,
+     "overrun": 189,
+     "work_ratio": 1.772
+    },
+    "512": {
+     "subsequences": 5774,
+     "unsynced": 3391,
+     "passes": 14,
+     "work": 1056966,
+     "invalid": 99,
+     "overrun": 189,
+     "work_ratio": 1.695
+    },
+    "1024": {
+     "subsequences": 2887,
+     "unsynced": 1182,
+     "passes": 9,
+     "work": 990364,
+     "invalid": 90,
+     "overrun": 177,
+     "work_ratio": 1.589
+    },
+    "2048": {
+     "subsequences": 1444,
+     "unsynced": 287,
+     "passes": 5,
+     "work": 888409,
+     "invalid": 71,
+     "overrun": 124,
+     "work_ratio": 1.425
+    },
+    "4096": {
+     "subsequences": 722,
+     "unsynced": 34,
+     "passes": 3,
+     "work": 790091,
+     "invalid": 42,
+     "overrun": 76,
+     "work_ratio": 1.267
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_noise1080_420_q50_opt",
+   "bytes": 334014,
+   "segments": 1,
+   "bits": 2657901,
+   "symbols": 623399,
+   "sync": {
+    "starts": 2595,
+    "never": 0,
+    "bits_mean": 1364.3,
+    "bits_p50": 862,
+    "bits_p99": 7309,
+    "bits_max": 12160,
+    "codewords_mean": 330.6,
+    "codewords_max": 2939,
+    "phase_bits_mean": 71.2,
+    "phase_bits_max": 413
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 10383,
+     "unsynced": 7472,
+     "passes": 17,
+     "work": 1144784,
+     "invalid": 694,
+     "overrun": 1072,
+     "work_ratio": 1.836
+    },
+    "512": {
+     "subsequences": 5192,
+     "unsynced": 3176,
+     "passes": 12,
+     "work": 1095833,
+     "invalid": 609,
+     "overrun": 972,
+     "work_ratio": 1.758
+    },
+    "1024": {
+     "subsequences": 2596,
+     "unsynced": 1178,
+     "passes": 9,
+     "work": 1029669,
+     "invalid": 510,
+     "overrun": 875,
+     "work_ratio": 1.652
+    },
+    "2048": {
+     "subsequences": 1298,
+     "unsynced": 319,
+     "passes": 6,
+     "work": 933900,
+     "invalid": 399,
+     "overrun": 679,
+     "work_ratio": 1.498
+    },
+    "4096": {
+     "subsequences": 649,
+     "unsynced": 44,
+     "passes": 3,
+     "work": 818860,
+     "invalid": 264,
+     "overrun": 430,
+     "work_ratio": 1.314
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_noise1080_420_q75",
+   "bytes": 663358,
+   "segments": 1,
+   "bits": 5277566,
+   "symbols": 1076001,
+   "sync": {
+    "starts": 5153,
+    "never": 0,
+    "bits_mean": 916.9,
+    "bits_p50": 652,
+    "bits_p99": 4184,
+    "bits_max": 7997,
+    "codewords_mean": 184.2,
+    "codewords_max": 1625,
+    "phase_bits_mean": 136.7,
+    "phase_bits_max": 1047
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 20616,
+     "unsynced": 16020,
+     "passes": 26,
+     "work": 1997376,
+     "invalid": 188,
+     "overrun": 2460,
+     "work_ratio": 1.856
+    },
+    "512": {
+     "subsequences": 10308,
+     "unsynced": 6063,
+     "passes": 15,
+     "work": 1903556,
+     "invalid": 164,
+     "overrun": 2801,
+     "work_ratio": 1.769
+    },
+    "1024": {
+     "subsequences": 5154,
+     "unsynced": 1733,
+     "passes": 10,
+     "work": 1730009,
+     "invalid": 106,
+     "overrun": 2119,
+     "work_ratio": 1.608
+    },
+    "2048": {
+     "subsequences": 2577,
+     "unsynced": 282,
+     "passes": 4,
+     "work": 1508548,
+     "invalid": 72,
+     "overrun": 1403,
+     "work_ratio": 1.402
+    },
+    "4096": {
+     "subsequences": 1289,
+     "unsynced": 10,
+     "passes": 2,
+     "work": 1316823,
+     "invalid": 50,
+     "overrun": 788,
+     "work_ratio": 1.224
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_noise1080_420_q75_opt",
+   "bytes": 623319,
+   "segments": 1,
+   "bits": 4967400,
+   "symbols": 1076001,
+   "sync": {
+    "starts": 4850,
+    "never": 0,
+    "bits_mean": 1749.2,
+    "bits_p50": 1348,
+    "bits_p99": 7790,
+    "bits_max": 13784,
+    "codewords_mean": 381.0,
+    "codewords_max": 3020,
+    "phase_bits_mean": 133.3,
+    "phase_bits_max": 987
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 19404,
+     "unsynced": 15283,
+     "passes": 21,
+     "work": 2013412,
+     "invalid": 374,
+     "overrun": 3902,
+     "work_ratio": 1.871
+    },
+    "512": {
+     "subsequences": 9702,
+     "unsynced": 6982,
+     "passes": 19,
+     "work": 1956874,
+     "invalid": 365,
+     "overrun": 4734,
+     "work_ratio": 1.819
+    },
+    "1024": {
+     "subsequences": 4851,
+     "unsynced": 2832,
+     "passes": 12,
+     "work": 1869191,
+     "invalid": 290,
+     "overrun": 4333,
+     "work_ratio": 1.737
+    },
+    "2048": {
+     "subsequences": 2426,
+     "unsynced": 841,
+     "passes": 8,
+     "work": 1723766,
+     "invalid": 247,
+     "overrun": 3436,
+     "work_ratio": 1.602
+    },
+    "4096": {
+     "subsequences": 1213,
+     "unsynced": 103,
+     "passes": 5,
+     "work": 1508750,
+     "invalid": 170,
+     "overrun": 2271,
+     "work_ratio": 1.402
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_noise1080_420_q95",
+   "bytes": 1639902,
+   "segments": 1,
+   "bits": 13094993,
+   "symbols": 2438042,
+   "sync": {
+    "starts": 12788,
+    "never": 2,
+    "bits_mean": 2444.9,
+    "bits_p50": 1768,
+    "bits_p99": 10389,
+    "bits_max": 18073,
+    "codewords_mean": 471.9,
+    "codewords_max": 3459,
+    "phase_bits_mean": 879.7,
+    "phase_bits_max": 8120
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 51153,
+     "unsynced": 48653,
+     "passes": 186,
+     "work": 4869840,
+     "invalid": 135,
+     "overrun": 1726,
+     "work_ratio": 1.997
+    },
+    "512": {
+     "subsequences": 25577,
+     "unsynced": 22235,
+     "passes": 75,
+     "work": 4801257,
+     "invalid": 118,
+     "overrun": 4218,
+     "work_ratio": 1.969
+    },
+    "1024": {
+     "subsequences": 12789,
+     "unsynced": 8751,
+     "passes": 24,
+     "work": 4606668,
+     "invalid": 93,
+     "overrun": 5127,
+     "work_ratio": 1.889
+    },
+    "2048": {
+     "subsequences": 6395,
+     "unsynced": 2843,
+     "passes": 11,
+     "work": 4235750,
+     "invalid": 81,
+     "overrun": 4731,
+     "work_ratio": 1.737
+    },
+    "4096": {
+     "subsequences": 3198,
+     "unsynced": 572,
+     "passes": 6,
+     "work": 3726425,
+     "invalid": 58,
+     "overrun": 3552,
+     "work_ratio": 1.528
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_noise1080_420_q95_opt",
+   "bytes": 1545333,
+   "segments": 1,
+   "bits": 12308574,
+   "symbols": 2438042,
+   "sync": {
+    "starts": 12020,
+    "never": 13,
+    "bits_mean": 6177.0,
+    "bits_p50": 4852,
+    "bits_p99": 25249,
+    "bits_max": 51025,
+    "codewords_mean": 1253.2,
+    "codewords_max": 10465,
+    "phase_bits_mean": 1180.2,
+    "phase_bits_max": 13533
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 48081,
+     "unsynced": 46240,
+     "passes": 154,
+     "work": 4774363,
+     "invalid": 463,
+     "overrun": 981,
+     "work_ratio": 1.958
+    },
+    "512": {
+     "subsequences": 24041,
+     "unsynced": 22426,
+     "passes": 110,
+     "work": 4720544,
+     "invalid": 443,
+     "overrun": 3361,
+     "work_ratio": 1.936
+    },
+    "1024": {
+     "subsequences": 12021,
+     "unsynced": 10634,
+     "passes": 74,
+     "work": 4680718,
+     "invalid": 428,
+     "overrun": 4726,
+     "work_ratio": 1.92
+    },
+    "2048": {
+     "subsequences": 6011,
+     "unsynced": 4726,
+     "passes": 26,
+     "work": 4612643,
+     "invalid": 459,
+     "overrun": 6232,
+     "work_ratio": 1.892
+    },
+    "4096": {
+     "subsequences": 3006,
+     "unsynced": 1677,
+     "passes": 12,
+     "work": 4378319,
+     "invalid": 394,
+     "overrun": 6265,
+     "work_ratio": 1.796
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_noise1080_gray_q50",
+   "bytes": 334474,
+   "segments": 1,
+   "bits": 2645418,
+   "symbols": 549223,
+   "sync": {
+    "starts": 2583,
+    "never": 0,
+    "bits_mean": 65.1,
+    "bits_p50": 62,
+    "bits_p99": 174,
+    "bits_max": 301,
+    "codewords_mean": 12.4,
+    "codewords_max": 54,
+    "phase_bits_mean": 65.1,
+    "phase_bits_max": 301
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 10334,
+     "unsynced": 10,
+     "passes": 2,
+     "work": 676022,
+     "invalid": 149,
+     "overrun": 52,
+     "work_ratio": 1.231
+    },
+    "512": {
+     "subsequences": 5167,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 612941,
+     "invalid": 69,
+     "overrun": 28,
+     "work_ratio": 1.116
+    },
+    "1024": {
+     "subsequences": 2584,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 581248,
+     "invalid": 42,
+     "overrun": 14,
+     "work_ratio": 1.058
+    },
+    "2048": {
+     "subsequences": 1292,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 565008,
+     "invalid": 16,
+     "overrun": 7,
+     "work_ratio": 1.029
+    },
+    "4096": {
+     "subsequences": 646,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 557137,
+     "invalid": 5,
+     "overrun": 3,
+     "work_ratio": 1.014
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_noise1080_gray_q50_opt",
+   "bytes": 299015,
+   "segments": 1,
+   "bits": 2380185,
+   "symbols": 549223,
+   "sync": {
+    "starts": 2324,
+    "never": 0,
+    "bits_mean": 64.7,
+    "bits_p50": 59,
+    "bits_p99": 217,
+    "bits_max": 359,
+    "codewords_mean": 15.2,
+    "codewords_max": 93,
+    "phase_bits_mean": 64.7,
+    "phase_bits_max": 359
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 9298,
+     "unsynced": 33,
+     "passes": 2,
+     "work": 690673,
+     "invalid": 436,
+     "overrun": 360,
+     "work_ratio": 1.258
+    },
+    "512": {
+     "subsequences": 4649,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 620649,
+     "invalid": 206,
+     "overrun": 193,
+     "work_ratio": 1.13
+    },
+    "1024": {
+     "subsequences": 2325,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 584435,
+     "invalid": 98,
+     "overrun": 91,
+     "work_ratio": 1.064
+    },
+    "2048": {
+     "subsequences": 1163,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 566654,
+     "invalid": 43,
+     "overrun": 45,
+     "work_ratio": 1.032
+    },
+    "4096": {
+     "subsequences": 582,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 557908,
+     "invalid": 18,
+     "overrun": 22,
+     "work_ratio": 1.016
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_noise1080_gray_q75",
+   "bytes": 592141,
+   "segments": 1,
+   "bits": 4711922,
+   "symbols": 962309,
+   "sync": {
+    "starts": 4601,
+    "never": 0,
+    "bits_mean": 123.5,
+    "bits_p50": 105,
+    "bits_p99": 464,
+    "bits_max": 1092,
+    "codewords_mean": 24.2,
+    "codewords_max": 216,
+    "phase_bits_mean": 123.5,
+    "phase_bits_max": 1092
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 18406,
+     "unsynced": 1737,
+     "passes": 5,
+     "work": 1371535,
+     "invalid": 124,
+     "overrun": 1291,
+     "work_ratio": 1.425
+    },
+    "512": {
+     "subsequences": 9203,
+     "unsynced": 49,
+     "passes": 3,
+     "work": 1182026,
+     "invalid": 78,
+     "overrun": 793,
+     "work_ratio": 1.228
+    },
+    "1024": {
+     "subsequences": 4602,
+     "unsynced": 2,
+     "passes": 2,
+     "work": 1073844,
+     "invalid": 23,
+     "overrun": 398,
+     "work_ratio": 1.116
+    },
+    "2048": {
+     "subsequences": 2301,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 1018283,
+     "invalid": 12,
+     "overrun": 195,
+     "work_ratio": 1.058
+    },
+    "4096": {
+     "subsequences": 1151,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 990078,
+     "invalid": 1,
+     "overrun": 98,
+     "work_ratio": 1.029
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_noise1080_gray_q75_opt",
+   "bytes": 558900,
+   "segments": 1,
+   "bits": 4454744,
+   "symbols": 962309,
+   "sync": {
+    "starts": 4350,
+    "never": 0,
+    "bits_mean": 115.1,
+    "bits_p50": 92,
+    "bits_p99": 523,
+    "bits_max": 1159,
+    "codewords_mean": 24.9,
+    "codewords_max": 245,
+    "phase_bits_mean": 115.1,
+    "phase_bits_max": 1159
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 17402,
+     "unsynced": 1618,
+     "passes": 5,
+     "work": 1360098,
+     "invalid": 262,
+     "overrun": 1901,
+     "work_ratio": 1.413
+    },
+    "512": {
+     "subsequences": 8701,
+     "unsynced": 109,
+     "passes": 2,
+     "work": 1178156,
+     "invalid": 127,
+     "overrun": 1288,
+     "work_ratio": 1.224
+    },
+    "1024": {
+     "subsequences": 4351,
+     "unsynced": 3,
+     "passes": 2,
+     "work": 1070369,
+     "invalid": 71,
+     "overrun": 630,
+     "work_ratio": 1.112
+    },
+    "2048": {
+     "subsequences": 2176,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 1016139,
+     "invalid": 30,
+     "overrun": 342,
+     "work_ratio": 1.056
+    },
+    "4096": {
+     "subsequences": 1088,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 989224,
+     "invalid": 15,
+     "overrun": 167,
+     "work_ratio": 1.028
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_noise1080_gray_q95",
+   "bytes": 1244396,
+   "segments": 1,
+   "bits": 9937125,
+   "symbols": 1805498,
+   "sync": {
+    "starts": 9704,
+    "never": 2,
+    "bits_mean": 1130.9,
+    "bits_p50": 767,
+    "bits_p99": 5350,
+    "bits_max": 13717,
+    "codewords_mean": 218.2,
+    "codewords_max": 2645,
+    "phase_bits_mean": 1130.9,
+    "phase_bits_max": 13717
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 38817,
+     "unsynced": 30763,
+     "passes": 36,
+     "work": 3545055,
+     "invalid": 98,
+     "overrun": 1288,
+     "work_ratio": 1.963
+    },
+    "512": {
+     "subsequences": 19409,
+     "unsynced": 12148,
+     "passes": 18,
+     "work": 3353118,
+     "invalid": 82,
+     "overrun": 3239,
+     "work_ratio": 1.857
+    },
+    "1024": {
+     "subsequences": 9705,
+     "unsynced": 3871,
+     "passes": 11,
+     "work": 3059886,
+     "invalid": 70,
+     "overrun": 3621,
+     "work_ratio": 1.695
+    },
+    "2048": {
+     "subsequences": 4853,
+     "unsynced": 776,
+     "passes": 6,
+     "work": 2677998,
+     "invalid": 52,
+     "overrun": 2844,
+     "work_ratio": 1.483
+    },
+    "4096": {
+     "subsequences": 2427,
+     "unsynced": 71,
+     "passes": 3,
+     "work": 2306941,
+     "invalid": 26,
+     "overrun": 1688,
+     "work_ratio": 1.278
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_noise1080_gray_q95_opt",
+   "bytes": 1197087,
+   "segments": 1,
+   "bits": 9536796,
+   "symbols": 1805498,
+   "sync": {
+    "starts": 9313,
+    "never": 2,
+    "bits_mean": 1328.2,
+    "bits_p50": 846,
+    "bits_p99": 6584,
+    "bits_max": 12272,
+    "codewords_mean": 259.5,
+    "codewords_max": 2343,
+    "phase_bits_mean": 1328.2,
+    "phase_bits_max": 12272
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 37254,
+     "unsynced": 29908,
+     "passes": 44,
+     "work": 3512126,
+     "invalid": 321,
+     "overrun": 672,
+     "work_ratio": 1.945
+    },
+    "512": {
+     "subsequences": 18627,
+     "unsynced": 12050,
+     "passes": 19,
+     "work": 3335617,
+     "invalid": 317,
+     "overrun": 2311,
+     "work_ratio": 1.847
+    },
+    "1024": {
+     "subsequences": 9314,
+     "unsynced": 4041,
+     "passes": 11,
+     "work": 3072854,
+     "invalid": 309,
+     "overrun": 2887,
+     "work_ratio": 1.702
+    },
+    "2048": {
+     "subsequences": 4657,
+     "unsynced": 1020,
+     "passes": 5,
+     "work": 2732941,
+     "invalid": 238,
+     "overrun": 2486,
+     "work_ratio": 1.514
+    },
+    "4096": {
+     "subsequences": 2329,
+     "unsynced": 119,
+     "passes": 3,
+     "work": 2370357,
+     "invalid": 181,
+     "overrun": 1612,
+     "work_ratio": 1.313
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "gpu_1000x700_q100_r0",
+   "bytes": 1011797,
+   "segments": 1,
+   "bits": 8066965,
+   "symbols": 1026903,
+   "sync": {
+    "starts": 7877,
+    "never": 5,
+    "bits_mean": 14528.1,
+    "bits_p50": 9963,
+    "bits_p99": 64073,
+    "bits_max": 87374,
+    "codewords_mean": 2133.0,
+    "codewords_max": 12647,
+    "phase_bits_mean": 3547.2,
+    "phase_bits_max": 32592
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 31512,
+     "unsynced": 31272,
+     "passes": 1306,
+     "work": 2288036,
+     "invalid": 157,
+     "overrun": 163,
+     "work_ratio": 2.228
+    },
+    "512": {
+     "subsequences": 15756,
+     "unsynced": 15437,
+     "passes": 263,
+     "work": 2240531,
+     "invalid": 150,
+     "overrun": 1221,
+     "work_ratio": 2.182
+    },
+    "1024": {
+     "subsequences": 7878,
+     "unsynced": 7402,
+     "passes": 94,
+     "work": 2199647,
+     "invalid": 132,
+     "overrun": 1893,
+     "work_ratio": 2.142
+    },
+    "2048": {
+     "subsequences": 3939,
+     "unsynced": 3409,
+     "passes": 51,
+     "work": 2144650,
+     "invalid": 109,
+     "overrun": 2306,
+     "work_ratio": 2.088
+    },
+    "4096": {
+     "subsequences": 1970,
+     "unsynced": 1467,
+     "passes": 20,
+     "work": 2058742,
+     "invalid": 97,
+     "overrun": 2445,
+     "work_ratio": 2.005
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "gpu_1000x700_q50_r0",
+   "bytes": 127370,
+   "segments": 1,
+   "bits": 1004526,
+   "symbols": 211133,
+   "sync": {
+    "starts": 980,
+    "never": 1,
+    "bits_mean": 1106.9,
+    "bits_p50": 674,
+    "bits_p99": 5643,
+    "bits_max": 7569,
+    "codewords_mean": 225.0,
+    "codewords_max": 1535,
+    "phase_bits_mean": 66.9,
+    "phase_bits_max": 279
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 3924,
+     "unsynced": 2778,
+     "passes": 20,
+     "work": 375258,
+     "invalid": 69,
+     "overrun": 49,
+     "work_ratio": 1.777
+    },
+    "512": {
+     "subsequences": 1962,
+     "unsynced": 1127,
+     "passes": 10,
+     "work": 356105,
+     "invalid": 27,
+     "overrun": 52,
+     "work_ratio": 1.687
+    },
+    "1024": {
+     "subsequences": 981,
+     "unsynced": 383,
+     "passes": 6,
+     "work": 332174,
+     "invalid": 22,
+     "overrun": 54,
+     "work_ratio": 1.573
+    },
+    "2048": {
+     "subsequences": 491,
+     "unsynced": 81,
+     "passes": 3,
+     "work": 299005,
+     "invalid": 12,
+     "overrun": 30,
+     "work_ratio": 1.416
+    },
+    "4096": {
+     "subsequences": 246,
+     "unsynced": 9,
+     "passes": 2,
+     "work": 262425,
+     "invalid": 8,
+     "overrun": 15,
+     "work_ratio": 1.243
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "gpu_1000x700_q75_r0",
+   "bytes": 225885,
+   "segments": 1,
+   "bits": 1793172,
+   "symbols": 364122,
+   "sync": {
+    "starts": 1751,
+    "never": 2,
+    "bits_mean": 961.5,
+    "bits_p50": 742,
+    "bits_p99": 4164,
+    "bits_max": 7595,
+    "codewords_mean": 192.7,
+    "codewords_max": 1528,
+    "phase_bits_mean": 136.9,
+    "phase_bits_max": 885
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 7005,
+     "unsynced": 5458,
+     "passes": 18,
+     "work": 677124,
+     "invalid": 72,
+     "overrun": 847,
+     "work_ratio": 1.86
+    },
+    "512": {
+     "subsequences": 3503,
+     "unsynced": 2100,
+     "passes": 16,
+     "work": 646239,
+     "invalid": 43,
+     "overrun": 981,
+     "work_ratio": 1.775
+    },
+    "1024": {
+     "subsequences": 1752,
+     "unsynced": 638,
+     "passes": 8,
+     "work": 592155,
+     "invalid": 33,
+     "overrun": 770,
+     "work_ratio": 1.626
+    },
+    "2048": {
+     "subsequences": 876,
+     "unsynced": 101,
+     "passes": 4,
+     "work": 513344,
+     "invalid": 17,
+     "overrun": 475,
+     "work_ratio": 1.41
+    },
+    "4096": {
+     "subsequences": 438,
+     "unsynced": 3,
+     "passes": 2,
+     "work": 446261,
+     "invalid": 5,
+     "overrun": 256,
+     "work_ratio": 1.226
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "gpu_1000x700_q95_r0",
+   "bytes": 557211,
+   "segments": 1,
+   "bits": 4444964,
+   "symbols": 824313,
+   "sync": {
+    "starts": 4340,
+    "never": 3,
+    "bits_mean": 2531.7,
+    "bits_p50": 1783,
+    "bits_p99": 11466,
+    "bits_max": 20686,
+    "codewords_mean": 487.0,
+    "codewords_max": 3908,
+    "phase_bits_mean": 860.8,
+    "phase_bits_max": 6850
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 17364,
+     "unsynced": 16507,
+     "passes": 132,
+     "work": 1647455,
+     "invalid": 101,
+     "overrun": 612,
+     "work_ratio": 1.999
+    },
+    "512": {
+     "subsequences": 8682,
+     "unsynced": 7453,
+     "passes": 47,
+     "work": 1620071,
+     "invalid": 81,
+     "overrun": 1514,
+     "work_ratio": 1.965
+    },
+    "1024": {
+     "subsequences": 4341,
+     "unsynced": 2951,
+     "passes": 23,
+     "work": 1550120,
+     "invalid": 61,
+     "overrun": 1760,
+     "work_ratio": 1.88
+    },
+    "2048": {
+     "subsequences": 2171,
+     "unsynced": 983,
+     "passes": 13,
+     "work": 1427929,
+     "invalid": 50,
+     "overrun": 1596,
+     "work_ratio": 1.732
+    },
+    "4096": {
+     "subsequences": 1086,
+     "unsynced": 202,
+     "passes": 6,
+     "work": 1256027,
+     "invalid": 25,
+     "overrun": 1205,
+     "work_ratio": 1.524
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "gpu_1920x1080_q100_r0",
+   "bytes": 2977845,
+   "segments": 1,
+   "bits": 23753197,
+   "symbols": 3024516,
+   "sync": {
+    "starts": 23196,
+    "never": 1,
+    "bits_mean": 14161.6,
+    "bits_p50": 9957,
+    "bits_p99": 63362,
+    "bits_max": 101931,
+    "codewords_mean": 2075.9,
+    "codewords_max": 14902,
+    "phase_bits_mean": 3651.7,
+    "phase_bits_max": 38318
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 92786,
+     "unsynced": 92084,
+     "passes": 864,
+     "work": 6740034,
+     "invalid": 466,
+     "overrun": 418,
+     "work_ratio": 2.228
+    },
+    "512": {
+     "subsequences": 46393,
+     "unsynced": 45414,
+     "passes": 449,
+     "work": 6598810,
+     "invalid": 348,
+     "overrun": 3576,
+     "work_ratio": 2.182
+    },
+    "1024": {
+     "subsequences": 23197,
+     "unsynced": 21831,
+     "passes": 126,
+     "work": 6480762,
+     "invalid": 294,
+     "overrun": 5549,
+     "work_ratio": 2.143
+    },
+    "2048": {
+     "subsequences": 11599,
+     "unsynced": 10150,
+     "passes": 79,
+     "work": 6330281,
+     "invalid": 282,
+     "overrun": 6972,
+     "work_ratio": 2.093
+    },
+    "4096": {
+     "subsequences": 5800,
+     "unsynced": 4357,
+     "passes": 35,
+     "work": 6092387,
+     "invalid": 236,
+     "overrun": 7199,
+     "work_ratio": 2.014
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "gpu_1920x1080_q50_r0",
+   "bytes": 373798,
+   "segments": 1,
+   "bits": 2956792,
+   "symbols": 621947,
+   "sync": {
+    "starts": 2887,
+    "never": 0,
+    "bits_mean": 1204.4,
+    "bits_p50": 757,
+    "bits_p99": 6067,
+    "bits_max": 10891,
+    "codewords_mean": 245.2,
+    "codewords_max": 2226,
+    "phase_bits_mean": 68.6,
+    "phase_bits_max": 383
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 11550,
+     "unsynced": 8133,
+     "passes": 21,
+     "work": 1102943,
+     "invalid": 158,
+     "overrun": 192,
+     "work_ratio": 1.773
+    },
+    "512": {
+     "subsequences": 5775,
+     "unsynced": 3396,
+     "passes": 13,
+     "work": 1054775,
+     "invalid": 111,
+     "overrun": 191,
+     "work_ratio": 1.696
+    },
+    "1024": {
+     "subsequences": 2888,
+     "unsynced": 1194,
+     "passes": 9,
+     "work": 993041,
+     "invalid": 78,
+     "overrun": 170,
+     "work_ratio": 1.597
+    },
+    "2048": {
+     "subsequences": 1444,
+     "unsynced": 286,
+     "passes": 5,
+     "work": 896481,
+     "invalid": 60,
+     "overrun": 117,
+     "work_ratio": 1.441
+    },
+    "4096": {
+     "subsequences": 722,
+     "unsynced": 28,
+     "passes": 3,
+     "work": 787366,
+     "invalid": 34,
+     "overrun": 78,
+     "work_ratio": 1.266
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "gpu_1920x1080_q75_r0",
+   "bytes": 663658,
+   "segments": 1,
+   "bits": 5277674,
+   "symbols": 1072183,
+   "sync": {
+    "starts": 5153,
+    "never": 0,
+    "bits_mean": 927.5,
+    "bits_p50": 659,
+    "bits_p99": 4031,
+    "bits_max": 7611,
+    "codewords_mean": 185.8,
+    "codewords_max": 1353,
+    "phase_bits_mean": 135.8,
+    "phase_bits_max": 866
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 20616,
+     "unsynced": 15932,
+     "passes": 24,
+     "work": 1988200,
+     "invalid": 214,
+     "overrun": 2425,
+     "work_ratio": 1.854
+    },
+    "512": {
+     "subsequences": 10308,
+     "unsynced": 6013,
+     "passes": 14,
+     "work": 1895302,
+     "invalid": 140,
+     "overrun": 2674,
+     "work_ratio": 1.768
+    },
+    "1024": {
+     "subsequences": 5154,
+     "unsynced": 1735,
+     "passes": 8,
+     "work": 1729399,
+     "invalid": 104,
+     "overrun": 2087,
+     "work_ratio": 1.613
+    },
+    "2048": {
+     "subsequences": 2577,
+     "unsynced": 285,
+     "passes": 4,
+     "work": 1514465,
+     "invalid": 67,
+     "overrun": 1402,
+     "work_ratio": 1.413
+    },
+    "4096": {
+     "subsequences": 1289,
+     "unsynced": 16,
+     "passes": 2,
+     "work": 1311164,
+     "invalid": 31,
+     "overrun": 748,
+     "work_ratio": 1.223
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "gpu_1920x1080_q95_r0",
+   "bytes": 1638449,
+   "segments": 1,
+   "bits": 13081377,
+   "symbols": 2428434,
+   "sync": {
+    "starts": 12774,
+    "never": 0,
+    "bits_mean": 2589.3,
+    "bits_p50": 1815,
+    "bits_p99": 11405,
+    "bits_max": 18121,
+    "codewords_mean": 498.6,
+    "codewords_max": 3488,
+    "phase_bits_mean": 891.8,
+    "phase_bits_max": 6838
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 51100,
+     "unsynced": 48621,
+     "passes": 151,
+     "work": 4853807,
+     "invalid": 211,
+     "overrun": 1783,
+     "work_ratio": 1.999
+    },
+    "512": {
+     "subsequences": 25550,
+     "unsynced": 22250,
+     "passes": 72,
+     "work": 4785853,
+     "invalid": 173,
+     "overrun": 4434,
+     "work_ratio": 1.971
+    },
+    "1024": {
+     "subsequences": 12775,
+     "unsynced": 8815,
+     "passes": 23,
+     "work": 4592195,
+     "invalid": 135,
+     "overrun": 5323,
+     "work_ratio": 1.891
+    },
+    "2048": {
+     "subsequences": 6388,
+     "unsynced": 2890,
+     "passes": 12,
+     "work": 4223276,
+     "invalid": 114,
+     "overrun": 4885,
+     "work_ratio": 1.739
+    },
+    "4096": {
+     "subsequences": 3194,
+     "unsynced": 635,
+     "passes": 6,
+     "work": 3729137,
+     "invalid": 73,
+     "overrun": 3690,
+     "work_ratio": 1.536
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_photo_444_q50",
+   "bytes": 76461,
+   "segments": 1,
+   "bits": 604951,
+   "symbols": 137553,
+   "sync": {
+    "starts": 590,
+    "never": 0,
+    "bits_mean": 80.3,
+    "bits_p50": 70,
+    "bits_p99": 232,
+    "bits_max": 418,
+    "codewords_mean": 16.5,
+    "codewords_max": 85,
+    "phase_bits_mean": 74.0,
+    "phase_bits_max": 284
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 2364,
+     "unsynced": 35,
+     "passes": 3,
+     "work": 176252,
+     "invalid": 10,
+     "overrun": 4,
+     "work_ratio": 1.281
+    },
+    "512": {
+     "subsequences": 1182,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 156984,
+     "invalid": 1,
+     "overrun": 2,
+     "work_ratio": 1.141
+    },
+    "1024": {
+     "subsequences": 591,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 147305,
+     "invalid": 1,
+     "overrun": 1,
+     "work_ratio": 1.071
+    },
+    "2048": {
+     "subsequences": 296,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 142276,
+     "invalid": 0,
+     "overrun": 0,
+     "work_ratio": 1.034
+    },
+    "4096": {
+     "subsequences": 148,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 139867,
+     "invalid": 0,
+     "overrun": 0,
+     "work_ratio": 1.017
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_photo_444_q50_opt",
+   "bytes": 72645,
+   "segments": 1,
+   "bits": 576747,
+   "symbols": 137553,
+   "sync": {
+    "starts": 563,
+    "never": 0,
+    "bits_mean": 68.4,
+    "bits_p50": 61,
+    "bits_p99": 221,
+    "bits_max": 303,
+    "codewords_mean": 14.9,
+    "codewords_max": 68,
+    "phase_bits_mean": 58.3,
+    "phase_bits_max": 213
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 2253,
+     "unsynced": 7,
+     "passes": 2,
+     "work": 171628,
+     "invalid": 121,
+     "overrun": 3,
+     "work_ratio": 1.248
+    },
+    "512": {
+     "subsequences": 1127,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 154461,
+     "invalid": 63,
+     "overrun": 2,
+     "work_ratio": 1.123
+    },
+    "1024": {
+     "subsequences": 564,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 145927,
+     "invalid": 30,
+     "overrun": 2,
+     "work_ratio": 1.061
+    },
+    "2048": {
+     "subsequences": 282,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 141808,
+     "invalid": 21,
+     "overrun": 1,
+     "work_ratio": 1.031
+    },
+    "4096": {
+     "subsequences": 141,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 139881,
+     "invalid": 12,
+     "overrun": 1,
+     "work_ratio": 1.017
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_photo_444_q75",
+   "bytes": 115976,
+   "segments": 1,
+   "bits": 920135,
+   "symbols": 191046,
+   "sync": {
+    "starts": 898,
+    "never": 0,
+    "bits_mean": 106.0,
+    "bits_p50": 92,
+    "bits_p99": 368,
+    "bits_max": 695,
+    "codewords_mean": 21.2,
+    "codewords_max": 138,
+    "phase_bits_mean": 97.2,
+    "phase_bits_max": 695
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 3595,
+     "unsynced": 125,
+     "passes": 4,
+     "work": 264251,
+     "invalid": 15,
+     "overrun": 42,
+     "work_ratio": 1.383
+    },
+    "512": {
+     "subsequences": 1798,
+     "unsynced": 2,
+     "passes": 2,
+     "work": 228431,
+     "invalid": 6,
+     "overrun": 23,
+     "work_ratio": 1.196
+    },
+    "1024": {
+     "subsequences": 899,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 210105,
+     "invalid": 0,
+     "overrun": 18,
+     "work_ratio": 1.1
+    },
+    "2048": {
+     "subsequences": 450,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 200334,
+     "invalid": 0,
+     "overrun": 7,
+     "work_ratio": 1.049
+    },
+    "4096": {
+     "subsequences": 225,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 195562,
+     "invalid": 0,
+     "overrun": 5,
+     "work_ratio": 1.024
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_photo_444_q75_opt",
+   "bytes": 112988,
+   "segments": 1,
+   "bits": 898060,
+   "symbols": 191046,
+   "sync": {
+    "starts": 876,
+    "never": 0,
+    "bits_mean": 98.2,
+    "bits_p50": 87,
+    "bits_p99": 364,
+    "bits_max": 488,
+    "codewords_mean": 20.2,
+    "codewords_max": 116,
+    "phase_bits_mean": 83.1,
+    "phase_bits_max": 488
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 3509,
+     "unsynced": 82,
+     "passes": 4,
+     "work": 258283,
+     "invalid": 182,
+     "overrun": 35,
+     "work_ratio": 1.352
+    },
+    "512": {
+     "subsequences": 1755,
+     "unsynced": 1,
+     "passes": 2,
+     "work": 225547,
+     "invalid": 98,
+     "overrun": 20,
+     "work_ratio": 1.181
+    },
+    "1024": {
+     "subsequences": 878,
+     "unsynced": 1,
+     "passes": 2,
+     "work": 208747,
+     "invalid": 57,
+     "overrun": 11,
+     "work_ratio": 1.093
+    },
+    "2048": {
+     "subsequences": 439,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 199964,
+     "invalid": 33,
+     "overrun": 7,
+     "work_ratio": 1.047
+    },
+    "4096": {
+     "subsequences": 220,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 195670,
+     "invalid": 19,
+     "overrun": 4,
+     "work_ratio": 1.024
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_photo_444_q95",
+   "bytes": 286380,
+   "segments": 1,
+   "bits": 2277433,
+   "symbols": 397578,
+   "sync": {
+    "starts": 2223,
+    "never": 0,
+    "bits_mean": 313.7,
+    "bits_p50": 214,
+    "bits_p99": 1481,
+    "bits_max": 3583,
+    "codewords_mean": 59.7,
+    "codewords_max": 663,
+    "phase_bits_mean": 225.9,
+    "phase_bits_max": 1391
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 8897,
+     "unsynced": 3836,
+     "passes": 14,
+     "work": 703849,
+     "invalid": 29,
+     "overrun": 365,
+     "work_ratio": 1.77
+    },
+    "512": {
+     "subsequences": 4449,
+     "unsynced": 836,
+     "passes": 7,
+     "work": 611787,
+     "invalid": 23,
+     "overrun": 456,
+     "work_ratio": 1.539
+    },
+    "1024": {
+     "subsequences": 2225,
+     "unsynced": 99,
+     "passes": 3,
+     "work": 524442,
+     "invalid": 12,
+     "overrun": 299,
+     "work_ratio": 1.319
+    },
+    "2048": {
+     "subsequences": 1113,
+     "unsynced": 3,
+     "passes": 2,
+     "work": 464288,
+     "invalid": 9,
+     "overrun": 171,
+     "work_ratio": 1.168
+    },
+    "4096": {
+     "subsequences": 557,
+     "unsynced": 1,
+     "passes": 2,
+     "work": 429114,
+     "invalid": 2,
+     "overrun": 77,
+     "work_ratio": 1.079
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_photo_444_q95_opt",
+   "bytes": 277556,
+   "segments": 1,
+   "bits": 2208693,
+   "symbols": 397578,
+   "sync": {
+    "starts": 2156,
+    "never": 0,
+    "bits_mean": 354.3,
+    "bits_p50": 219,
+    "bits_p99": 2031,
+    "bits_max": 4435,
+    "codewords_mean": 66.3,
+    "codewords_max": 822,
+    "phase_bits_mean": 271.9,
+    "phase_bits_max": 3016
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 8628,
+     "unsynced": 3771,
+     "passes": 15,
+     "work": 689207,
+     "invalid": 135,
+     "overrun": 357,
+     "work_ratio": 1.734
+    },
+    "512": {
+     "subsequences": 4314,
+     "unsynced": 921,
+     "passes": 11,
+     "work": 607084,
+     "invalid": 119,
+     "overrun": 470,
+     "work_ratio": 1.527
+    },
+    "1024": {
+     "subsequences": 2157,
+     "unsynced": 137,
+     "passes": 4,
+     "work": 525974,
+     "invalid": 83,
+     "overrun": 341,
+     "work_ratio": 1.323
+    },
+    "2048": {
+     "subsequences": 1079,
+     "unsynced": 10,
+     "passes": 2,
+     "work": 466442,
+     "invalid": 46,
+     "overrun": 181,
+     "work_ratio": 1.173
+    },
+    "4096": {
+     "subsequences": 540,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 431343,
+     "invalid": 31,
+     "overrun": 79,
+     "work_ratio": 1.085
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_photo_422_q50",
+   "bytes": 72130,
+   "segments": 1,
+   "bits": 570306,
+   "symbols": 122265,
+   "sync": {
+    "starts": 556,
+    "never": 0,
+    "bits_mean": 276.2,
+    "bits_p50": 144,
+    "bits_p99": 1501,
+    "bits_max": 2048,
+    "codewords_mean": 57.7,
+    "codewords_max": 435,
+    "phase_bits_mean": 68.4,
+    "phase_bits_max": 223
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 2228,
+     "unsynced": 753,
+     "passes": 10,
+     "work": 191277,
+     "invalid": 3,
+     "overrun": 5,
+     "work_ratio": 1.564
+    },
+    "512": {
+     "subsequences": 1114,
+     "unsynced": 172,
+     "passes": 4,
+     "work": 172004,
+     "invalid": 2,
+     "overrun": 5,
+     "work_ratio": 1.407
+    },
+    "1024": {
+     "subsequences": 557,
+     "unsynced": 28,
+     "passes": 3,
+     "work": 152668,
+     "invalid": 1,
+     "overrun": 3,
+     "work_ratio": 1.249
+    },
+    "2048": {
+     "subsequences": 279,
+     "unsynced": 1,
+     "passes": 2,
+     "work": 138129,
+     "invalid": 0,
+     "overrun": 2,
+     "work_ratio": 1.13
+    },
+    "4096": {
+     "subsequences": 140,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 129767,
+     "invalid": 0,
+     "overrun": 1,
+     "work_ratio": 1.061
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_photo_422_q50_opt",
+   "bytes": 69819,
+   "segments": 1,
+   "bits": 554187,
+   "symbols": 122265,
+   "sync": {
+    "starts": 541,
+    "never": 0,
+    "bits_mean": 266.9,
+    "bits_p50": 132,
+    "bits_p99": 1677,
+    "bits_max": 2682,
+    "codewords_mean": 59.3,
+    "codewords_max": 586,
+    "phase_bits_mean": 60.3,
+    "phase_bits_max": 226
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 2165,
+     "unsynced": 656,
+     "passes": 9,
+     "work": 190350,
+     "invalid": 260,
+     "overrun": 4,
+     "work_ratio": 1.557
+    },
+    "512": {
+     "subsequences": 1083,
+     "unsynced": 156,
+     "passes": 4,
+     "work": 170353,
+     "invalid": 173,
+     "overrun": 6,
+     "work_ratio": 1.393
+    },
+    "1024": {
+     "subsequences": 542,
+     "unsynced": 18,
+     "passes": 2,
+     "work": 152443,
+     "invalid": 113,
+     "overrun": 2,
+     "work_ratio": 1.247
+    },
+    "2048": {
+     "subsequences": 271,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 137511,
+     "invalid": 49,
+     "overrun": 0,
+     "work_ratio": 1.125
+    },
+    "4096": {
+     "subsequences": 136,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 130546,
+     "invalid": 24,
+     "overrun": 0,
+     "work_ratio": 1.068
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_photo_422_q75",
+   "bytes": 110500,
+   "segments": 1,
+   "bits": 876320,
+   "symbols": 173902,
+   "sync": {
+    "starts": 855,
+    "never": 0,
+    "bits_mean": 338.4,
+    "bits_p50": 179,
+    "bits_p99": 1900,
+    "bits_max": 3799,
+    "codewords_mean": 67.9,
+    "codewords_max": 770,
+    "phase_bits_mean": 91.1,
+    "phase_bits_max": 635
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 3424,
+     "unsynced": 1356,
+     "passes": 10,
+     "work": 287340,
+     "invalid": 30,
+     "overrun": 53,
+     "work_ratio": 1.652
+    },
+    "512": {
+     "subsequences": 1712,
+     "unsynced": 376,
+     "passes": 5,
+     "work": 257030,
+     "invalid": 16,
+     "overrun": 50,
+     "work_ratio": 1.478
+    },
+    "1024": {
+     "subsequences": 856,
+     "unsynced": 56,
+     "passes": 3,
+     "work": 226120,
+     "invalid": 4,
+     "overrun": 39,
+     "work_ratio": 1.3
+    },
+    "2048": {
+     "subsequences": 428,
+     "unsynced": 3,
+     "passes": 2,
+     "work": 201207,
+     "invalid": 0,
+     "overrun": 19,
+     "work_ratio": 1.157
+    },
+    "4096": {
+     "subsequences": 214,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 188247,
+     "invalid": 0,
+     "overrun": 13,
+     "work_ratio": 1.082
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_photo_422_q75_opt",
+   "bytes": 108691,
+   "segments": 1,
+   "bits": 863887,
+   "symbols": 173902,
+   "sync": {
+    "starts": 843,
+    "never": 0,
+    "bits_mean": 301.3,
+    "bits_p50": 163,
+    "bits_p99": 1783,
+    "bits_max": 3240,
+    "codewords_mean": 62.1,
+    "codewords_max": 677,
+    "phase_bits_mean": 88.8,
+    "phase_bits_max": 419
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 3375,
+     "unsynced": 1320,
+     "passes": 9,
+     "work": 288675,
+     "invalid": 283,
+     "overrun": 51,
+     "work_ratio": 1.66
+    },
+    "512": {
+     "subsequences": 1688,
+     "unsynced": 336,
+     "passes": 5,
+     "work": 255719,
+     "invalid": 169,
+     "overrun": 42,
+     "work_ratio": 1.47
+    },
+    "1024": {
+     "subsequences": 844,
+     "unsynced": 41,
+     "passes": 4,
+     "work": 222434,
+     "invalid": 103,
+     "overrun": 37,
+     "work_ratio": 1.279
+    },
+    "2048": {
+     "subsequences": 422,
+     "unsynced": 2,
+     "passes": 2,
+     "work": 199281,
+     "invalid": 51,
+     "overrun": 16,
+     "work_ratio": 1.146
+    },
+    "4096": {
+     "subsequences": 211,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 185820,
+     "invalid": 34,
+     "overrun": 6,
+     "work_ratio": 1.069
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_photo_422_q95",
+   "bytes": 269583,
+   "segments": 1,
+   "bits": 2143006,
+   "symbols": 362652,
+   "sync": {
+    "starts": 2092,
+    "never": 0,
+    "bits_mean": 703.2,
+    "bits_p50": 456,
+    "bits_p99": 3343,
+    "bits_max": 5232,
+    "codewords_mean": 129.5,
+    "codewords_max": 1035,
+    "phase_bits_mean": 314.3,
+    "phase_bits_max": 2255
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 8372,
+     "unsynced": 5573,
+     "passes": 31,
+     "work": 694337,
+     "invalid": 77,
+     "overrun": 495,
+     "work_ratio": 1.915
+    },
+    "512": {
+     "subsequences": 4186,
+     "unsynced": 1935,
+     "passes": 13,
+     "work": 635244,
+     "invalid": 45,
+     "overrun": 691,
+     "work_ratio": 1.752
+    },
+    "1024": {
+     "subsequences": 2093,
+     "unsynced": 492,
+     "passes": 8,
+     "work": 565596,
+     "invalid": 21,
+     "overrun": 579,
+     "work_ratio": 1.56
+    },
+    "2048": {
+     "subsequences": 1047,
+     "unsynced": 66,
+     "passes": 4,
+     "work": 485584,
+     "invalid": 14,
+     "overrun": 355,
+     "work_ratio": 1.339
+    },
+    "4096": {
+     "subsequences": 524,
+     "unsynced": 1,
+     "passes": 2,
+     "work": 428108,
+     "invalid": 5,
+     "overrun": 195,
+     "work_ratio": 1.18
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_photo_422_q95_opt",
+   "bytes": 261405,
+   "segments": 1,
+   "bits": 2079262,
+   "symbols": 362652,
+   "sync": {
+    "starts": 2030,
+    "never": 0,
+    "bits_mean": 1079.6,
+    "bits_p50": 645,
+    "bits_p99": 5597,
+    "bits_max": 8614,
+    "codewords_mean": 197.7,
+    "codewords_max": 1595,
+    "phase_bits_mean": 342.1,
+    "phase_bits_max": 4056
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 8123,
+     "unsynced": 5695,
+     "passes": 27,
+     "work": 680628,
+     "invalid": 128,
+     "overrun": 398,
+     "work_ratio": 1.877
+    },
+    "512": {
+     "subsequences": 4062,
+     "unsynced": 2281,
+     "passes": 19,
+     "work": 642431,
+     "invalid": 131,
+     "overrun": 777,
+     "work_ratio": 1.771
+    },
+    "1024": {
+     "subsequences": 2031,
+     "unsynced": 766,
+     "passes": 9,
+     "work": 590795,
+     "invalid": 83,
+     "overrun": 751,
+     "work_ratio": 1.629
+    },
+    "2048": {
+     "subsequences": 1016,
+     "unsynced": 171,
+     "passes": 5,
+     "work": 525046,
+     "invalid": 67,
+     "overrun": 596,
+     "work_ratio": 1.448
+    },
+    "4096": {
+     "subsequences": 508,
+     "unsynced": 15,
+     "passes": 2,
+     "work": 462549,
+     "invalid": 29,
+     "overrun": 377,
+     "work_ratio": 1.275
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_photo_420_q50",
+   "bytes": 69932,
+   "segments": 1,
+   "bits": 552798,
+   "symbols": 114383,
+   "sync": {
+    "starts": 539,
+    "never": 0,
+    "bits_mean": 1145.6,
+    "bits_p50": 653,
+    "bits_p99": 7079,
+    "bits_max": 9369,
+    "codewords_mean": 233.9,
+    "codewords_max": 1900,
+    "phase_bits_mean": 66.5,
+    "phase_bits_max": 386
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 2160,
+     "unsynced": 1451,
+     "passes": 19,
+     "work": 203071,
+     "invalid": 8,
+     "overrun": 4,
+     "work_ratio": 1.775
+    },
+    "512": {
+     "subsequences": 1080,
+     "unsynced": 590,
+     "passes": 12,
+     "work": 192937,
+     "invalid": 8,
+     "overrun": 6,
+     "work_ratio": 1.687
+    },
+    "1024": {
+     "subsequences": 540,
+     "unsynced": 203,
+     "passes": 7,
+     "work": 179243,
+     "invalid": 1,
+     "overrun": 4,
+     "work_ratio": 1.567
+    },
+    "2048": {
+     "subsequences": 270,
+     "unsynced": 50,
+     "passes": 3,
+     "work": 159750,
+     "invalid": 1,
+     "overrun": 3,
+     "work_ratio": 1.397
+    },
+    "4096": {
+     "subsequences": 135,
+     "unsynced": 5,
+     "passes": 2,
+     "work": 143935,
+     "invalid": 1,
+     "overrun": 3,
+     "work_ratio": 1.258
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_photo_420_q50_opt",
+   "bytes": 68323,
+   "segments": 1,
+   "bits": 541977,
+   "symbols": 114383,
+   "sync": {
+    "starts": 529,
+    "never": 0,
+    "bits_mean": 988.9,
+    "bits_p50": 599,
+    "bits_p99": 5195,
+    "bits_max": 6682,
+    "codewords_mean": 209.5,
+    "codewords_max": 1476,
+    "phase_bits_mean": 61.8,
+    "phase_bits_max": 204
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 2118,
+     "unsynced": 1439,
+     "passes": 17,
+     "work": 203053,
+     "invalid": 177,
+     "overrun": 5,
+     "work_ratio": 1.775
+    },
+    "512": {
+     "subsequences": 1059,
+     "unsynced": 568,
+     "passes": 13,
+     "work": 193287,
+     "invalid": 158,
+     "overrun": 4,
+     "work_ratio": 1.69
+    },
+    "1024": {
+     "subsequences": 530,
+     "unsynced": 181,
+     "passes": 5,
+     "work": 177866,
+     "invalid": 126,
+     "overrun": 3,
+     "work_ratio": 1.555
+    },
+    "2048": {
+     "subsequences": 265,
+     "unsynced": 35,
+     "passes": 3,
+     "work": 155986,
+     "invalid": 84,
+     "overrun": 1,
+     "work_ratio": 1.364
+    },
+    "4096": {
+     "subsequences": 133,
+     "unsynced": 5,
+     "passes": 2,
+     "work": 139572,
+     "invalid": 68,
+     "overrun": 0,
+     "work_ratio": 1.22
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_photo_420_q75",
+   "bytes": 107388,
+   "segments": 1,
+   "bits": 851220,
+   "symbols": 164658,
+   "sync": {
+    "starts": 831,
+    "never": 0,
+    "bits_mean": 1440.1,
+    "bits_p50": 896,
+    "bits_p99": 6737,
+    "bits_max": 8907,
+    "codewords_mean": 279.8,
+    "codewords_max": 1671,
+    "phase_bits_mean": 90.7,
+    "phase_bits_max": 426
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 3326,
+     "unsynced": 2430,
+     "passes": 22,
+     "work": 302436,
+     "invalid": 10,
+     "overrun": 42,
+     "work_ratio": 1.837
+    },
+    "512": {
+     "subsequences": 1663,
+     "unsynced": 1031,
+     "passes": 22,
+     "work": 287855,
+     "invalid": 6,
+     "overrun": 57,
+     "work_ratio": 1.748
+    },
+    "1024": {
+     "subsequences": 832,
+     "unsynced": 386,
+     "passes": 9,
+     "work": 271138,
+     "invalid": 9,
+     "overrun": 45,
+     "work_ratio": 1.647
+    },
+    "2048": {
+     "subsequences": 416,
+     "unsynced": 108,
+     "passes": 7,
+     "work": 247134,
+     "invalid": 8,
+     "overrun": 41,
+     "work_ratio": 1.501
+    },
+    "4096": {
+     "subsequences": 208,
+     "unsynced": 13,
+     "passes": 3,
+     "work": 215592,
+     "invalid": 5,
+     "overrun": 30,
+     "work_ratio": 1.309
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_photo_420_q75_opt",
+   "bytes": 106095,
+   "segments": 1,
+   "bits": 842730,
+   "symbols": 164658,
+   "sync": {
+    "starts": 822,
+    "never": 0,
+    "bits_mean": 1543.9,
+    "bits_p50": 976,
+    "bits_p99": 8219,
+    "bits_max": 12532,
+    "codewords_mean": 306.1,
+    "codewords_max": 2511,
+    "phase_bits_mean": 89.6,
+    "phase_bits_max": 430
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 3292,
+     "unsynced": 2399,
+     "passes": 18,
+     "work": 300037,
+     "invalid": 163,
+     "overrun": 33,
+     "work_ratio": 1.822
+    },
+    "512": {
+     "subsequences": 1646,
+     "unsynced": 1025,
+     "passes": 15,
+     "work": 288182,
+     "invalid": 113,
+     "overrun": 41,
+     "work_ratio": 1.75
+    },
+    "1024": {
+     "subsequences": 823,
+     "unsynced": 404,
+     "passes": 9,
+     "work": 273905,
+     "invalid": 125,
+     "overrun": 41,
+     "work_ratio": 1.663
+    },
+    "2048": {
+     "subsequences": 412,
+     "unsynced": 121,
+     "passes": 8,
+     "work": 251658,
+     "invalid": 106,
+     "overrun": 44,
+     "work_ratio": 1.528
+    },
+    "4096": {
+     "subsequences": 206,
+     "unsynced": 15,
+     "passes": 3,
+     "work": 222623,
+     "invalid": 59,
+     "overrun": 33,
+     "work_ratio": 1.352
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_photo_420_q95",
+   "bytes": 259585,
+   "segments": 1,
+   "bits": 2063134,
+   "symbols": 344140,
+   "sync": {
+    "starts": 2014,
+    "never": 0,
+    "bits_mean": 1954.0,
+    "bits_p50": 1323,
+    "bits_p99": 9952,
+    "bits_max": 16323,
+    "codewords_mean": 344.6,
+    "codewords_max": 2800,
+    "phase_bits_mean": 356.8,
+    "phase_bits_max": 3870
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 8060,
+     "unsynced": 6864,
+     "passes": 78,
+     "work": 683334,
+     "invalid": 60,
+     "overrun": 483,
+     "work_ratio": 1.986
+    },
+    "512": {
+     "subsequences": 4030,
+     "unsynced": 3117,
+     "passes": 45,
+     "work": 658901,
+     "invalid": 50,
+     "overrun": 718,
+     "work_ratio": 1.915
+    },
+    "1024": {
+     "subsequences": 2015,
+     "unsynced": 1195,
+     "passes": 14,
+     "work": 625113,
+     "invalid": 32,
+     "overrun": 695,
+     "work_ratio": 1.816
+    },
+    "2048": {
+     "subsequences": 1008,
+     "unsynced": 344,
+     "passes": 9,
+     "work": 569765,
+     "invalid": 20,
+     "overrun": 598,
+     "work_ratio": 1.656
+    },
+    "4096": {
+     "subsequences": 504,
+     "unsynced": 59,
+     "passes": 5,
+     "work": 493267,
+     "invalid": 8,
+     "overrun": 401,
+     "work_ratio": 1.433
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_photo_420_q95_opt",
+   "bytes": 251815,
+   "segments": 1,
+   "bits": 2003398,
+   "symbols": 344140,
+   "sync": {
+    "starts": 1956,
+    "never": 0,
+    "bits_mean": 3290.3,
+    "bits_p50": 2425,
+    "bits_p99": 15038,
+    "bits_max": 23022,
+    "codewords_mean": 585.1,
+    "codewords_max": 3922,
+    "phase_bits_mean": 353.2,
+    "phase_bits_max": 3408
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 7826,
+     "unsynced": 6626,
+     "passes": 56,
+     "work": 667082,
+     "invalid": 143,
+     "overrun": 322,
+     "work_ratio": 1.938
+    },
+    "512": {
+     "subsequences": 3913,
+     "unsynced": 3141,
+     "passes": 43,
+     "work": 647524,
+     "invalid": 80,
+     "overrun": 641,
+     "work_ratio": 1.882
+    },
+    "1024": {
+     "subsequences": 1957,
+     "unsynced": 1421,
+     "passes": 23,
+     "work": 634194,
+     "invalid": 96,
+     "overrun": 782,
+     "work_ratio": 1.843
+    },
+    "2048": {
+     "subsequences": 979,
+     "unsynced": 558,
+     "passes": 13,
+     "work": 607731,
+     "invalid": 98,
+     "overrun": 752,
+     "work_ratio": 1.766
+    },
+    "4096": {
+     "subsequences": 490,
+     "unsynced": 135,
+     "passes": 4,
+     "work": 552079,
+     "invalid": 78,
+     "overrun": 613,
+     "work_ratio": 1.604
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_photo_gray_q50",
+   "bytes": 66916,
+   "segments": 1,
+   "bits": 531043,
+   "symbols": 105780,
+   "sync": {
+    "starts": 518,
+    "never": 0,
+    "bits_mean": 66.7,
+    "bits_p50": 61,
+    "bits_p99": 170,
+    "bits_max": 271,
+    "codewords_mean": 13.4,
+    "codewords_max": 52,
+    "phase_bits_mean": 66.7,
+    "phase_bits_max": 271
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 2075,
+     "unsynced": 5,
+     "passes": 2,
+     "work": 133243,
+     "invalid": 9,
+     "overrun": 3,
+     "work_ratio": 1.26
+    },
+    "512": {
+     "subsequences": 1038,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 119679,
+     "invalid": 5,
+     "overrun": 3,
+     "work_ratio": 1.131
+    },
+    "1024": {
+     "subsequences": 519,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 112712,
+     "invalid": 4,
+     "overrun": 1,
+     "work_ratio": 1.066
+    },
+    "2048": {
+     "subsequences": 260,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 109236,
+     "invalid": 1,
+     "overrun": 0,
+     "work_ratio": 1.033
+    },
+    "4096": {
+     "subsequences": 130,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 107393,
+     "invalid": 0,
+     "overrun": 0,
+     "work_ratio": 1.015
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_photo_gray_q50_opt",
+   "bytes": 66153,
+   "segments": 1,
+   "bits": 525910,
+   "symbols": 105780,
+   "sync": {
+    "starts": 513,
+    "never": 0,
+    "bits_mean": 63.6,
+    "bits_p50": 58,
+    "bits_p99": 168,
+    "bits_max": 225,
+    "codewords_mean": 13.0,
+    "codewords_max": 40,
+    "phase_bits_mean": 63.6,
+    "phase_bits_max": 225
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 2055,
+     "unsynced": 1,
+     "passes": 2,
+     "work": 132250,
+     "invalid": 54,
+     "overrun": 2,
+     "work_ratio": 1.25
+    },
+    "512": {
+     "subsequences": 1028,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 118963,
+     "invalid": 28,
+     "overrun": 0,
+     "work_ratio": 1.125
+    },
+    "1024": {
+     "subsequences": 514,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 112432,
+     "invalid": 15,
+     "overrun": 0,
+     "work_ratio": 1.063
+    },
+    "2048": {
+     "subsequences": 257,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 109167,
+     "invalid": 8,
+     "overrun": 0,
+     "work_ratio": 1.032
+    },
+    "4096": {
+     "subsequences": 129,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 107460,
+     "invalid": 3,
+     "overrun": 0,
+     "work_ratio": 1.016
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_photo_gray_q75",
+   "bytes": 103091,
+   "segments": 1,
+   "bits": 819348,
+   "symbols": 154068,
+   "sync": {
+    "starts": 800,
+    "never": 0,
+    "bits_mean": 88.0,
+    "bits_p50": 78,
+    "bits_p99": 279,
+    "bits_max": 611,
+    "codewords_mean": 17.4,
+    "codewords_max": 122,
+    "phase_bits_mean": 88.0,
+    "phase_bits_max": 611
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 3201,
+     "unsynced": 52,
+     "passes": 3,
+     "work": 209411,
+     "invalid": 10,
+     "overrun": 24,
+     "work_ratio": 1.359
+    },
+    "512": {
+     "subsequences": 1601,
+     "unsynced": 2,
+     "passes": 2,
+     "work": 182289,
+     "invalid": 6,
+     "overrun": 9,
+     "work_ratio": 1.183
+    },
+    "1024": {
+     "subsequences": 801,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 167966,
+     "invalid": 6,
+     "overrun": 6,
+     "work_ratio": 1.09
+    },
+    "2048": {
+     "subsequences": 401,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 161086,
+     "invalid": 2,
+     "overrun": 3,
+     "work_ratio": 1.046
+    },
+    "4096": {
+     "subsequences": 201,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 157186,
+     "invalid": 0,
+     "overrun": 1,
+     "work_ratio": 1.02
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_photo_gray_q75_opt",
+   "bytes": 102480,
+   "segments": 1,
+   "bits": 815340,
+   "symbols": 154068,
+   "sync": {
+    "starts": 796,
+    "never": 0,
+    "bits_mean": 87.7,
+    "bits_p50": 78,
+    "bits_p99": 246,
+    "bits_max": 610,
+    "codewords_mean": 17.0,
+    "codewords_max": 124,
+    "phase_bits_mean": 87.7,
+    "phase_bits_max": 610
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 3185,
+     "unsynced": 39,
+     "passes": 4,
+     "work": 208485,
+     "invalid": 102,
+     "overrun": 17,
+     "work_ratio": 1.353
+    },
+    "512": {
+     "subsequences": 1593,
+     "unsynced": 1,
+     "passes": 2,
+     "work": 181442,
+     "invalid": 43,
+     "overrun": 10,
+     "work_ratio": 1.178
+    },
+    "1024": {
+     "subsequences": 797,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 167631,
+     "invalid": 6,
+     "overrun": 4,
+     "work_ratio": 1.088
+    },
+    "2048": {
+     "subsequences": 399,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 160748,
+     "invalid": 5,
+     "overrun": 0,
+     "work_ratio": 1.043
+    },
+    "4096": {
+     "subsequences": 200,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 157536,
+     "invalid": 1,
+     "overrun": 0,
+     "work_ratio": 1.023
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_photo_gray_q95",
+   "bytes": 246317,
+   "segments": 1,
+   "bits": 1959239,
+   "symbols": 320523,
+   "sync": {
+    "starts": 1913,
+    "never": 0,
+    "bits_mean": 371.8,
+    "bits_p50": 206,
+    "bits_p99": 2344,
+    "bits_max": 3821,
+    "codewords_mean": 67.1,
+    "codewords_max": 630,
+    "phase_bits_mean": 371.8,
+    "phase_bits_max": 3821
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 7654,
+     "unsynced": 3131,
+     "passes": 14,
+     "work": 571214,
+     "invalid": 82,
+     "overrun": 416,
+     "work_ratio": 1.782
+    },
+    "512": {
+     "subsequences": 3827,
+     "unsynced": 826,
+     "passes": 8,
+     "work": 497225,
+     "invalid": 48,
+     "overrun": 561,
+     "work_ratio": 1.551
+    },
+    "1024": {
+     "subsequences": 1914,
+     "unsynced": 151,
+     "passes": 4,
+     "work": 432593,
+     "invalid": 37,
+     "overrun": 462,
+     "work_ratio": 1.35
+    },
+    "2048": {
+     "subsequences": 957,
+     "unsynced": 16,
+     "passes": 2,
+     "work": 384971,
+     "invalid": 25,
+     "overrun": 263,
+     "work_ratio": 1.201
+    },
+    "4096": {
+     "subsequences": 479,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 355157,
+     "invalid": 18,
+     "overrun": 138,
+     "work_ratio": 1.108
+    }
+   },
+   "exact": true
+  },
+  {
+   "file": "pil_photo_gray_q95_opt",
+   "bytes": 239226,
+   "segments": 1,
+   "bits": 1904052,
+   "symbols": 320523,
+   "sync": {
+    "starts": 1859,
+    "never": 0,
+    "bits_mean": 366.0,
+    "bits_p50": 193,
+    "bits_p99": 2437,
+    "bits_max": 6400,
+    "codewords_mean": 64.9,
+    "codewords_max": 1018,
+    "phase_bits_mean": 366.0,
+    "phase_bits_max": 6400
+   },
+   "per_S": {
+    "256": {
+     "subsequences": 7438,
+     "unsynced": 2920,
+     "passes": 16,
+     "work": 556167,
+     "invalid": 82,
+     "overrun": 242,
+     "work_ratio": 1.735
+    },
+    "512": {
+     "subsequences": 3719,
+     "unsynced": 740,
+     "passes": 8,
+     "work": 484701,
+     "invalid": 44,
+     "overrun": 367,
+     "work_ratio": 1.512
+    },
+    "1024": {
+     "subsequences": 1860,
+     "unsynced": 149,
+     "passes": 4,
+     "work": 423476,
+     "invalid": 30,
+     "overrun": 296,
+     "work_ratio": 1.321
+    },
+    "2048": {
+     "subsequences": 930,
+     "unsynced": 20,
+     "passes": 3,
+     "work": 378890,
+     "invalid": 13,
+     "overrun": 178,
+     "work_ratio": 1.182
+    },
+    "4096": {
+     "subsequences": 465,
+     "unsynced": 0,
+     "passes": 1,
+     "work": 351567,
+     "invalid": 8,
+     "overrun": 99,
+     "work_ratio": 1.097
+    }
+   },
+   "exact": true
+  }
+ ],
+ "seconds": 830.6,
+ "phase_experiment_420": {
+  "q50": {
+   "best_phase_bits_mean": 67.5,
+   "best_phase_bits_p99": 204,
+   "best_phase_bits_max": 753,
+   "per_S": {
+    "4096": {
+     "unsynced": 5,
+     "subsequences": 135,
+     "passes": 2,
+     "work_ratio": 1.258
+    },
+    "8192": {
+     "unsynced": 1,
+     "subsequences": 68,
+     "passes": 2,
+     "work_ratio": 1.137
+    },
+    "16384": {
+     "unsynced": 0,
+     "subsequences": 34,
+     "passes": 1,
+     "work_ratio": 1.065
+    }
+   }
+  },
+  "q75": {
+   "best_phase_bits_mean": 110.1,
+   "best_phase_bits_p99": 425,
+   "best_phase_bits_max": 5730,
+   "per_S": {
+    "4096": {
+     "unsynced": 13,
+     "subsequences": 208,
+     "passes": 3,
+     "work_ratio": 1.309
+    },
+    "8192": {
+     "unsynced": 0,
+     "subsequences": 104,
+     "passes": 1,
+     "work_ratio": 1.156
+    },
+    "16384": {
+     "unsynced": 0,
+     "subsequences": 52,
+     "passes": 1,
+     "work_ratio": 1.068
+    }
+   }
+  },
+  "q95": {
+   "best_phase_bits_mean": 398.5,
+   "best_phase_bits_p99": 3489,
+   "best_phase_bits_max": 8387,
+   "per_S": {
+    "4096": {
+     "unsynced": 59,
+     "subsequences": 504,
+     "passes": 5,
+     "work_ratio": 1.433
+    },
+    "8192": {
+     "unsynced": 4,
+     "subsequences": 252,
+     "passes": 2,
+     "work_ratio": 1.258
+    },
+    "16384": {
+     "unsynced": 0,
+     "subsequences": 126,
+     "passes": 1,
+     "work_ratio": 1.12
+    }
+   }
+  }
+ }
+}

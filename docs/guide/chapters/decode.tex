@@ -1,0 +1,94 @@
+\chapter{JPEG decoding}
+\label{ch:decode}
+
+Decoding runs the encoder backwards (Figure~\ref{fig:pipeline_dec}). Every stage except one is as
+parallel as its encoder twin. The exception is Huffman decoding, which is inherently sequential within a
+stream, and which is the reason fast GPU decoders are a research topic.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{pipeline_dec.pdf}
+\caption{The baseline decoder. Dequantization, inverse DCT and un-zigzag are again one GEMM per batch of
+blocks.}
+\label{fig:pipeline_dec}
+\end{figure}
+
+\section{Parsing}
+The decoder reads the segments of Figure~\ref{fig:jfif}: DQT (tables, zigzag order), SOF0 (size,
+components, sampling factors), DHT (BITS and HUFFVAL, from which it builds its decoding tables), DRI
+(restart interval, if any) and SOS, after which the entropy-coded data starts. It removes the stuffed
+0x00 after each 0xFF and stops at the next marker (RST$n$ or EOI).
+
+\section{Huffman decoding}
+\label{sec:huffdec}
+A decoder cannot see where a code ends. The classical fast method is a \emph{lookup table}
+(Figure~\ref{fig:lookup}): peek the next $P$ bits (here 9), index a table of $2^P$ entries, and read off
+the symbol and its true length $L$; every entry whose first $L$ bits are a code holds that code's symbol.
+Codes longer than $P$ bits are rare (large values) and go to a slower second table. Then the decoder
+consumes $L$ bits, reads the symbol's size bits as the value, and continues with the next symbol, whose
+start it only now knows. It also tracks where it is in the block (position $k$ 0..63; DC or AC table) and
+which block of the MCU it is in (luma or chroma tables).
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{lookup.pdf}
+\caption{Table-driven Huffman decoding: one lookup per symbol, but each lookup needs the previous one's
+length.}
+\label{fig:lookup}
+\end{figure}
+
+\paragraph{Where the parallelism comes from.}
+\begin{itemize}
+\item \emph{Many streams.} Different images of a batch, and the restart segments of one image, decode
+  independently. With restarts every few MCUs this is enough to fill a GPU, but the encoder decides,
+  not the decoder; most JPEG files in the wild have no restarts.
+\item \emph{Self-synchronization.} Start decoding at an arbitrary bit. The first symbols are garbage,
+  but prefix codes tend to fall back into step with the true symbol boundaries, and once a wrongly
+  started decoder hits a true boundary \emph{in the true state} (same block of the MCU, same zigzag
+  position) it decodes exactly what the correct decoder would from then on. Weissenberger and Schmidt
+  (2021) exploit this: every thread decodes a fixed-size subsequence and goes on into the next one until
+  it is synchronized; their decoder beats \nvjpeg by up to 8$\times$ on an A100. Figure~\ref{fig:selfsync}
+  measures it on our test picture.
+\end{itemize}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{selfsync.pdf}
+\caption{Self-synchronization measured on the test picture's entropy-coded data (quality 75, standard
+tables, no restarts, 105\,975 bits): 3000 decoders started at random bit offsets, each assuming the start
+of a Y block. All synchronized; the median took 392 bits, the 99th percentile about 5600. The synthetic
+picture's large flat areas repeat the same short symbols, which keeps wrong starts in a wrong phase
+longer than in photos (Weissenberger and Schmidt report about 72 bits on average for their images).
+\guess{repeat on photos and with the state check exactly as in their paper}}
+\label{fig:selfsync}
+\end{figure}
+
+\section{DC reconstruction}
+Each block's DC is the decoded difference plus the predictor, i.e.\ a prefix sum over the DC differences
+of each component (reset at restarts). On a GPU it is a scan, cheap compared with the Huffman stage.
+
+\section{Dequantization and inverse DCT}
+Multiply each coefficient by its step ($\hat Y = Q \odot q$), then invert the transform:
+$X = C^T \hat Y C$, then add 128 and clamp to 0..255. As in the encoder, with a block as a row of 64
+coefficients in zigzag order, all three steps are one matrix:
+\begin{equation*}
+X_{\text{row}} = Q_{\text{row}}\,B',\qquad B' = \mathrm{diag}(q)\,(C\otimes C)\ \text{(rows in zigzag order)} .
+\end{equation*}
+This is the same GEMM shape as the encoder, with $B'$ in place of $B$ (Chapter~\ref{ch:decoder}).
+The quantized coefficients are integers up to 2047 in magnitude: exact in fp16, whose significand has 11
+bits, but not in bf16 (8 bits), which is one of the reasons hjpg uses fp16.
+
+\section{Upsampling and colour}
+Cb and Cr are brought back to full resolution, either by repeating each sample $2\times2$ or, as libjpeg
+does by default, by ``fancy'' upsampling (a triangular filter that weights the nearer chroma sample
+3:1), and converted back with the inverse of the YCbCr formulas. A decoder that wants to match libjpeg's
+output exactly has to use the same upsampling and the same integer IDCT; matching within a level or two is
+easier and is what the GPU decoders do.
+
+\section{The baselines on the H100}
+The H100 has hardware JPEG \emph{decode} engines (NVJPG), used by \nvjpeg's hardware backend; it has no
+JPEG \emph{encode} engine (on NVIDIA's current parts only Jetson Thor has one), so encoding with \nvjpeg
+on the H100 runs on the SMs and the CPU. The decoder baselines are therefore \nvjpeg with the hardware
+engines, \nvjpeg on CUDA, and the self-synchronizing decoder of 2021; the encoder baseline is \nvjpeg's
+CUDA encoder. \file{app/nvjpeg\_backend.py} wraps \nvjpeg through nvImageCodec for the viewer; the H100
+benchmark of these baselines (``Phase 0'' in \file{context.txt}) is still to be written.

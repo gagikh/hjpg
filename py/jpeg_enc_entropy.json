@@ -1,0 +1,760 @@
+{
+ "design": {
+  "warps": 4,
+  "mcus_per_warp": 8,
+  "block_bound_bits": 1660,
+  "warp_buffer_words": 2490
+ },
+ "adversarial": [
+  {
+   "quality": 50,
+   "table": "luma",
+   "case": "all ACs size 10",
+   "equal": true,
+   "bits_per_position_max": 26,
+   "bits_per_lane_max": 52,
+   "bits": 1656,
+   "bound": 1658
+  },
+  {
+   "quality": 50,
+   "table": "luma",
+   "case": "3 ZRLs then a size-10 AC at 63",
+   "equal": true,
+   "bits_per_position_max": 59,
+   "bits_per_lane_max": 59,
+   "bits": 61,
+   "bound": 1658
+  },
+  {
+   "quality": 50,
+   "table": "luma",
+   "case": "15 zeros, size-10 AC, repeated",
+   "equal": true,
+   "bits_per_position_max": 30,
+   "bits_per_lane_max": 30,
+   "bits": 88,
+   "bound": 1658
+  },
+  {
+   "quality": 50,
+   "table": "luma",
+   "case": "lone DC (EOB from lane 0)",
+   "equal": true,
+   "bits_per_position_max": 24,
+   "bits_per_lane_max": 24,
+   "bits": 24,
+   "bound": 1658
+  },
+  {
+   "quality": 50,
+   "table": "luma",
+   "case": "random sparse",
+   "equal": true,
+   "bits_per_position_max": 26,
+   "bits_per_lane_max": 41,
+   "bits": 363,
+   "bound": 1658
+  },
+  {
+   "quality": 50,
+   "table": "chroma",
+   "case": "all ACs size 10",
+   "equal": true,
+   "bits_per_position_max": 22,
+   "bits_per_lane_max": 44,
+   "bits": 1406,
+   "bound": 1660
+  },
+  {
+   "quality": 50,
+   "table": "chroma",
+   "case": "3 ZRLs then a size-10 AC at 63",
+   "equal": true,
+   "bits_per_position_max": 56,
+   "bits_per_lane_max": 56,
+   "bits": 58,
+   "bound": 1660
+  },
+  {
+   "quality": 50,
+   "table": "chroma",
+   "case": "15 zeros, size-10 AC, repeated",
+   "equal": true,
+   "bits_per_position_max": 28,
+   "bits_per_lane_max": 28,
+   "bits": 86,
+   "bound": 1660
+  },
+  {
+   "quality": 50,
+   "table": "chroma",
+   "case": "lone DC (EOB from lane 0)",
+   "equal": true,
+   "bits_per_position_max": 24,
+   "bits_per_lane_max": 24,
+   "bits": 24,
+   "bound": 1660
+  },
+  {
+   "quality": 50,
+   "table": "chroma",
+   "case": "random sparse",
+   "equal": true,
+   "bits_per_position_max": 26,
+   "bits_per_lane_max": 40,
+   "bits": 358,
+   "bound": 1660
+  },
+  {
+   "quality": 100,
+   "table": "luma",
+   "case": "all ACs size 10",
+   "equal": true,
+   "bits_per_position_max": 26,
+   "bits_per_lane_max": 52,
+   "bits": 1656,
+   "bound": 1658
+  },
+  {
+   "quality": 100,
+   "table": "luma",
+   "case": "3 ZRLs then a size-10 AC at 63",
+   "equal": true,
+   "bits_per_position_max": 59,
+   "bits_per_lane_max": 59,
+   "bits": 61,
+   "bound": 1658
+  },
+  {
+   "quality": 100,
+   "table": "luma",
+   "case": "15 zeros, size-10 AC, repeated",
+   "equal": true,
+   "bits_per_position_max": 30,
+   "bits_per_lane_max": 30,
+   "bits": 88,
+   "bound": 1658
+  },
+  {
+   "quality": 100,
+   "table": "luma",
+   "case": "lone DC (EOB from lane 0)",
+   "equal": true,
+   "bits_per_position_max": 24,
+   "bits_per_lane_max": 24,
+   "bits": 24,
+   "bound": 1658
+  },
+  {
+   "quality": 100,
+   "table": "luma",
+   "case": "random sparse",
+   "equal": true,
+   "bits_per_position_max": 26,
+   "bits_per_lane_max": 41,
+   "bits": 363,
+   "bound": 1658
+  },
+  {
+   "quality": 100,
+   "table": "chroma",
+   "case": "all ACs size 10",
+   "equal": true,
+   "bits_per_position_max": 22,
+   "bits_per_lane_max": 44,
+   "bits": 1406,
+   "bound": 1660
+  },
+  {
+   "quality": 100,
+   "table": "chroma",
+   "case": "3 ZRLs then a size-10 AC at 63",
+   "equal": true,
+   "bits_per_position_max": 56,
+   "bits_per_lane_max": 56,
+   "bits": 58,
+   "bound": 1660
+  },
+  {
+   "quality": 100,
+   "table": "chroma",
+   "case": "15 zeros, size-10 AC, repeated",
+   "equal": true,
+   "bits_per_position_max": 28,
+   "bits_per_lane_max": 28,
+   "bits": 86,
+   "bound": 1660
+  },
+  {
+   "quality": 100,
+   "table": "chroma",
+   "case": "lone DC (EOB from lane 0)",
+   "equal": true,
+   "bits_per_position_max": 24,
+   "bits_per_lane_max": 24,
+   "bits": 24,
+   "bound": 1660
+  },
+  {
+   "quality": 100,
+   "table": "chroma",
+   "case": "random sparse",
+   "equal": true,
+   "bits_per_position_max": 26,
+   "bits_per_lane_max": 40,
+   "bits": 358,
+   "bound": 1660
+  }
+ ],
+ "images": [
+  {
+   "image": "synthetic",
+   "width": 512,
+   "height": 384,
+   "quality": 50,
+   "restart_per_mcu_row": false,
+   "units": 24,
+   "blocks": 4608,
+   "parallel_equals_serial": true,
+   "halo_dc_equal": true,
+   "dc_differs_from_float64": 3,
+   "dc_differs_not_at_tie": 0,
+   "bits_per_position_max": 29,
+   "bits_per_lane_max": 29,
+   "bits_per_block_max": 182,
+   "bytes_per_warp_max": 529,
+   "bytes_per_unit_mean": 409.9947916666667,
+   "bytes_per_unit_max": 923,
+   "wavefronts": {
+    "load_wavefronts": {
+     "instructions": 4608,
+     "max": 1,
+     "mean": 1.0
+    },
+    "lookup_wavefronts": {
+     "instructions": 1744,
+     "max": 3,
+     "mean": 1.113532110091743
+    },
+    "atomic_wavefronts": {
+     "instructions": 5816,
+     "max": 6,
+     "mean": 1.2219738651994498
+    }
+   }
+  },
+  {
+   "image": "synthetic",
+   "width": 512,
+   "height": 384,
+   "quality": 75,
+   "restart_per_mcu_row": false,
+   "units": 24,
+   "blocks": 4608,
+   "parallel_equals_serial": true,
+   "halo_dc_equal": true,
+   "dc_differs_from_float64": 92,
+   "dc_differs_not_at_tie": 0,
+   "bits_per_position_max": 24,
+   "bits_per_lane_max": 32,
+   "bits_per_block_max": 262,
+   "bytes_per_warp_max": 718,
+   "bytes_per_unit_mean": 551.9739583333334,
+   "bytes_per_unit_max": 1268,
+   "wavefronts": {
+    "load_wavefronts": {
+     "instructions": 4608,
+     "max": 1,
+     "mean": 1.0
+    },
+    "lookup_wavefronts": {
+     "instructions": 3906,
+     "max": 4,
+     "mean": 1.0816692268305172
+    },
+    "atomic_wavefronts": {
+     "instructions": 6178,
+     "max": 7,
+     "mean": 1.4161540951764324
+    }
+   }
+  },
+  {
+   "image": "synthetic",
+   "width": 512,
+   "height": 384,
+   "quality": 75,
+   "restart_per_mcu_row": true,
+   "units": 24,
+   "blocks": 4608,
+   "parallel_equals_serial": true,
+   "halo_dc_equal": true,
+   "dc_differs_from_float64": 92,
+   "dc_differs_not_at_tie": 0,
+   "bits_per_position_max": 24,
+   "bits_per_lane_max": 32,
+   "bits_per_block_max": 262,
+   "bytes_per_warp_max": 718,
+   "bytes_per_unit_mean": 551.5989583333334,
+   "bytes_per_unit_max": 1268,
+   "wavefronts": {
+    "load_wavefronts": {
+     "instructions": 4608,
+     "max": 1,
+     "mean": 1.0
+    },
+    "lookup_wavefronts": {
+     "instructions": 3906,
+     "max": 4,
+     "mean": 1.0816692268305172
+    },
+    "atomic_wavefronts": {
+     "instructions": 6174,
+     "max": 7,
+     "mean": 1.417233560090703
+    }
+   }
+  },
+  {
+   "image": "synthetic",
+   "width": 512,
+   "height": 384,
+   "quality": 90,
+   "restart_per_mcu_row": false,
+   "units": 24,
+   "blocks": 4608,
+   "parallel_equals_serial": true,
+   "halo_dc_equal": true,
+   "dc_differs_from_float64": 38,
+   "dc_differs_not_at_tie": 0,
+   "bits_per_position_max": 25,
+   "bits_per_lane_max": 36,
+   "bits_per_block_max": 377,
+   "bytes_per_warp_max": 977,
+   "bytes_per_unit_mean": 761.6041666666666,
+   "bytes_per_unit_max": 1765,
+   "wavefronts": {
+    "load_wavefronts": {
+     "instructions": 4608,
+     "max": 1,
+     "mean": 1.0
+    },
+    "lookup_wavefronts": {
+     "instructions": 5788,
+     "max": 5,
+     "mean": 1.0919143054595715
+    },
+    "atomic_wavefronts": {
+     "instructions": 6622,
+     "max": 7,
+     "mean": 1.5182724252491695
+    }
+   }
+  },
+  {
+   "image": "synthetic",
+   "width": 512,
+   "height": 384,
+   "quality": 100,
+   "restart_per_mcu_row": false,
+   "units": 24,
+   "blocks": 4608,
+   "parallel_equals_serial": true,
+   "halo_dc_equal": true,
+   "dc_differs_from_float64": 0,
+   "dc_differs_not_at_tie": 0,
+   "bits_per_position_max": 37,
+   "bits_per_lane_max": 42,
+   "bits_per_block_max": 722,
+   "bytes_per_warp_max": 1811,
+   "bytes_per_unit_mean": 1921.5989583333333,
+   "bytes_per_unit_max": 4222,
+   "wavefronts": {
+    "load_wavefronts": {
+     "instructions": 4608,
+     "max": 1,
+     "mean": 1.0
+    },
+    "lookup_wavefronts": {
+     "instructions": 6427,
+     "max": 6,
+     "mean": 1.9071106270421658
+    },
+    "atomic_wavefronts": {
+     "instructions": 7959,
+     "max": 7,
+     "mean": 2.2521673577082546
+    }
+   }
+  },
+  {
+   "image": "noise 1000x700",
+   "width": 1000,
+   "height": 700,
+   "quality": 50,
+   "restart_per_mcu_row": false,
+   "units": 88,
+   "blocks": 16632,
+   "parallel_equals_serial": true,
+   "halo_dc_equal": true,
+   "dc_differs_from_float64": 6,
+   "dc_differs_not_at_tie": 0,
+   "bits_per_position_max": 35,
+   "bits_per_lane_max": 35,
+   "bits_per_block_max": 127,
+   "bytes_per_warp_max": 391,
+   "bytes_per_unit_mean": 1428.294034090909,
+   "bytes_per_unit_max": 1495,
+   "wavefronts": {
+    "load_wavefronts": {
+     "instructions": 16632,
+     "max": 1,
+     "mean": 1.0
+    },
+    "lookup_wavefronts": {
+     "instructions": 32298,
+     "max": 5,
+     "mean": 1.705802216855533
+    },
+    "atomic_wavefronts": {
+     "instructions": 30343,
+     "max": 8,
+     "mean": 2.7542431532808225
+    }
+   }
+  },
+  {
+   "image": "noise 1000x700",
+   "width": 1000,
+   "height": 700,
+   "quality": 75,
+   "restart_per_mcu_row": false,
+   "units": 88,
+   "blocks": 16632,
+   "parallel_equals_serial": true,
+   "halo_dc_equal": true,
+   "dc_differs_from_float64": 17,
+   "dc_differs_not_at_tie": 0,
+   "bits_per_position_max": 42,
+   "bits_per_lane_max": 42,
+   "bits_per_block_max": 186,
+   "bytes_per_warp_max": 677,
+   "bytes_per_unit_mean": 2543.536931818182,
+   "bytes_per_unit_max": 2632,
+   "wavefronts": {
+    "load_wavefronts": {
+     "instructions": 16632,
+     "max": 1,
+     "mean": 1.0
+    },
+    "lookup_wavefronts": {
+     "instructions": 33163,
+     "max": 5,
+     "mean": 2.0534933510237314
+    },
+    "atomic_wavefronts": {
+     "instructions": 32318,
+     "max": 7,
+     "mean": 2.879262330589764
+    }
+   }
+  },
+  {
+   "image": "noise 1000x700",
+   "width": 1000,
+   "height": 700,
+   "quality": 75,
+   "restart_per_mcu_row": true,
+   "units": 88,
+   "blocks": 16632,
+   "parallel_equals_serial": true,
+   "halo_dc_equal": true,
+   "dc_differs_from_float64": 17,
+   "dc_differs_not_at_tie": 0,
+   "bits_per_position_max": 42,
+   "bits_per_lane_max": 42,
+   "bits_per_block_max": 186,
+   "bytes_per_warp_max": 677,
+   "bytes_per_unit_mean": 2543.416193181818,
+   "bytes_per_unit_max": 2631,
+   "wavefronts": {
+    "load_wavefronts": {
+     "instructions": 16632,
+     "max": 1,
+     "mean": 1.0
+    },
+    "lookup_wavefronts": {
+     "instructions": 33163,
+     "max": 5,
+     "mean": 2.0534933510237314
+    },
+    "atomic_wavefronts": {
+     "instructions": 32337,
+     "max": 8,
+     "mean": 2.877415963138201
+    }
+   }
+  },
+  {
+   "image": "noise 1000x700",
+   "width": 1000,
+   "height": 700,
+   "quality": 90,
+   "restart_per_mcu_row": false,
+   "units": 88,
+   "blocks": 16632,
+   "parallel_equals_serial": true,
+   "halo_dc_equal": true,
+   "dc_differs_from_float64": 120,
+   "dc_differs_not_at_tie": 0,
+   "bits_per_position_max": 29,
+   "bits_per_lane_max": 33,
+   "bits_per_block_max": 275,
+   "bytes_per_warp_max": 1203,
+   "bytes_per_unit_mean": 4623.026988636364,
+   "bytes_per_unit_max": 4776,
+   "wavefronts": {
+    "load_wavefronts": {
+     "instructions": 16632,
+     "max": 1,
+     "mean": 1.0
+    },
+    "lookup_wavefronts": {
+     "instructions": 33264,
+     "max": 6,
+     "mean": 2.226250601250601
+    },
+    "atomic_wavefronts": {
+     "instructions": 33257,
+     "max": 7,
+     "mean": 3.2013410710527106
+    }
+   }
+  },
+  {
+   "image": "noise 1000x700",
+   "width": 1000,
+   "height": 700,
+   "quality": 100,
+   "restart_per_mcu_row": false,
+   "units": 88,
+   "blocks": 16632,
+   "parallel_equals_serial": true,
+   "halo_dc_equal": true,
+   "dc_differs_from_float64": 14,
+   "dc_differs_not_at_tie": 0,
+   "bits_per_position_max": 27,
+   "bits_per_lane_max": 39,
+   "bits_per_block_max": 584,
+   "bytes_per_warp_max": 2970,
+   "bytes_per_unit_mean": 11451.461647727272,
+   "bytes_per_unit_max": 11783,
+   "wavefronts": {
+    "load_wavefronts": {
+     "instructions": 16632,
+     "max": 1,
+     "mean": 1.0
+    },
+    "lookup_wavefronts": {
+     "instructions": 33264,
+     "max": 2,
+     "mean": 1.0340909090909092
+    },
+    "atomic_wavefronts": {
+     "instructions": 33273,
+     "max": 5,
+     "mean": 2.0081447419829894
+    }
+   }
+  },
+  {
+   "image": "noise 1920x1080",
+   "width": 1920,
+   "height": 1080,
+   "quality": 50,
+   "restart_per_mcu_row": false,
+   "units": 272,
+   "blocks": 48960,
+   "parallel_equals_serial": true,
+   "halo_dc_equal": true,
+   "dc_differs_from_float64": 12,
+   "dc_differs_not_at_tie": 0,
+   "bits_per_position_max": 43,
+   "bits_per_lane_max": 43,
+   "bits_per_block_max": 133,
+   "bytes_per_warp_max": 392,
+   "bytes_per_unit_mean": 1357.6764705882354,
+   "bytes_per_unit_max": 1506,
+   "wavefronts": {
+    "load_wavefronts": {
+     "instructions": 48960,
+     "max": 1,
+     "mean": 1.0
+    },
+    "lookup_wavefronts": {
+     "instructions": 95049,
+     "max": 5,
+     "mean": 1.7033004029500574
+    },
+    "atomic_wavefronts": {
+     "instructions": 89448,
+     "max": 8,
+     "mean": 2.7510956086217693
+    }
+   }
+  },
+  {
+   "image": "noise 1920x1080",
+   "width": 1920,
+   "height": 1080,
+   "quality": 75,
+   "restart_per_mcu_row": false,
+   "units": 272,
+   "blocks": 48960,
+   "parallel_equals_serial": true,
+   "halo_dc_equal": true,
+   "dc_differs_from_float64": 48,
+   "dc_differs_not_at_tie": 0,
+   "bits_per_position_max": 42,
+   "bits_per_lane_max": 42,
+   "bits_per_block_max": 189,
+   "bytes_per_warp_max": 680,
+   "bytes_per_unit_mean": 2425.3492647058824,
+   "bytes_per_unit_max": 2653,
+   "wavefronts": {
+    "load_wavefronts": {
+     "instructions": 48960,
+     "max": 1,
+     "mean": 1.0
+    },
+    "lookup_wavefronts": {
+     "instructions": 97617,
+     "max": 5,
+     "mean": 2.0519888953768297
+    },
+    "atomic_wavefronts": {
+     "instructions": 95184,
+     "max": 7,
+     "mean": 2.8783093797276855
+    }
+   }
+  },
+  {
+   "image": "noise 1920x1080",
+   "width": 1920,
+   "height": 1080,
+   "quality": 75,
+   "restart_per_mcu_row": true,
+   "units": 272,
+   "blocks": 48960,
+   "parallel_equals_serial": true,
+   "halo_dc_equal": true,
+   "dc_differs_from_float64": 48,
+   "dc_differs_not_at_tie": 0,
+   "bits_per_position_max": 42,
+   "bits_per_lane_max": 42,
+   "bits_per_block_max": 189,
+   "bytes_per_warp_max": 680,
+   "bytes_per_unit_mean": 2425.328125,
+   "bytes_per_unit_max": 2653,
+   "wavefronts": {
+    "load_wavefronts": {
+     "instructions": 48960,
+     "max": 1,
+     "mean": 1.0
+    },
+    "lookup_wavefronts": {
+     "instructions": 97617,
+     "max": 5,
+     "mean": 2.0519888953768297
+    },
+    "atomic_wavefronts": {
+     "instructions": 95196,
+     "max": 7,
+     "mean": 2.8783562334551873
+    }
+   }
+  },
+  {
+   "image": "noise 1920x1080",
+   "width": 1920,
+   "height": 1080,
+   "quality": 90,
+   "restart_per_mcu_row": false,
+   "units": 272,
+   "blocks": 48960,
+   "parallel_equals_serial": true,
+   "halo_dc_equal": true,
+   "dc_differs_from_float64": 413,
+   "dc_differs_not_at_tie": 0,
+   "bits_per_position_max": 32,
+   "bits_per_lane_max": 32,
+   "bits_per_block_max": 279,
+   "bytes_per_warp_max": 1213,
+   "bytes_per_unit_mean": 4404.747242647059,
+   "bytes_per_unit_max": 4797,
+   "wavefronts": {
+    "load_wavefronts": {
+     "instructions": 48960,
+     "max": 1,
+     "mean": 1.0
+    },
+    "lookup_wavefronts": {
+     "instructions": 97920,
+     "max": 6,
+     "mean": 2.2257863562091504
+    },
+    "atomic_wavefronts": {
+     "instructions": 97907,
+     "max": 7,
+     "mean": 3.2030804743276784
+    }
+   }
+  },
+  {
+   "image": "noise 1920x1080",
+   "width": 1920,
+   "height": 1080,
+   "quality": 100,
+   "restart_per_mcu_row": false,
+   "units": 272,
+   "blocks": 48960,
+   "parallel_equals_serial": true,
+   "halo_dc_equal": true,
+   "dc_differs_from_float64": 39,
+   "dc_differs_not_at_tie": 0,
+   "bits_per_position_max": 27,
+   "bits_per_lane_max": 38,
+   "bits_per_block_max": 581,
+   "bytes_per_warp_max": 2982,
+   "bytes_per_unit_mean": 10915.430147058823,
+   "bytes_per_unit_max": 11827,
+   "wavefronts": {
+    "load_wavefronts": {
+     "instructions": 48960,
+     "max": 1,
+     "mean": 1.0
+    },
+    "lookup_wavefronts": {
+     "instructions": 97920,
+     "max": 2,
+     "mean": 1.033169934640523
+    },
+    "atomic_wavefronts": {
+     "instructions": 97933,
+     "max": 5,
+     "mean": 2.0064227584164684
+    }
+   }
+  }
+ ],
+ "smem_budget": {
+  "coefficients (one unit)": 24576,
+  "Huffman tables": 2176,
+  "warp buffers (worst case)": 39840,
+  "barriers etc": 1024,
+  "total": 67616
+ },
+ "all_equal": true
+}

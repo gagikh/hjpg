@@ -1,0 +1,64 @@
+{
+ "design": {
+  "unit": [
+   512,
+   16
+  ],
+  "staging_bytes": 24576,
+  "a_bytes": 24576,
+  "tma_box": [
+   192,
+   16,
+   1
+  ],
+  "tma_element_bytes": 8
+ },
+ "every_element_once": true,
+ "banks": {
+  "load_u32": {
+   "instructions": 192,
+   "wavefronts_max": 1,
+   "wavefronts_ideal": 1,
+   "wavefronts_total": 192
+  },
+  "store_y_u64": {
+   "instructions": 64,
+   "wavefronts_max": 2,
+   "wavefronts_ideal": 2,
+   "wavefronts_total": 128
+  },
+  "store_c_u32": {
+   "instructions": 64,
+   "wavefronts_max": 1,
+   "wavefronts_ideal": 1,
+   "wavefronts_total": 64
+  }
+ },
+ "images": [
+  {
+   "image": [
+    1920,
+    1080
+   ],
+   "units": 272,
+   "bad_blocks": 0
+  },
+  {
+   "image": [
+    1000,
+    700
+   ],
+   "units": 88,
+   "bad_blocks": 0
+  }
+ ],
+ "smem_budget": {
+  "staging x2": 49152,
+  "A tiles x2": 49152,
+  "B luma+chroma hi+lo": 32768,
+  "coefficients int16 (192 blocks)": 24576,
+  "Huffman tables": 2048,
+  "barriers etc": 1024,
+  "left for bit buffers (of 227 KB)": 73728
+ }
+}

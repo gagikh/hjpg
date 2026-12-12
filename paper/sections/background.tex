@@ -1,0 +1,34 @@
+\section{Background}
+\label{sec:background}
+\paragraph{Baseline JPEG.} The encoder converts RGB to YCbCr, subsamples the chroma planes (4:2:0 halves both
+directions), cuts the planes into $8\times8$ blocks, transforms every block with the two-dimensional DCT-II,
+divides each coefficient by its step in a quantization table and rounds, and lists the 64 results in zigzag
+order~\cite{wallace1992,t81}. A 4:2:0 minimum coded unit (MCU) covers $16\times16$ pixels: four Y blocks, one Cb
+and one Cr. The DC coefficient is coded as the difference to the previous block of the same component; each
+nonzero AC coefficient becomes a symbol (run of zeros before it, size category of its value) followed by the
+value's size bits, runs longer than 15 emit ZRL symbols, and the last nonzero coefficient is followed by EOB. The
+symbols are Huffman coded with the file's tables (we encode with the standard tables of Annex K); the bytes of the
+stream are stuffed (\texttt{FF} becomes \texttt{FF 00}), and optional restart markers cut the stream into
+byte-aligned segments in which the DC predictors start again from zero. Quality $q$ scales the Annex K tables by
+$5000/q$ or $200-2q$ (IJG).
+
+The decoder inverts this. Its serial part is the Huffman stream: a symbol's start is known only once the symbol
+before it has been decoded, and without restart markers a 4K file is one stream of about 8\,Mbit.
+Huffman codes are, however, self-synchronizing in practice: a decoder that starts at an arbitrary bit soon
+emits the same symbol boundaries as one that started at the beginning~\cite{klein2003}, which is what parallel
+decoders exploit~\cite{weissenberger2018,weissenberger2021}.
+
+\paragraph{The block transform as a matrix.} With $C$ the orthonormal $8\times8$ DCT-II matrix, the transform of
+block $X$ is $CXC^\top$, or, with the block flattened to a row $x$ of 64 values, $x\,(C\otimes C)^\top$. Dividing by
+the steps $s_k$ and listing in zigzag order are a diagonal matrix and a column permutation, so a quantized block is
+$\mathrm{round}(x B)$ with the constant $B = (C\otimes C)^\top \mathrm{diag}(1/s)$ with its columns in zigzag order. A
+tile of 64 blocks is a $64\times64$ times $64\times64$ GEMM. The decoder's dequantization and inverse transform are
+likewise one matrix, $B' = \mathrm{diag}(s)\,(C\otimes C)$ with its rows in zigzag order.
+
+\paragraph{The H100.} The H100 SXM has 132 SMs with 228\,KB of shared memory each, 50\,MB of L2 and 3.35\,TB/s of
+HBM3~\cite{hopperguide,choquette2023,luo2024}. Its tensor cores are driven by \wgmma, an asynchronous
+warpgroup-wide (128 threads) matrix multiply-accumulate that reads $B$, and optionally $A$, from shared memory in
+swizzled layouts and accumulates in registers~\cite{ptx}. The Tensor Memory Accelerator (TMA) copies boxes of up
+to five-dimensional tensors between global and shared memory, signalling completion on an mbarrier. For JPEG it
+has hardware decode engines (NVJPG), which \nvjpeg uses for baseline files; JPEG encoding on the H100 is
+software~\cite{nvjpeg}.

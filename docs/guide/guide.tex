@@ -1,0 +1,78 @@
+% hjpg: the developer guide. Build: cd docs/guide && latexmk (see README.md).
+\documentclass[11pt,a4paper,oneside]{report}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{array,booktabs,longtable,tabularx}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{xspace}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{titlesec}
+\titleformat{\chapter}[hang]{\Huge\bfseries}{\thechapter}{0.6em}{}
+\titlespacing*{\chapter}{0pt}{-10pt}{18pt}
+
+\graphicspath{{figures/}}
+\setlist{itemsep=1pt,topsep=3pt}
+
+\definecolor{kw}{HTML}{1f4e79}
+\definecolor{cm}{HTML}{6a737d}
+\definecolor{st}{HTML}{a31515}
+\definecolor{bg}{HTML}{f7f7f7}
+\definecolor{guess}{HTML}{b35900}
+\lstdefinelanguage{cuda}[]{C++}{
+  morekeywords={__global__,__device__,__forceinline__,__shared__,__launch_bounds__,__cluster_dims__,
+    __grid_constant__,__restrict__,constexpr,auto,uint32_t,uint64_t,uint8_t,int16_t,half2,uint4,uint2,
+    asm,volatile,size_t},
+}
+\lstset{language=cuda,basicstyle=\ttfamily\footnotesize,keywordstyle=\color{kw}\bfseries,
+  commentstyle=\color{cm}\itshape,stringstyle=\color{st},backgroundcolor=\color{bg},frame=single,
+  rulecolor=\color{black!15},columns=fullflexible,keepspaces=true,showstringspaces=false,
+  breaklines=true,xleftmargin=2pt,xrightmargin=2pt,aboveskip=6pt,belowskip=6pt,tabsize=4}
+\lstdefinestyle{py}{language=Python}
+\lstdefinestyle{sh}{language=bash}
+
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\file}[1]{\texttt{#1}}
+\newcommand{\wgmma}{\texttt{wgmma}\xspace}
+\newcommand{\nvjpeg}{nvJPEG\xspace}
+\newcommand{\hilo}{$B_{hi}+B_{lo}$\xspace}
+% A statement nobody has measured or checked yet: drawn in orange so that it is easy to find and fix.
+\newcommand{\guess}[1]{\textcolor{guess}{[\emph{to check:} #1]}}
+\newenvironment{note}{\par\smallskip\noindent\begin{minipage}{\linewidth}\small\itshape
+  \textbf{Note.}~}{\end{minipage}\par\smallskip}
+\newenvironment{plan}{\par\smallskip\noindent\begin{minipage}{\linewidth}\small
+  \textcolor{guess}{\textbf{Plan, not code yet.}}~}{\end{minipage}\par\smallskip}
+
+\title{\textbf{hjpg: a batched JPEG codec on Hopper tensor cores}\\[4pt]
+  \Large Developer guide\\[2pt]\normalsize encoder steps 1--6 and decoder steps D0--D4}
+\author{}
+\date{Repository \url{https://github.com/gagikh/hjpg}, December 2026}
+
+\sloppy\emergencystretch=3em
+\begin{document}
+\maketitle
+\tableofcontents
+
+\input{chapters/intro}
+\input{chapters/words}
+\input{chapters/jpeg}
+\input{chapters/huffman}
+\input{chapters/decode}
+\input{chapters/gemm}
+\input{chapters/precision}
+\input{chapters/hopper}
+\input{chapters/encoder}
+\input{chapters/entropy}
+\input{chapters/assembly}
+\input{chapters/decoder}
+\input{chapters/repo}
+\input{chapters/models}
+\input{chapters/testing}
+\input{chapters/lessons}
+\input{chapters/refs}
+
+\end{document}

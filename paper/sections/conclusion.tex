@@ -1,0 +1,8 @@
+\section{Conclusion}
+A JPEG codec on the H100 can run its block transform as a \wgmma GEMM with a constant operand split into two fp16
+halves, exact to the rounding of a float64 transform, at a fraction of the cost of the rest of the codec. Around
+it, a warp-parallel Huffman coder and an on-GPU file assembly encode 64 4K images $2.2\times$ as fast as \nvjpeg's
+CUDA encoder, and a self-synchronizing Huffman decoder with the same GEMM in reverse decodes them $4.5\times$ as fast
+as the H100's hardware JPEG engines. The limits that remain are the entropy coder's instruction count and, for
+single small images, the latency of serial Huffman decoding: the transform, once the obvious target, is no longer
+where the time goes.

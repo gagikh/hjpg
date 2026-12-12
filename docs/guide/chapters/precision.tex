@@ -1,0 +1,126 @@
+\chapter{Precision: the hi + lo split}
+\label{ch:precision}
+
+The tensor cores multiply fp16 (or bf16, tf32, int8) operands and accumulate in f32. The question for
+the transform is not ``how big is the error'' but ``does any coefficient round to a different integer
+than with exact arithmetic'' (a \emph{flip}), because a flip changes the file. This chapter shows why fp16
+$B$ alone flips coefficients, how the two-term split removes the flips, and what is left.
+
+\section{Where the error comes from}
+\begin{itemize}
+\item $X$: integers $-128..127$ are exact in fp16. No error.
+\item Products and sums: the tensor core multiplies fp16 values exactly and accumulates in f32 (24-bit
+  significand). Sums of 64 products of size up to $128\cdot|b|$ lose a few units of the f32 last place:
+  about $10^{-6}$ relative.
+\item $B$: rounding the entries to fp16 (11-bit significand) changes each by up to $2^{-12}$ relative,
+  about $2.4\cdot10^{-4}$. Summed over 64 products of size up to 128, the error of a coefficient reaches
+  a few hundredths of a quantization step. This is the dominant error, by far.
+\end{itemize}
+A coefficient flips when its exact value lies closer to a .5 boundary than its error. With errors of
+up to 0.007--0.08 step (Figure~\ref{fig:precision}, middle) and millions of coefficients per image, some always
+do: the model counts 20--550 flips per million coefficients (right), more at high quality, where the
+steps are small and the values large.
+
+\section{The split}
+Represent $B$ by two fp16 matrices:
+\begin{equation*}
+B_{hi} = \mathrm{half}(B),\qquad B_{lo} = \mathrm{half}(B - B_{hi}),\qquad
+XB \approx X B_{hi} + X B_{lo}.
+\end{equation*}
+$B_{lo}$ holds the next 11 bits of each entry, so $B_{hi} + B_{lo}$ carries about 22 significant bits
+(Figure~\ref{fig:hilo_bits}). Both products use the same A tile and accumulate into the same f32
+registers, so on the GPU the split is simply four more \wgmma instructions per tile with a different B
+descriptor:
+\begin{lstlisting}
+for (auto u = 0; u < 4; ++u) {   // K = 64 in steps of 16: +32 B in the swizzled rows
+    wgmma_m64n64k16(d, make_desc(a_addr + (u << 5), 16, SWIZZLE_ATOM_BYTES),
+                    make_desc(bhi_addr + (u << 5), 16, SWIZZLE_ATOM_BYTES));
+}
+for (auto u = 0; u < 4; ++u) {
+    wgmma_m64n64k16(d, make_desc(a_addr + (u << 5), 16, SWIZZLE_ATOM_BYTES),
+                    make_desc(blo_addr + (u << 5), 16, SWIZZLE_ATOM_BYTES));
+}
+\end{lstlisting}
+(\code{transform\_tile()} in \file{src/jpeg\_enc\_common.cuh}). The host side is \code{split\_halves()}
+in \file{include/jpeg\_tables.hpp}, which computes \code{lo} from the float64 $B$ minus the fp16
+\code{hi}.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{hilo_bits.pdf}
+\caption{One entry of $B$ and its two fp16 parts. The residual after hi + lo is $2^{-22}$ of the value,
+three orders of magnitude below hi alone.}
+\label{fig:hilo_bits}
+\end{figure}
+
+Why it is enough: the remaining error is $\approx 2^{-22}$ relative on $B$ plus the f32 accumulation,
+together about $10^{-4}$ of a step in the worst case. That is below the spacing at which the exact
+coefficients come near a .5 boundary, except for coefficients that are \emph{exactly} on it.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{precision.pdf}
+\caption{Left: relative error of the entries of $B$ (luma, q75), fp16 alone and hi + lo. Middle: largest
+error of a coefficient, in quantization steps, measured on the H100 by step 1's test (64 blocks per
+quality and table); the test requires less than $10^{-3}$. Right: model on the 1920x1080 photo: exact
+ties, flips with fp16 $B$ and flips with hi + lo, per million coefficients. The hi + lo ``flips'' at
+q75, q90 and q100 (one or two coefficients in 3 million) are \guess{presumably values within $10^{-4}$
+of a tie; the model counts them separately from exact ties}.}
+\label{fig:precision}
+\end{figure}
+
+\section{Ties}
+\label{sec:ties}
+Many coefficients are \emph{exactly} $x.5$ steps. The DC is the sum of the 64 samples divided by
+$8q_0$, a rational number with a small denominator, so a DC lands on $x.5$ whenever the sum is an odd
+multiple of $4q_0$ (Figure~\ref{fig:ties}). libjpeg rounds ties away from zero; the f32 result of the GEMM,
+off by $10^{-5}$ step, lands on either side. On the 1920x1080 photo 160 (q50) to 7500 (q100) coefficients
+per million are exact ties.
+
+A tie that rounds the other way changes one coefficient by one step, which is harmless for the image
+(libjpeg's own integer DCT differs from the exact DCT far more often). It matters in one place: the DC
+predictor. If two CTAs compute the same block's DC (the halo, Section~\ref{sec:halo}) and round a tie
+differently, every following DC difference of that segment is wrong by one. The encoder therefore
+computes every DC with integer arithmetic (step 2 writes it in place of the GEMM's column 0), $\mathrm{round\_half\_away}(\sum X / (8 q_0))$, which is exact and
+identical in every CTA; only the 63 AC values come from the GEMM.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{ties.pdf}
+\caption{Rounding near a .5 boundary: with fp16 $B$ the error interval of a coefficient can cross it; with
+hi + lo it is $10^{4}$ times narrower.}
+\label{fig:ties}
+\end{figure}
+
+\section{The H100 result}
+Step 1 (\code{transformTile}) runs 64 blocks per quality (50..100) and table through \code{transform\_tile}
+and compares with float64 on the host. Job 442010 (\file{data/h100/hjpg\_442010.log}):
+\begin{center}\small
+\begin{tabular}{@{}rlrrrrr@{}}
+\toprule
+quality & table & max err hi + lo & flips hi + lo & max err fp16 & flips fp16 & ties \\
+\midrule
+50 & luma & $4.7\cdot10^{-5}$ & 0 & 0.0068 & 0 & 9 \\
+75 & chroma & $4.3\cdot10^{-5}$ & 0 & 0.027 & 1 & 4 \\
+90 & luma & $2.3\cdot10^{-4}$ & 0 & 0.082 & 4 & 5 \\
+100 & luma & $1.8\cdot10^{-4}$ & 0 & 0.055 & 15 & 22 \\
+\bottomrule
+\end{tabular}
+\end{center}
+(errors in quantization steps, out of 4096 coefficients per row; all ten rows are in the log). Step 2
+(\code{unitTransform}) checks every coefficient of two whole images (1920x1080 and 1000x700, batch 2, q75
+and q95; 1440 units): 0 flips, 0 wrong A blocks.
+
+\section{Alternatives that lost}
+\begin{itemize}
+\item \emph{fp16 $B$ alone}: 20--550 flips per million (above). Rejected: files would differ from the
+  float reference, and DCs would not be reproducible across CTAs.
+\item \emph{Quantize after the GEMM in f32} ($X (C\otimes C)^T$ in fp16, then divide by $q$): slightly
+  fewer flips than fp16 $B$ (\code{flips\_fp16\_q\_after} in the model JSON), still far from zero.
+\item \emph{bf16}: 8-bit significand, 8$\times$ worse than fp16, and the decoder's coefficients (up to 2047)
+  are not exact in it.
+\item \emph{tf32}: 10-bit significand like fp16, half the rate; \emph{int8}: would need a scaled integer
+  $B$ and still round. Neither helps.
+\item \emph{Three terms} (hi + mid + lo): unnecessary; two terms leave only ties, which no precision
+  removes.
+\end{itemize}

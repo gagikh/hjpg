@@ -1,0 +1,6 @@
+numpy
+PyQt5
+matplotlib>=3.5
+pillow
+# optional, real nvJPEG decoding (NVIDIA GPU):
+# nvidia-nvimgcodec-cu12

@@ -1,0 +1,16 @@
+% written by paper/tools/make_tables.py (jobs 443349-443356, 443368 (hjpg, nvJPEG), 443359-443360 (jpeggpu), 443435-443442 (planes, colour, nvJPEG YUV); full rerun of 11-12 December; ms, best of 3 rounds). Do not edit.
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+size & ours & HW & jpeggpu$^\dagger$ & $\times$ \\
+\midrule
+$256\times256$ & 0.455 & 0.070 & 0.832 & 0.15 \\
+$512\times512$ & 0.486 & 0.170 & 0.973 & 0.35 \\
+$1024\times768$ & 0.644 & 0.436 & 1.15 & 0.68 \\
+$1280\times720$ & 0.645 & 0.503 & 1.28 & 0.78 \\
+$1920\times1080$ & 0.724 & 1.08 & 1.29 & 1.49 \\
+$2560\times1440$ & 0.949 & 1.87 & 1.36 & 1.98 \\
+$3840\times2160$ & 1.34 & 4.16 & 1.48 & 3.11 \\
+$7680\times4320$ & 3.53 & 16.52 & 2.74 & 4.68 \\
+\bottomrule
+\end{tabular}

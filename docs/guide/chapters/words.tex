@@ -1,0 +1,79 @@
+\chapter{The words we use}
+\label{ch:words}
+
+JPEG and the GPU both have their own vocabulary, and a few words (\emph{block}, \emph{row},
+\emph{segment}) mean different things on the two sides. This chapter fixes them. The pictures come in the
+next chapters; here only the definitions.
+
+\section{Images and batches}
+\begin{description}
+\item[Batch] One call encodes many independent images of the \emph{same} width, height and quality,
+  stored one after another with the same row pitch (v1 scope: interleaved 8-bit RGB, pitch a multiple of
+  16\,B, base 16\,B aligned). The batch is the third dimension of the TMA tensor map (stride
+  $\text{pitch}\cdot\text{height}$), exactly as in hfft, where the batch was a dimension of the signal map.
+  Images never mix: the file of image 7 depends only on the pixels of image 7.
+\item[Quality] One IJG quality per batch; it fixes the two quantization tables and therefore the matrix
+  $B$ of the GEMM, which is built once on the host.
+\end{description}
+
+\section{JPEG's units of data}
+\begin{description}
+\item[Component] Y (luma), Cb, Cr (chroma). Colour conversion turns RGB into these three planes.
+\item[Block] $8\times8$ samples of one component; the unit of the DCT. In the GEMM a block is a
+  \emph{row} of 64 values (pixel $-128$, row-major $8r+c$).
+\item[MCU] Minimum coded unit. With 4:2:0 subsampling an MCU covers $16\times16$ pixels and holds six
+  blocks in the order Y00 Y01 Y10 Y11 Cb Cr. The image is padded to whole MCUs by repeating the last
+  column and row (libjpeg's edge expansion). MCUs are coded in raster order: this is the \emph{scan order}.
+\item[Coefficient] One of the 64 outputs of a block's DCT after quantization: an integer; for 8-bit input an AC
+  is at most 1023 in magnitude (size 10) and a DC difference at most 2047 (size 11). \emph{DC} is coefficient $(0,0)$, the
+  block's scaled mean; the other 63 are \emph{AC}.
+\item[Zigzag position] $j = 0..63$: the order in which the coefficients of a block are coded, from low to
+  high frequency. In hjpg the GEMM writes coefficients directly in zigzag order.
+\item[Symbol] What the Huffman code encodes: for the DC the \emph{size} (bit count) of the difference to
+  the previous DC of the same component; for an AC the byte $(\text{run},\text{size})$, run = zeros before
+  it (0..15). Special AC symbols: ZRL (16 zeros) and EOB (the rest of the block is zero). Each symbol's
+  code is followed by \emph{size} extra bits holding the value.
+\item[Segment] With restart markers, the entropy-coded data is cut every $R$ MCUs; each piece is a
+  segment, starts byte aligned, and resets the DC predictors. Without restarts the whole image is one
+  segment.
+\item[Stuffing] Inside entropy-coded data a byte 0xFF is followed by an inserted 0x00, so that 0xFF
+  followed by anything else is always a marker.
+\end{description}
+
+\section{hjpg's units of work}
+\begin{description}
+\item[Unit] The work of one CTA: 32 MCUs of one MCU row, $512\times16$ pixels, 192 blocks. An image of
+  width $W$ and height $H$ has $\lceil W/512\rceil\times\lceil H/16\rceil$ units; units at the right and
+  bottom edges are \emph{partial} and are completed by edge expansion in shared memory.
+\item[Tile] 64 blocks, the $M=64$ of one \wgmma. A unit is three tiles: tile 0 = the luma blocks of MCUs
+  0--15, tile 1 = those of MCUs 16--31, tile 2 = the 32 Cb and 32 Cr blocks.
+\item[Row of a tile] One block. Tile rows are \emph{not} in scan order (Section~\ref{sec:tilerows}); the
+  entropy coder maps them back.
+\item[A, B] The GEMM's operands: A = the blocks of a tile (fp16, $64\times64$), B = the transform matrix
+  (fp16 hi and lo parts, luma and chroma: four $64\times64$ operands, 32\,KB).
+\item[Step] One stage of the build-up, each with its own kernel and test (step 1: one tile through the
+  GEMM; step 2: a whole unit; step 3: entropy coding; step 4: assembly; step 5: fusion; step 6: timing).
+\end{description}
+
+\section{Precision words}
+\begin{description}
+\item[Flip] A coefficient that rounds to a different integer than the float64 reference. Flips change
+  the file; they are what the precision scheme must avoid.
+\item[Tie] A coefficient whose exact value is $x.5$. libjpeg rounds ties away from zero; an f32 sum may
+  land on either side. A tie that rounds the other way is not counted as a flip but is reported
+  separately.
+\item[Hi + lo] $B = B_{hi} + B_{lo}$ with $B_{hi} = \mathrm{half}(B)$ and $B_{lo} = \mathrm{half}(B -
+  B_{hi})$: two fp16 matrices that together carry about 22 significant bits of $B$.
+\end{description}
+
+\section{GPU words (as in hfft)}
+\begin{description}
+\item[Warpgroup] Four consecutive warps (128 threads); the unit that issues a \wgmma.
+\item[Wavefront] One pass of shared memory over its 32 banks; a warp access costs one or more. Every
+  access in the kernels is counted by a model and kept at the minimum (Chapter~\ref{ch:models}).
+\item[Async proxy] TMA and the tensor cores read and write shared memory through a different path than
+  ordinary loads and stores; a \code{fence.proxy.async} orders the two.
+\item[Halo] Pixels outside a unit that the CTA loads anyway so that it does not have to wait for another
+  CTA: here, the $16\times16$ pixels of the MCU before the unit's first MCU, for the DC predictor
+  (Section~\ref{sec:halo}).
+\end{description}

@@ -1,0 +1,142 @@
+\chapter{JPEG encoding: from pixels to coefficients}
+\label{ch:jpeg}
+
+Figure~\ref{fig:pipeline_enc} is the whole encoder. Only two stages lose information: chroma
+subsampling and the rounding in quantization. Everything else is an exact (or exactly invertible)
+re-expression of the data, chosen so that the lossy steps throw away what the eye misses and the entropy
+coder finds as many zeros as possible. This chapter follows the pixels up to the quantized coefficients;
+Chapter~\ref{ch:huffman} turns those into bits.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{pipeline_enc.pdf}
+\caption{The baseline encoder, and which hjpg step does which part. One MCU of $16\times16$ pixels
+(768\,B of RGB) becomes six blocks, 384 coefficients and on average about 80\,B of entropy-coded bits
+(110 bits per block on the 1920x1080 photo used by the models).}
+\label{fig:pipeline_enc}
+\end{figure}
+
+\section{Colour: RGB to YCbCr}
+The eye resolves brightness much better than colour, so JPEG separates them. Y is a weighted sum of R, G,
+B (the luma); Cb and Cr are the scaled differences B $-$ Y and R $-$ Y, offset by 128:
+\begin{align*}
+Y  &= 0.299R + 0.587G + 0.114B, \\
+Cb &= 128 - 0.168736R - 0.331264G + 0.5B, \\
+Cr &= 128 + 0.5R - 0.418688G - 0.081312B .
+\end{align*}
+hjpg computes these exactly as libjpeg's \file{jccolor.c} does, in 16.16 fixed point, so that the
+encoder's input to the DCT equals Pillow's bit for bit:
+\begin{lstlisting}
+HJPG_FN int rgb_y(int r, int g, int b) { return (19595 * r + 38470 * g + 7471 * b + ONE_HALF) >> 16; }
+HJPG_FN int rgb_cb(int r, int g, int b)
+{
+    return (-11059 * r - 21709 * g + 32768 * b + CBCR_OFFSET + ONE_HALF - 1) >> 16;
+}
+\end{lstlisting}
+($19595 = \mathrm{round}(0.299\cdot2^{16})$ and so on; \code{CBCR\_OFFSET} $=128\cdot2^{16}$.) The
+results are integers 0..255. Figure~\ref{fig:colour420} shows the three planes of the test picture: Y
+carries the shapes, Cb and Cr are smooth almost everywhere.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{colour420.pdf}
+\caption{The test picture, its three components, a $24\times24$ zoom of Cr at a corner of the dark
+rectangle (red square) before and after 4:2:0, and the six blocks of one MCU.}
+\label{fig:colour420}
+\end{figure}
+
+\section{Chroma subsampling (4:2:0)}
+Cb and Cr are stored at half resolution in both directions: each $2\times2$ quad of chroma samples is
+replaced by its mean. libjpeg's \code{h2v2\_downsample} rounds with an alternating bias so that the
+rounding error does not drift: $(\text{sum of the quad} + b) \gg 2$ with $b = 1$ for even output columns
+and $b = 2$ for odd ones. The colour stage of the kernel does exactly this (Section~\ref{sec:colour}).
+After subsampling a $16\times16$ MCU has 256 Y samples and 64 each of Cb and Cr: four Y blocks and one
+block of each chroma component, 384 values for 768 bytes of RGB. This is already a factor 2 of the
+compression, and the first lossy step. (4:4:4, no subsampling, is in the v1 scope of the README but not
+yet in the kernels.)
+
+\section{Blocks and the level shift}
+Each component is cut into $8\times8$ blocks, and 128 is subtracted from every sample so that the values
+are $-128..127$, centred on zero. In hjpg a block is then simply a row of 64 integers, $X[k]$ with
+$k = 8r + c$; these integers are exact in fp16, which is what lets the tensor cores see the input without
+any error (Chapter~\ref{ch:precision}).
+
+\section{The DCT}
+\label{sec:dct}
+Each block is transformed by the two-dimensional DCT-II:
+\begin{equation*}
+Y = C\,X\,C^T,\qquad C[u][r] = c_u \cos\frac{\pi(2r+1)u}{16},\quad c_0 = \sqrt{1/8},\ c_{u>0}=\sqrt{2/8}.
+\end{equation*}
+$C$ is orthonormal ($C^{-1}=C^T$), so the transform keeps the energy (the sum of squares) and is exactly
+invertible: $X = C^T Y C$. Each output $Y[u][v]$ measures how much of the basis image $C_u^T C_v$ (the
+outer product of rows $u$ and $v$ of $C$) the block contains (Figure~\ref{fig:dct_basis}): $(0,0)$ is
+flat (the DC, $8\times$ the block mean), $(0,1)$ a horizontal half cosine, $(7,7)$ a checkerboard.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{dct_basis.pdf}
+\caption{Left: the 64 basis images. Right: the rows of $C$, sampled at the cell centres $r+1/2$. Every
+row has zero slope at both ends: the DCT implicitly mirrors the block at its edges, so (unlike the DFT,
+which wraps around) it sees no jump at the block border and needs few high frequencies for smooth data.}
+\label{fig:dct_basis}
+\end{figure}
+
+\paragraph{Why the DCT.} Natural image blocks are smooth with a few edges, so most of their energy lands
+in a few low-frequency coefficients (Figure~\ref{fig:energy}, left). The transform does not compress by
+itself; it \emph{concentrates}, so that quantization can then zero most of the coefficients at little
+visible cost. The mirror argument in Figure~\ref{fig:dct_basis} is why the DCT concentrates better than
+the DFT of the same block: the DFT treats the block as periodic, and the jump between its last and first
+sample spreads energy over all frequencies.
+
+\paragraph{Fast DCTs vs.\ the GEMM.} CPU codecs use fast factorizations (AAN, Loeffler: 11--13
+multiplications per 8 points) and integer arithmetic. hjpg does not: on the tensor cores the plain
+$64\times64$ matrix product per block is cheaper than any clever arithmetic on the CUDA cores, and it
+folds quantization and the zigzag reordering in for free (Chapter~\ref{ch:gemm}). Consequently hjpg does
+not reproduce libjpeg's \emph{integer} DCT bit for bit; it reproduces the exact (float64) DCT, which is
+what libjpeg's float path approximates. The target is equal PSNR and size, which the model confirms
+(Section~\ref{sec:filecheck}).
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{energy.pdf}
+\caption{Left: fraction of a block's AC energy in its first $k$ AC coefficients in zigzag order, over the
+luma blocks of the test picture that have any detail (its smooth gradients have almost none; a photo is
+less extreme). Right: how many coefficients survive quantization: at q50 most blocks keep fewer than 10.}
+\label{fig:energy}
+\end{figure}
+
+\section{Quantization}
+\label{sec:quant}
+Each coefficient is divided by its own step size and rounded:
+\begin{equation*}
+Q[u][v] = \mathrm{round}\bigl(Y[u][v] / q[u][v]\bigr),\qquad \text{round half away from zero (libjpeg).}
+\end{equation*}
+The 64 steps form the quantization table: one for luma, one shared by Cb and Cr. The standard tables are
+those of T.81 Annex K.1, which IJG calls quality 50; other qualities scale them:
+\begin{lstlisting}
+const auto scale = 50 > quality ? 5000 / quality : 200 - 2 * quality;
+t[i] = std::clamp(int((long(base[i]) * scale + 50) / 100), 1, 255);
+\end{lstlisting}
+(\file{include/jpeg\_tables.hpp}). Quality 100 makes every step 1; quality 75 halves the Annex K steps.
+Steps grow towards high frequencies, where the eye is less sensitive and the coefficients are small
+anyway, so these round to zero. This is the main lossy step and the main source of compression.
+Figure~\ref{fig:block_example} follows one block through it.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{block_example.pdf}
+\caption{One luma block of the test picture at quality 75: the level-shifted pixels, the DCT, the table,
+the quantized coefficients with the zigzag path, and the error of the decoded block: a few levels in the
+flat parts, larger along the edge the block contains (the ringing that JPEG is known for).}
+\label{fig:block_example}
+\end{figure}
+
+\section{Zigzag order}
+The quantized block is read along anti-diagonals from $(0,0)$ to $(7,7)$ (the green path in
+Figure~\ref{fig:block_example}): roughly by increasing frequency, so the nonzero values come first and the
+zeros gather at the end, where one EOB symbol covers them. The table \code{ZIGZAG[j]} gives the row-major
+index $8u+v$ of zigzag position $j$. In a JPEG file the quantization tables (DQT) are also stored in
+zigzag order.
+
+In hjpg the zigzag reordering costs nothing: the GEMM's output column $j$ \emph{is} zigzag position $j$,
+because the columns of $B$ are permuted (Chapter~\ref{ch:gemm}).

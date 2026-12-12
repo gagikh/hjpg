@@ -1,0 +1,55 @@
+\section{The kernels}
+\label{sec:kernels}
+Every kernel was first modelled in Python (shared-memory layouts, bank conflicts, barrier protocols, bit
+layouts) and checked against a serial reference before it was written; the tests on the H100 compare with the
+same references.
+
+\subsection{Encoder}
+\paragraph{Step 2: colour and transform.} A persistent kernel of 160 threads per CTA, two CTAs per SM: one lane of
+a fifth warp issues TMA loads of the units' pixel rows (a three-dimensional tensor map, $192\times16$ boxes of 8-byte
+elements) into two staging slots, and a warpgroup converts each unit to YCbCr with libjpeg's integer formulas,
+subsamples the chroma, and writes the three operand tiles in the 128-byte-swizzled layout \wgmma reads. A pixel
+is gathered as $(r,g,b,b)$ by one byte permute, and each component is two \texttt{dp2a} instructions. The
+warpgroup then runs the tiles through the split GEMM, keeps all three accumulators in registers, rounds them
+(round half away from zero by a truncated add of $|x|+0.5$ at $2^{23}$), and packs the int16 coefficients back into
+the operand buffer, from where one TMA tensor store per unit writes them out. The DC sums are computed from the
+operand rows by each thread over its own rows. 166 registers, no spills. Per 192-block unit (4K, quality 75), its
+phases take about 4.3k cycles for colour, 1.4k for the GEMM, 1.1k for the DC sums and 1.3k for rounding and
+packing.
+
+\paragraph{Step 3: entropy coding.} 128 threads per CTA, one unit per CTA, four warps of eight MCUs each. A warp
+codes an MCU as three pairs of blocks with compile-time block numbers (Y0 Y1, Y2 Y3, Cb Cr), so that the two blocks'
+coding, scans and writes overlap; the lane's bits are kept as two 32-bit words and appended with funnel shifts.
+Shared memory per CTA is 35.1\,KB (the unit's coefficients, the tables and four 512-word warp buffers), six CTAs
+per SM, 52 registers. A coding warp needs about 280 instructions per block, so the kernel is bound by instruction
+issue: measured with padding that forces fewer CTAs per SM, 24 coding warps per SM take 3.47\,ms for 64 4K images,
+16 warps 4.06\,ms, 8 warps 6.70\,ms and 4 warps 12.9\,ms.
+
+\paragraph{Step 4: assembly.} The four launches of Section~\ref{sec:codec} (bit scan per image, byte count per
+unit, byte scan per image, write); the write stages a unit's stuffed bytes in shared memory at the file's
+alignment and stores 16 bytes at a time. Files that would exceed their buffer are not written but sized, so the
+step can be repeated alone with more space.
+
+\paragraph{Fused alternative.} A persistent warp-specialized kernel fuses steps 2 and 3 (a TMA producer, one
+transform warpgroup and three entropy warpgroups, 204\,KB of shared memory); it is byte-identical but slower than
+the three-kernel path, which is the default (Section~\ref{sec:negative}).
+
+\subsection{Decoder}
+\paragraph{D2: Huffman decoding.} Five kernels: unstuff (a CTA per segment, block scan of the kept bytes), pass 1,
+sync, scan (a CTA per segment) and output, one thread per subsequence for the decode kernels. A thread's decoder
+reads its bits with two 32-bit loads per symbol and a 9-bit first-level lookup table per Huffman table, with a
+canonical walk for longer codes; the batch's distinct tables (up to 16) are staged in shared memory. Two details
+mattered for latency. The decoder state (per-block table indices and components of the MCU) must stay in
+registers: indexed as arrays they went to local memory on every symbol, and packing them into 2-bit and 16-bit
+fields cut the decode of one $256^2$ image from 0.66 to 0.45\,ms. And the host checks for convergence only
+after every four sync passes, which are enqueued at once; a pass after one that changed nothing only copies the
+exit states. The subsequence length $S$ is chosen from the batch's JPEG bytes: 1024 bits below 1\,MB, 2048 below
+32\,MB and 8192 above. Short subsequences give small batches enough threads; long ones keep large batches at one
+or two sync passes (Table~\ref{tab:subseq}).
+
+\paragraph{D3: transform and colour.} One warpgroup per 64 blocks: it copies the 16\,KB split $B'$ of the block's
+table into shared memory in the swizzled layout, converts the int16 coefficients to fp16 operand tiles, runs eight
+m64n64k16 \wgmma per half, and writes samples to the planes. The colour kernel runs a CTA per output row; for
+4:2:0, a thread produces eight pixels, loading the four chroma columns they need and their two neighbours once
+(libjpeg's edge cases become clamped neighbours) and storing 24 bytes as three 8-byte words. Other samplings go
+through a general per-pixel path. At batch 64 of 4K images the transform takes 1.2\,ms and colour 2.0\,ms.

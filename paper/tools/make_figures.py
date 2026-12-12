@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""Figures of the paper: throughput against image size, from the measured CSVs.
+    python paper/tools/make_figures.py   ->  paper/figures/sweep_{encoder,decoder_rgb,decoder_planes}.pdf
+(a) encoder.pdf          ours (steps 2-4), ours fused, nvJPEG (CUDA encoder), GPUJPEG (data/h100/size_sweep.csv)
+(b) decoder_rgb.pdf      to interleaved RGB: ours, nvJPEG hardware (NVJPG engines), nvJPEG on CUDA (best of batched /
+                         gpu / hybrid), jpeggpu followed by our colour kernel (data/h100/decoder_sweep.csv)
+(c) decoder_planes.pdf   to the Y/Cb/Cr planes (no upsampling or colour): ours, nvJPEG hardware and batched CUDA with
+                         NVJPEG_OUTPUT_YUV, jpeggpu
+Gpixel/s against megapixels per image, 2 x 2 panels (batch 1 / 64, quality 75 / 95); one full-width figure each.
+Colours: the categorical slots of py/plots.py and py/plots_decoder.py, each series with its own marker.
+"""
+import csv
+import os
+from collections import defaultdict
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib.lines import Line2D  # noqa: E402
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+OUT = os.path.join(ROOT, "paper", "figures")
+# ours strong blue (drawn on top), nvJPEG orange / dark red, GPUJPEG and jpeggpu violet; the fused encoder (slower)
+# is left out here and given in the paper's negative results
+ENC = [("unfused", "ours", "#1f6fd1", "o"), ("nvjpeg", "nvJPEG (CUDA)", "#f47230", "^"),
+       ("gpujpeg", "GPUJPEG", "#6a4ce2", "D")]
+RGB = [("hjpg", "ours", "#1f6fd1", "o"), ("hardware", "nvJPEG hardware", "#f47230", "^"),
+       ("nvjpeg_cuda", "nvJPEG CUDA", "#8c1c13", "s"), ("jpeggpu_colour", "jpeggpu + our colour", "#6a4ce2", "D")]
+PLANES = [("hjpg_planes", "ours", "#1f6fd1", "o"), ("hardware_yuv", "nvJPEG hardware", "#f47230", "^"),
+          ("batched_yuv", "nvJPEG CUDA (batched)", "#8c1c13", "s"), ("jpeggpu", "jpeggpu", "#6a4ce2", "D")]
+plt.rcParams.update({"font.size": 10, "axes.titlesize": 10, "axes.labelsize": 10, "xtick.labelsize": 9,
+                     "ytick.labelsize": 9, "legend.fontsize": 9})
+
+
+def load(name, key):
+    data = defaultdict(list)
+    with open(os.path.join(ROOT, "data", "h100", name)) as f:
+        for r in csv.DictReader(f):
+            data[(r[key], int(r["batch"]), int(r["quality"]))].append((float(r["megapixels"]), float(r["gpix_per_s"])))
+    return data
+
+
+def figure(name, key, series, path):
+    """2 x 2 panels: rows batch 1 / 64, columns quality 75 / 95; four series per panel, one colour and marker each"""
+    data = load(name, key)
+    fig, axes = plt.subplots(2, 2, figsize=(7.0, 5.4), sharex=True)
+    # rows batch 1 / 64, columns quality 75 / 95
+    handles = []
+    for row, batch in enumerate((1, 64)):
+        for col, q in enumerate((75, 95)):
+            ax = axes[row][col]
+            for op, label, colour, marker in series:
+                pts = sorted(data.get((op, batch, q), []))
+                if not pts:
+                    continue
+                ours = series[0][0] == op
+                line, = ax.plot([p[0] for p in pts], [p[1] for p in pts], "-", color=colour, marker=marker,
+                                markersize=6 if ours else 5, linewidth=2.2 if ours else 1.5, zorder=3 if ours else 2,
+                                label=label, markeredgecolor="white", markeredgewidth=0.6)
+                if 0 == row and 0 == col:
+                    handles.append(line)
+            ax.set_xscale("log")
+            ax.set_yscale("log")
+            ax.set_title(f"batch {batch}, quality {q}")
+            ax.grid(True, which="major", color="#dddddd", linewidth=0.5)
+            if 1 == row:
+                ax.set_xlabel("megapixels per image")
+            if 0 == col:
+                ax.set_ylabel("Gpixel/s")
+    fig.legend(handles=handles, loc="upper center", ncol=len(handles), frameon=False, bbox_to_anchor=(0.5, 1.0))
+    fig.tight_layout(rect=(0.01, 0, 1, 0.95))
+    fig.savefig(path, bbox_inches="tight", pad_inches=0.02)
+    print("wrote", path)
+
+
+if __name__ == "__main__":
+    os.makedirs(OUT, exist_ok=True)
+    figure("size_sweep.csv", "encoder", ENC, os.path.join(OUT, "sweep_encoder.pdf"))
+    figure("decoder_sweep.csv", "decoder", RGB, os.path.join(OUT, "sweep_decoder_rgb.pdf"))
+    figure("decoder_sweep.csv", "decoder", PLANES, os.path.join(OUT, "sweep_decoder_planes.pdf"))

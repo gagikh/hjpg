@@ -1,0 +1,94 @@
+\chapter{The repository and the build}
+\label{ch:repo}
+
+hjpg copies hfft's layout, build and conventions (\file{CMakeLists.txt}, \file{Doxyfile},
+\file{include/common.hpp}, \file{include/tensor\_map.hpp}, \file{tst/test\_utils.*}, \file{tst/results.*},
+\file{sh/remote\_run.sh}, \file{sh/cluster/*} came from hfft with HFFT renamed HJPG). \file{README.md} has
+the step table; \file{context.txt} (not in git) holds the history and the reasoning of the chat that
+started the project.
+
+\section{Layout}
+\begin{longtable}{@{}p{5.8cm}p{9.2cm}@{}}
+\toprule
+path & what \\
+\midrule
+\endhead
+\file{py/} & the models, each writing its \file{*.json} (Chapter~\ref{ch:models}) \\
+\file{app/} & PyQt viewer: the DCT step by step, $8\times8$ blocks, the JPEG pipeline and \nvjpeg decoding
+  (\file{app/README.md}); its numpy JPEG model is used by the models and by this guide's figures \\
+\file{include/common.hpp} & errors (\code{HJPG\_ERROR}, \code{CUDA\_CHECK}), build and device report \\
+\file{include/tensor\_map.hpp} & \code{make\_tensor\_map()}: \code{cuTensorMapEncodeTiled} through the
+  driver entry point \\
+\file{include/jpeg\_tables.hpp} & Annex K tables, IJG scaling, zigzag, $B$, the hi/lo split, the operand
+  layout and \code{transform\_b\_layout()} \\
+\file{include/probe\_transform.hpp},\newline \file{src/probe\_transform\_wgmma.cu} & step 1 \\
+\file{include/enc\_unit.hpp}, \file{src/enc\_unit\_wgmma.cu} & step 2: \code{enc\_unit\_t::run()} \\
+\file{include/enc\_entropy.hpp},\newline \file{src/enc\_entropy\_wgmma.cu} & step 3 \\
+\file{include/enc\_assembly.hpp},\newline \file{src/enc\_assembly.cu} & step 4: unit streams to JFIF
+  files \\
+\file{include/enc\_fused.hpp},\newline \file{src/enc\_fused\_wgmma.cu} & step 5: the fused encoder \\
+\file{include/encoder.hpp} & \code{encoder\_t}: the whole encoder (separate kernels by default) \\
+\file{include/dec\_entropy.hpp},\newline \file{src/dec\_entropy.cu} & D2: parallel Huffman decoding \\
+\file{include/dec\_transform.hpp},\newline \file{src/dec\_transform\_wgmma.cu} & D3: dequantization,
+  IDCT, upsampling, colour \\
+\file{src/jpeg\_enc\_common.cuh} & device code shared by the encoder kernels: TMA, mbarrier, \wgmma,
+  operand layout, slots, libjpeg colour, edge expansion \\
+\file{tst/unit\_tests.cpp},\newline \file{tst/decoder\_tests.cpp} & the Qt test slots of the encoder and
+  decoder steps (Chapter~\ref{ch:testing}) \\
+\file{tst/benchmark.cpp},\newline \file{tst/decoder\_bench.cpp} & timing against \nvjpeg, GPUJPEG,
+  jpeggpu (\file{tst/gpujpeg/}, \file{tst/jpeggpu/}) \\
+\file{tst/nvjpeg\_ref.hpp},\newline \file{tst/nvjpeg\_compare.cpp} & \nvjpeg wrapper, host JPEG parser,
+  comparison tests \\
+\file{sh/remote\_run.sh}, \file{sh/cluster/} & build on the build host, submit to the Slurm cluster, fetch
+  the log \\
+\file{sh/nvrtc\_ptxas.py} & compile a kernel file for \code{sm\_90a} with pip's NVRTC and ptxas: registers
+  and spills without a CUDA toolkit \\
+\file{data/h100/} & logs and results from the cluster; \file{size\_sweep.csv} and
+  \file{decoder\_sweep.csv} drawn by \file{py/plots.py} and \file{py/plots\_decoder.py} \\
+\file{docs/guide/} & this guide; \file{tools/make\_figures.py} draws its figures \\
+\bottomrule
+\end{longtable}
+
+\section{Kernel file conventions}
+\begin{itemize}
+\item One kernel per \file{src/*\_wgmma.cu}, with its API in \file{include/*.hpp}: a small class
+  (\code{enc\_unit\_t}) with \code{available(why)} (says why the kernel cannot run on this GPU or build) and
+  \code{run(...)}.
+\item \code{HJPG\_DEVICE\_CODE} is 1 only in the \code{sm\_90a} device pass; elsewhere the kernels compile
+  to stubs, and a flag kernel tells \code{available()} whether the build has real code.
+\item \code{HJPG\_NVRTC}: the file compiles as device code only (for \file{sh/nvrtc\_ptxas.py});
+  \code{HJPG\_HOST\_EMULATION}: the layout and colour functions compile on the host (\code{HJPG\_FN},
+  \code{HJPG\_SYNC}), so that the kernel's own code can be run lane by lane against the reference.
+\item Device helpers in an anonymous namespace (no relocatable device code: \code{setmaxnreg} would be
+  dropped with RDC, as hfft learned).
+\item Style as hfft and gemm: constants on the left of comparisons (\code{CUDA\_SUCCESS != result}),
+  \code{auto}, bit operations for power-of-two arithmetic, comments that say why.
+\end{itemize}
+
+\section{Build}
+\begin{lstlisting}[style=sh]
+mkdir build && cd build
+cmake -DCMAKE_BUILD_TYPE=Release -DCUDA_ARCH=90a-real ..
+make -j
+\end{lstlisting}
+CUDA 12.8 or later, CMake 3.17 or later; the tests need Qt 5 (Core, Test), cuFFT and \nvjpeg. Options as
+in hfft: \code{PRODUCTION\_CODE}, \code{USE\_NVTX}, \code{HJPG\_SETMAXNREG}, \code{HJPG\_BUILD\_TESTS},
+\code{HJPG\_VKFFT}.
+
+\section{The build-and-run loop}
+The PC has no GPU; code is built on the build host and run on the Slurm H100 cluster, from Git Bash on
+the PC:
+\begin{lstlisting}[style=sh]
+sh/remote_run.sh -t test_unit_tests -w 900 -- transformTile unitTransform
+\end{lstlisting}
+\file{sh/hosts.env} (not in git) names \code{BUILD\_HOST} and \code{CLUSTER}. The script pushes the
+working tree to the build host, builds, copies the binary to the cluster, submits the job, waits, and
+fetches the log into \file{data/h100/}. The cluster needs an interactive terminal session opened in its
+web portal before scp and ssh work; \file{sh/cluster/README.md} has the one-time setup (including
+\file{libnvjpeg} in \file{\textasciitilde/hjpg/lib-cu13/}).
+
+\section{The guide itself}
+\begin{lstlisting}[style=sh]
+python3 docs/guide/tools/make_figures.py     # figures/*.pdf, from the repository's data
+cd docs/guide && latexmk && cp build/guide.pdf guide.pdf
+\end{lstlisting}

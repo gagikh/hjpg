@@ -1,0 +1,40 @@
+\section{What did not work, and why}
+\label{sec:negative}
+\paragraph{Fusing the encoder.} The obvious design keeps a unit's coefficients on chip: one persistent
+warp-specialized kernel with a TMA producer, a transform warpgroup and an entropy warpgroup, double-buffered
+through mbarriers, its protocol checked by a simulator over 300 interleavings with 13 mutations caught. It was
+byte-identical and $1.5\times$ slower than the three-kernel path (22.0 against 13.9\,ms for 64 4K images at the time):
+with 195\,KB of shared memory per CTA, one entropy warpgroup per SM had to keep up with the transform, while the
+separate entropy kernel ran three CTAs per SM. A second design with three entropy warpgroups and capped warp
+buffers (204\,KB, 544 threads) brought the fused kernel to 7.54\,ms in the final measurements, still behind
+6.61\,ms unfused (1.93 against 1.62\,ms for 64 1080p images, 8.78 against 7.59\,ms for 64 4K images at quality 95): the roles
+compete for the same issue slots, and fusion only saves the round trip of the coefficients through L2 and memory,
+which was never the bottleneck. The three-kernel path is the default.
+
+\paragraph{Conflict-free bit writes.} Lanes whose short codes start in the same 32-bit word serialize on
+\texttt{atomicOr}; about a quarter of the coder's cycles were spent there. Grouping lanes by word with
+\texttt{\_\_match\_any\_sync}, OR-reducing within each group in five shuffle steps and letting one leader write each
+word was exact and modelled on 20k random warps, and made step 3 slower: 4.74 instead of 3.44\,ms. The shuffles
+cost more than the serialized atomics they replaced.
+
+\paragraph{Coefficients from global memory.} Reading the unit's coefficients from global memory instead of copying
+24\,KB to shared memory raised step 3 from six to ten CTAs per SM, with no gain (3.96 against 3.91\,ms): more
+warps do not help an issue-bound kernel.
+
+\paragraph{Table-driven coding.} A lane could look up the codes of both its coefficients at once in a table indexed
+by (run, size of the first, size of the second), with the value bits dropped into gaps of the looked-up template.
+A warp takes the table path only if all its lanes can, so the table must cover nearly every block. On our test
+images, all AC values fit $|v|\le7$ in 83\,\% of the blocks at quality 75 and 3\,\% at quality 95; $|v|\le15$ covers
+99.9\,\% and 13\,\%. The $|v|\le15$ table needs about 7\,KB of shared memory per CTA, which drops step 3 from six to
+five CTAs per SM, and saves at most about 25 of the 280 instructions per block. We did not build it. Keeping the
+lane's bits in 32-bit words with funnel shifts instead of 64-bit shifts, the cheaper idea, was exact and gained
+1.5\,\%: the compiler had already split most 64-bit shifts.
+
+\paragraph{A bit buffer for the decoder.} Keeping the next 64 bits of the stream in registers, refilled only when
+consumed, instead of two 32-bit loads per symbol, was exact and gave no measurable gain, both before and after the
+decoder state moved to registers. The loads hit L1 and are not on the critical path; the dependent chain of
+table lookup, length and shift is.
+
+\paragraph{Fusing the decoder's transform and colour.} At batch 64 of 4K images the planes' round trip between the
+two kernels moves about 1.6\,GB, under 0.5\,ms of memory time, while the colour kernel took 3.0\,ms. We rewrote the
+colour kernel instead (to 2.0\,ms) and kept the two kernels separate.

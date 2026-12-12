@@ -1,0 +1,77 @@
+\chapter{Lessons and rules}
+\label{ch:lessons}
+
+\section{Rules carried over from hfft and gemm}
+hfft's guide (Chapter ``Lessons, pitfalls and how to extend'') explains each of these with the failure
+that taught it. hjpg follows them from the start:
+\begin{itemize}
+\item Model first; the kernel keeps the model's names; change the model, then the kernel.
+\item Count the bank wavefronts of every warp access; push the data end to end through the model.
+\item Every mbarrier or inter-CTA protocol: random-interleaving simulator and mutation tests first.
+\item Probe an unfamiliar hardware feature with a small kernel and a test before relying on it.
+\item \code{fence.proxy.async} before the barrier whenever ordinary stores feed \wgmma or TMA; end
+  cluster kernels with a cluster barrier.
+\item Check ptxas registers and spills before running; no relocatable device code (or \code{setmaxnreg}
+  is dropped).
+\item Global stores as whole lines (stage in shared memory, TMA store): partial 32\,B sectors cost a
+  read-modify-write (ECC).
+\item Test step by step through debug dumps, then end to end, then time with the cool-down protocol,
+  alternating with the baseline; throughput without clock stamps.
+\item Record the designs that lost, with their numbers.
+\end{itemize}
+
+\section{What hjpg has learned so far}
+\begin{description}
+\item[Precision is about flips, not error size.] fp16 $B$ has an error of only a few hundredths of a step,
+  yet flips hundreds of coefficients per million; hi + lo removes them, at twice the (cheap) GEMM
+  (Chapter~\ref{ch:precision}).
+\item[Exact ties need an exact computation.] No precision fixes a value that is exactly $x.5$. Where the
+  result must be identical across CTAs (the DC predictor), compute it in integers
+  (Section~\ref{sec:halo}).
+\item[Recompute instead of waiting.] The halo makes every unit independent at the cost of one extra MCU
+  of colour conversion per unit (3\,\% of a unit's work), and keeps the kernels fusable.
+\item[Block order is a shared memory decision.] The first tile row order had a 2-way conflict on the Y
+  stores; the order is chosen for banks, and the entropy coder maps rows back to scan order.
+\item[TMA box limits shape the element size.] A 1536-byte row does not fit a 256-element box of bytes;
+  8-byte elements do.
+\item[Host emulation finds host bugs.] Compiling the device code for the host found a name collision
+  between the host and device versions of the operand layout function before any GPU run.
+\item[Check before the cluster.] Steps 1 and 2 passed in the first logged H100 run (job 442010); the
+  models, the host emulation and the NVRTC register check had caught the bugs before. \guess{whether
+  earlier cluster attempts failed is not recorded in the repository}
+\item[Fusion is not free.] Both fused encoders were exact and slower than the separate kernels
+  (Section~\ref{sec:fused}): when every stage is issue-bound, saving a round trip through L2 buys nothing
+  and sharing an SM's shared memory costs occupancy.
+\item[Stamp the phases before optimizing.] Clock stamps per phase showed that 62\,\% of step 2 went to
+  DC warp reductions, not to the GEMM or the colour stage; per-thread sums made it 1.9$\times$ faster.
+\item[Avoid quarter-rate conversions.] int-to-half by a bit trick, \code{dp2a} for colour, rounding by
+  adding $2^{23}$: each replaced conversions that run at a quarter of the FMA rate.
+\item[Baselines need a warm-up.] GPUJPEG allocates on its first call; timing it cold would make hjpg look
+  better than it is.
+\item[The reference can be wrong too.] The decoder's float64 RGB reference had its own rounding errors at
+  ties until $X$ was snapped to multiples of $2^{-20}$.
+\item[In 4:2:0, sync is about the block phase.] The self-synchronizing decoder syncs on bit position fast;
+  what takes long is finding the place in the MCU's block cycle.
+\end{description}
+
+\section{Designs that lost}
+\begin{center}\small
+\begin{tabular}{@{}p{5.2cm}p{9.5cm}@{}}
+\toprule
+design & why it lost \\
+\midrule
+fp16 $B$ alone & 20--550 flips per million coefficients, max error 0.09 step \\
+quantize after the GEMM in f32 & still flips (slightly fewer) \\
+bf16, tf32, int8 & less precision or half rate; bf16 cannot hold the decoder's coefficients \\
+Y tile rows in MCU order & 2-way bank conflict on the 8\,B Y stores \\
+DCs from the GEMM's column 0 & ties round differently in different CTAs; the halo would desynchronize \\
+waiting for the left neighbour's DCs & chains all units of an image; replaced by the halo \\
+fused encoder, 1 entropy WG & 195\,KB shared memory, 1 entropy warpgroup per SM: 18.8 (later 14.5)\,ms at
+  4K against 6.66 \\
+fused encoder, 3 entropy WGs & 7.61 against 6.66\,ms at 4K: both stages issue-bound \\
+$Q$ read from global in step 3 & 10 CTAs per SM, exact, no faster: the coder is issue-bound \\
+conflict-free coder writes & match\_any + shuffle-OR: 3.44 to 4.74\,ms; same-word smem atomics are cheap \\
+bit buffer in registers (D2) & no gain \\
+\bottomrule
+\end{tabular}
+\end{center}

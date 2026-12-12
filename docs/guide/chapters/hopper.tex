@@ -1,0 +1,93 @@
+\chapter{The Hopper features hjpg uses}
+\label{ch:hopper}
+
+hfft's guide explains the H100 (SMs, sub-partitions, shared memory banks, TMA, ECC sectors) and how its
+code programs it (warpgroups, \wgmma, matrix descriptors, mbarriers, clusters, \code{setmaxnreg}) in two
+long chapters; read those for the background. This chapter lists only what hjpg uses so far, how it
+differs from hfft, and the helper in \file{src/jpeg\_enc\_common.cuh} that wraps it.
+
+\section{TMA loads of image rows}
+A unit's input is 16 rows of $512\cdot3 = 1536$ bytes. TMA copies it with one instruction into shared
+memory and signals an mbarrier with the byte count:
+\begin{itemize}
+\item The tensor map is 3-dimensional: (8-byte elements along a row, rows, images). Elements are
+  \code{UINT64} because a box dimension may have at most 256 elements: $1536/8 = 192$ fits, 1536 single
+  bytes would not. The row stride is the pitch (a multiple of 16\,B, as TMA requires), the image stride is
+  pitch $\times$ height.
+\item The box is $192\times16\times1$, no swizzle: the staging buffer is plain row-major, 24\,KB.
+\item TMA writes \emph{zeros} for the parts of the box outside the tensor (past the right or bottom edge of
+  the image). The kernel then overwrites those with libjpeg's edge expansion (Section~\ref{sec:edges}).
+  The inner extent is $\lceil 3W/8\rceil$ elements, so up to 7 bytes of the row's pitch padding may be
+  read; the edge expansion overwrites them as well.
+\end{itemize}
+\begin{lstlisting}
+if (0 == t) {
+    mbar_arrive_expect_tx(bar, STAGING_BYTES);
+    tma_load_3d(staging, &map, bar, (x0 * 3) >> 3, y0, image); // 8 B elements: 1536 / 8 = 192 per unit
+}
+...
+mbar_wait(bar, 0);
+\end{lstlisting}
+$x_0 = 512\cdot\text{unit}$, so $3x_0$ is always a multiple of 8.
+
+\section{\wgmma m64n64k16 with both operands K-major}
+hfft used \code{m64n32k16} with an MN-major $A$; hjpg uses \code{m64n64k16} with \emph{both} operands
+K-major and the 128\,B swizzle: a row of 64 halves (128\,B) is one block (for $A$) or one column of $B$
+(for the B operand), 8-row atoms of 1\,KB, the 16\,B chunk index XORed with the row index mod 8
+(Figure~\ref{fig:swizzle}). This is the layout hfft's tests proved for its $B$ operand: leading byte offset
+16, stride byte offset 1024, and the $k16$ step is $+32$\,B within the swizzled row.
+\begin{lstlisting}
+HJPG_FN uint32_t k_major_offset(int row, int k)
+{
+    const auto r = row & 7;
+    return ((row >> 3) << 10) + (r << 7) + ((((k << 1) >> 4) ^ r) << 4) + ((k << 1) & 15);
+}
+\end{lstlisting}
+The same function exists on the host as \code{operand\_offset()} (\file{include/jpeg\_tables.hpp}); the
+two once had the same name in namespace \code{HJPG} and collided, which the host-emulation build found.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.95\textwidth]{swizzle.pdf}
+\caption{The first 16 rows of an A tile (or B operand): logically (left) and in shared memory (right).
+The XOR spreads every column of chunks over all 8 positions, i.e.\ over all 32 banks.}
+\label{fig:swizzle}
+\end{figure}
+
+\section{The accumulator fragment}
+\label{sec:fragment}
+The result of a tile is $64\times64$ f32 values in registers, 32 per thread
+(Figure~\ref{fig:fragment}). Register $i$ of thread $t$ (warp $w = t\gg5$, lane $\ell = t\,\&\,31$)
+holds
+\begin{equation*}
+\text{row} = 16w + (\ell \gg 2) + 8\,((i\gg1)\,\&\,1),\qquad
+\text{col} = 8\,(i\gg2) + 2\,(\ell\,\&\,3) + (i\,\&\,1) .
+\end{equation*}
+\code{fragment\_row()} and \code{fragment\_col()} compute this; step 2 rounds each value with
+\code{round\_away()} (half away from zero, as libjpeg) and stores it as \code{int16}.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{fragment.pdf}
+\caption{Which thread holds which accumulator. Row = block of the tile, column = zigzag position. A
+thread holds two adjacent coefficients of two blocks in each 8-column group.}
+\label{fig:fragment}
+\end{figure}
+
+\section{Ordering: the async proxy}
+The A tiles are written with ordinary stores (the colour stage) and $B$ with ordinary 16\,B copies, and
+then read by \wgmma through the async proxy. Without a fence the tensor core may read stale data. The
+kernel does what hfft's lessons prescribe:
+\begin{lstlisting}
+colour_stage(staging, a, t >> 5, 4, t & 31);
+// ordinary stores to A and B, then reads by the async proxy (wgmma)
+fence_proxy_async();
+__syncthreads();
+\end{lstlisting}
+
+\section{What the later steps added}
+Step 2 is now persistent (Section~\ref{sec:step2_now}): a TMA producer warp, two staging slots guarded by
+mbarriers, $B$ loaded once per CTA and $Q$ written by a TMA tensor store. The fused encoders
+(Section~\ref{sec:fused}) added warp specialization with several consumer warpgroups and mbarrier rings
+checked by the interleaving simulator. \code{setmaxnreg} moves registers from the
+producer warp to the consumers (no RDC, or it is dropped). Not used yet: thread block clusters.

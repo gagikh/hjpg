@@ -1,0 +1,84 @@
+\section{Results}
+\label{sec:results}
+\begin{table*}[t]
+\centering
+\caption{Encoder: milliseconds per batch, eight sizes, best of three rounds. ``ours'':
+steps 2--4, files in device memory; $\times$: \nvjpeg's time over ours. For 64 images of $7680\times4320$
+\nvjpeg's encoder fails to allocate its 64 encoder states (\texttt{NVJPEG\_STATUS\_ALLOCATOR\_FAILURE}) next to
+the benchmark's other buffers on the 80\,GB card.}
+\label{tab:encoder}
+\input{generated/encoder}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{Decoder: milliseconds for a batch of 64 at quality 75, best of three rounds, to interleaved RGB and to the
+Y/Cb/Cr planes. HW: \nvjpeg's hardware engines; CUDA: the best of \nvjpeg's batched, GPU and hybrid backends (RGB),
+its batched backend (planes); $^\dagger$\jpeggpu to the planes followed by our colour kernel; $\times$: HW over ours.}
+\label{tab:decoder}
+\input{generated/decoder}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/sweep_encoder.pdf}
+\caption{Encoders: throughput against image size (log scales), batch 1 and 64, quality 75 and 95. The fused variant
+of our encoder is slower and given in Section~\ref{sec:negative}.}
+\label{fig:encoder}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/sweep_decoder_rgb.pdf}
+\caption{Decoders to interleaved RGB: throughput against image size, batch 1 and 64, quality 75 and 95. \jpeggpu has no colour stage; its time here is its time to the planes plus that of our colour kernel on the
+same planes.}
+\label{fig:decoder-rgb}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/sweep_decoder_planes.pdf}
+\caption{Decoders to the Y/Cb/Cr planes at the file's sampling (no upsampling or colour): ours, \nvjpeg with
+\texttt{NVJPEG\_OUTPUT\_YUV} (hardware engines and batched CUDA path) and \jpeggpu.}
+\label{fig:decoder-planes}
+\end{figure*}
+
+\paragraph{Encoder.} Table~\ref{tab:encoder} and Figure~\ref{fig:encoder}. At batch 64 and quality 75 our
+encoder is $2.21\times$ as fast as \nvjpeg for 4K images (6.61 against 14.63\,ms, 80\,Gpixel/s), $4.86\times$ at
+1080p (1.62 against 7.88\,ms) and $31\times$ at $512^2$, where \nvjpeg's per-image calls dominate; at quality 95 the
+ratios are similar (2.18 at 4K). \gpujpeg is 2.6--$34\times$ slower than ours at batch 64 (2.6 for 64 8K images, 20.4 against 52.2\,ms). A single 1080p image
+takes 0.072\,ms against \nvjpeg's 0.129. Restart markers (one segment per MCU row) cost nothing measurable: 6.58
+against 6.61\,ms for 64 4K images. For 64 4K images at quality 75 the three steps take about 2.5\,ms (colour and
+transform, 630\,GB/s of RGB), 3.4\,ms (entropy coding) and 0.9\,ms (assembly; 1.6\,ms at quality 95). The entropy
+coder is the largest step at every size; the transform GEMM is about a sixth of step 2's cycles.
+
+\paragraph{Decoder.} Tables~\ref{tab:decoder} and~\ref{tab:decoder-single}, Figures~\ref{fig:decoder-rgb}
+and~\ref{fig:decoder-planes}. At batch 64 we decode
+1.4--$4.6\times$ as fast as the hardware engines: $3.9\times$ at 1080p (2.68 against 10.49\,ms), $4.5\times$ at 4K
+(8.96 against 40.74\,ms) and $3.9\times$ at 8K (41.5 against 162\,ms); the engines reach about 13\,Gpixel/s from 1080p
+up, we reach 50--60. \nvjpeg's CUDA backends are 8--50 times slower than its engines. To the planes the picture is the same: the engines
+take as long for planes as for RGB, our colour kernel is 0.5\,ms of the 2.68 at 1080p and 2.0 of the 8.96 at 4K, so
+we are 2.0--$5.9\times$ as fast as the engines there, and 15--$130\times$ as fast as \nvjpeg's batched CUDA path.
+\jpeggpu, one file at a time, is 3.0--$88\times$ slower than us to RGB and 3.5--$92\times$ to the planes. At batch 1
+the order changes. From 1080p up one image still has enough subsequences and we are 1.5--$4.7\times$ faster than
+the engines, but a $256^2$ image takes 0.46\,ms against 0.07\,ms (Table~\ref{tab:decoder-single}), and \jpeggpu
+decodes a single 8K image faster than we do (2.74 against 3.53\,ms to RGB). Of the 0.46\,ms, the Huffman decode is 0.45\,ms: pass 1, the sync passes and
+the output pass are each a serial decode of 1024 bits by one thread, about 0.1\,ms each.
+
+\begin{table}[t]
+\centering
+\caption{Decoder, one image to RGB, quality 75, milliseconds; columns as in Table~\ref{tab:decoder}.}
+\label{tab:decoder-single}
+\input{generated/decoder_single}
+\end{table}
+
+\paragraph{Subsequence length.} Table~\ref{tab:subseq} shows the trade-off behind the automatic choice of $S$:
+short subsequences halve the time of small batches, long ones need fewer sync passes over far fewer threads and
+win for 64 8K images by $1.5\times$.
+\begin{table}[t]
+\centering
+\caption{D2 alone, milliseconds, quality 75, by subsequence length $S$ (bits); best per row in bold. Measured
+before the register-state change, which cut all times further.}
+\label{tab:subseq}
+\input{generated/subseq}
+\end{table}

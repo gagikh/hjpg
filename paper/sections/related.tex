@@ -1,0 +1,25 @@
+\section{Related work}
+\label{sec:related}
+\paragraph{GPU JPEG codecs.} \nvjpeg~\cite{nvjpeg} offers a CUDA encoder, a hybrid CPU/GPU decoder, a GPU
+decoder, a batched decoder and, on A100 and H100, the hardware engines. \gpujpeg~\cite{gpujpeg,holub2013} encodes
+and decodes on CUDA for low-latency video; its files always carry restart markers, which make its Huffman stages
+parallel by segment, and its API takes one image per call. Wei{\ss}enberger and Schmidt decode baseline files
+without restart markers entirely on the GPU by self-synchronization~\cite{weissenberger2021}, building on their
+Huffman decoder~\cite{weissenberger2018}; they report up to $3.4\times$ \nvjpeg's hardware path on an A100, and
+note that dequantization and the inverse DCT became their bottleneck. \jpeggpu~\cite{jpeggpu} is an open decoder
+in the same line, which we measure. Sodsong et al.\ split decoding between CPU and GPU~\cite{sodsong2014}.
+
+\paragraph{Parallel Huffman coding.} Encoding is parallel once the code lengths are known: a prefix sum gives every
+code its bit offset~\cite{balevic2010,fuentes2014}; Zhu and Yan apply this to JPEG's entropy coding on
+GPUs~\cite{zhu2021}. Decoding needs either restart markers, gap arrays stored by the encoder~\cite{yamamoto2020},
+or self-synchronization~\cite{klein2003,weissenberger2018}. Our encoder codes a block per warp with ballots and a
+warp scan; our decoder follows the self-synchronization scheme with a length per subsequence chosen from the
+batch.
+
+\paragraph{Transforms on tensor cores.} Tensor cores have run FFTs as small dense
+DFTs~\cite{li2021tcfft,durrani2021} and, in our previous work, as radix-16 \wgmma stages on the
+H100~\cite{hfft2026}. Splitting a single-precision operand into two half-precision terms to recover accuracy
+goes back to Markidis et al.~\cite{markidis2018} and Ootomo and Yokota~\cite{ootomo2022}; we split only the
+constant operand, since the pixel values and the quantized coefficients are exact in fp16. Block DCTs on CUDA
+cores, including recent work~\cite{cardone2026}, use fast factorizations~\cite{arai1988,loeffler1989}; to our
+knowledge no codec runs the JPEG transform on Hopper's \wgmma.

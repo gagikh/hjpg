@@ -1,0 +1,164 @@
+\chapter{The encoder kernels: steps 1 and 2}
+\label{ch:encoder}
+
+Step 1 (\file{src/probe\_transform\_wgmma.cu}) is the GEMM alone: one warpgroup, 64 blocks given by the
+test, $B_{hi}$ and $B_{lo}$, eight \wgmma, the 4096 results back to the host. It exists to prove the
+operand layout and the precision on the hardware before anything else depends on them
+(Chapter~\ref{ch:precision}). Step 2 (\file{src/enc\_unit\_wgmma.cu}) is the first real kernel: a whole
+unit from RGB in global memory to quantized coefficients. This chapter follows step 2;
+Figure~\ref{fig:dataflow_enc} is its data flow.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{dataflow_enc.pdf}
+\caption{Step 2: one CTA of 128 threads per unit. Every arrow inside the box is shared memory or
+registers.}
+\label{fig:dataflow_enc}
+\end{figure}
+
+\section{The unit and its tiles}
+\label{sec:tilerows}
+A unit is 32 MCUs of one MCU row, $512\times16$ pixels: 128 Y blocks and 32 each of Cb and Cr, 192 blocks,
+three tiles of 64 (Figure~\ref{fig:unit_tiles}). The size was chosen so that one TMA box holds it (192
+elements of 8\,B per row) and so that the luma and chroma blocks fill whole tiles, each tile with one $B$
+(luma for tiles 0 and 1, chroma for tile 2).
+
+The order of the blocks inside a tile is chosen for shared memory, not for JPEG:
+\begin{equation*}
+\text{Y tile row} = 32\,b_y + 2\,(j \bmod 16) + b_x,\qquad \text{Cb row} = j,\quad \text{Cr row} = 32 + j,
+\end{equation*}
+for MCU $j$ of the unit and luma block $(b_y, b_x)$ of the MCU. All blocks of the top half of the unit
+come first, then the bottom half. The first order tried, $4\,(j\bmod16) + 2b_y + b_x$ (MCU order), had a
+2-way bank conflict on the 8-byte Y stores of the colour stage; this one has none. The entropy coder,
+which needs scan order (Y00 Y01 Y10 Y11 Cb Cr per MCU), maps back with \code{tile\_row()} in
+\file{py/jpeg\_enc\_entropy.py}.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{unit_tiles.pdf}
+\caption{A unit's 32 MCUs and the three A tiles they become. Every row of a tile is one $8\times8$ block
+(128\,B of fp16).}
+\label{fig:unit_tiles}
+\end{figure}
+
+\section{Shared memory}
+\begin{center}\small
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+buffer & offset & bytes & layout \\
+\midrule
+staging & 0 & 24\,KB & 16 rows $\times$ 1536\,B, row-major, written by TMA \\
+A & 24\,KB & 24\,KB & 3 tiles $\times$ 64 rows $\times$ 128\,B, K-major, 128\,B swizzle \\
+B & 48\,KB & 32\,KB & luma hi, luma lo, chroma hi, chroma lo, 8\,KB each, same layout \\
+barrier & 80\,KB & 8\,B & the TMA mbarrier \\
+\bottomrule
+\end{tabular}
+\end{center}
+Dynamic shared memory is only 16\,B aligned, so the kernel aligns it to 1024\,B by hand (and asks for
+1\,KB of slack), as hfft does. Figure~\ref{fig:smem} compares this with the budget of the planned fused
+kernel.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{smem.pdf}
+\caption{Shared memory of step 2 today, and the budget of the fused kernel as the models compute it
+(two stages of staging and A, B once, one unit of coefficients, Huffman tables, worst-case bit buffers of
+step 3).}
+\label{fig:smem}
+\end{figure}
+
+\section{The kernel, phase by phase}
+\paragraph{1. Load and $B$.} Thread 0 initializes the mbarrier and starts the TMA load of the unit; at
+the same time all 128 threads copy the 32\,KB of $B$, which the host has already laid out in shared-memory
+order, with plain 16\,B loads and stores.
+\begin{lstlisting}
+for (auto i = t; i < (B_BYTES >> 4); i += 128) {
+    reinterpret_cast<uint4 *>(b)[i] = b_layout[i];
+}
+mbar_wait(bar, 0);
+\end{lstlisting}
+\label{sec:blayout}
+The host builds the layout in \code{transform\_b\_layout()}: element $(k, n)$ of a $B$ part goes to
+\code{operand\_offset(n, k)}, i.e.\ operand row $n$ is column $n$ of $B$ (one coefficient), K-major. In
+the fused kernel $B$ will be loaded once per persistent CTA instead of once per unit.
+
+\paragraph{2. Edge expansion.}
+\label{sec:edges}
+For a unit at the right or bottom edge, the part of the staging buffer outside the image holds zeros (from
+TMA) or pitch padding. libjpeg fills the padding up to whole MCUs by repeating the last column, then the
+last row; \code{edge\_fixup()} does the same in shared memory with all threads and two barriers. The
+branch is uniform over the CTA, so full units skip it entirely.
+
+\paragraph{3. Colour and 4:2:0.}
+\label{sec:colour}
+The colour stage has 32 tasks per unit: row pair $p$ (0..7) $\times$ segment $s$ (0..3) of 128 pixels.
+Each warp does 8 tasks; lane $L$ of a task converts pixels $128s + 4L .. +3$ of rows $2p$ and $2p+1$
+(Figure~\ref{fig:colour_lanes}). It reads three 4-byte words per row: word $3L + j$ of the segment, so
+in each of the three loads the 32 lanes hit 32 different banks (3 is coprime to 32), one wavefront each.
+It computes Y, Cb, Cr with libjpeg's integer formulas, writes the four Y values of each row as one 8\,B
+store of four halves (\code{y\_slot()}), and averages the $2\times2$ quads of Cb and Cr with h2v2's
+alternating bias into two chroma samples each, one 4\,B store per component (\code{c\_slot()}).
+\begin{lstlisting}
+const auto cb0 = ((cb[0][0] + cb[0][1] + cb[1][0] + cb[1][1] + 1) >> 2) - 128;
+const auto cb1 = ((cb[0][2] + cb[0][3] + cb[1][2] + cb[1][3] + 2) >> 2) - 128;
+\end{lstlisting}
+Every value is an integer in $-128..127$, converted to fp16 exactly (\code{pack\_int\_half2}).
+\file{py/jpeg\_enc\_dataflow.py} checks that every A element is written exactly once and counts the
+wavefronts of every access: loads 1, Y stores 2, chroma stores 1, all at the minimum.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{colour_lanes.pdf}
+\caption{The colour stage's loads: 12 bytes (4 RGB pixels) per lane and row, read as three words; the
+bank of each lane's word in each of the three loads.}
+\label{fig:colour_lanes}
+\end{figure}
+
+\paragraph{4. Fence, then three GEMMs.} After \code{fence\_proxy\_async()} and a barrier, the warpgroup
+runs \code{transform\_tile()} three times (luma $B$ for tiles 0 and 1, chroma $B$ for tile 2) and each
+thread rounds its 32 accumulators and stores them as \code{int16} at (tile row, zigzag position) in global
+memory. Optionally the A tiles are dumped too, so that the test can check the colour stage separately from
+the transform. Global stores of 2\,B per value are not what the fused kernel will do (whole lines, TMA
+stores, as hfft's lessons require), but step 2 only has to be correct.
+
+\section{Resources}
+Step 2 compiles to 75 registers, no spills (step 1: 80); 81\,KB of dynamic shared memory with the slack,
+so two CTAs fit on an SM. These numbers come from \file{sh/nvrtc\_ptxas.py}, which compiles the kernel
+file with pip's NVRTC and ptxas for \code{sm\_90a} without a CUDA toolkit, and are printed again by the
+cluster build.
+
+\section{How it was checked}
+\begin{itemize}
+\item \emph{Model}: \file{py/jpeg\_enc\_dataflow.py} runs the same TMA box, edge expansion, colour
+  formulas and slot functions on whole images (1920x1080: 272 units; 1000x700 with partial units and a
+  padded pitch: 88 units): 0 wrong blocks.
+\item \emph{Host emulation}: the CUDA colour code, compiled for the host with
+  \code{HJPG\_HOST\_EMULATION}, equals the reference on 366 units including a 520x33 image and garbage in
+  the pitch padding.
+\item \emph{H100} (\code{unitTransform}, job 442010): both images, batch 2, q75 and q95, 1440 units:
+  0 wrong A blocks, 0 flipped coefficients (11\,154 to 28\,780 ties per run, reported, not counted as
+  errors).
+\end{itemize}
+
+\section{Step 2 as it runs now}
+\label{sec:step2_now}
+The kernel above is the first, one-unit-per-CTA version. Measured with clock stamps per phase
+(\code{-DHJPG\_PHASE\_STAMPS=1}, \code{benchmark --phases=1}, scratch builds only), it was then made
+about 2.3$\times$ faster, each change exact and kept only if it gained:
+\begin{description}
+\item[Persistent pipeline] (acd6916, model \file{py/jpeg\_enc\_unit\_persist.py}): one CTA per SM loops
+  over units; a TMA producer warp fills two staging slots ahead of the warpgroup, $B$ is loaded once per
+  CTA, and $Q$ leaves by a TMA tensor store. 1.1--1.5$\times$ (4K: 5.79 to 5.17\,ms), about 310\,GB/s.
+\item[Per-thread DC sums] (6539ff1): the stamps showed the DC warp reductions took 62\,\% of the kernel;
+  each thread now sums its own pixels and one reduction remains. 1.9$\times$ (4K: 2.76\,ms).
+\item[Packing without conversions] (deaaa47): two 8-bit samples go into a half pair by adding
+  $1536$ to the integer and reinterpreting the bits, instead of quarter-rate int-to-half conversions;
+  colour phase 5.2k to 4.7k cycles.
+\item[dp2a colour] (95ebe0e): the YCbCr dot products as integer \code{dp2a}, checked exact over all
+  $2^{24}$ RGB values; 4.7k to 4.3k cycles.
+\item[Rounding by adding $2^{23}$] (77aef8b): round-half-away in fp32 by adding and subtracting $2^{23}$
+  in round-toward-zero mode, instead of FRND/F2I at quarter rate; $Q$-output phase 3.1k to 1.3k cycles.
+\end{description}
+At 4K, batch 64, q75 step 2 now takes about 2.54\,ms (about 209\,Gpixel/s). Phase stamps at q95, in
+cycles per unit: colour 4700, DC sums 1449, GEMM 1288, $Q$ output 1270. The colour stage dominates; the
+GEMM itself, the part this repository was built around, is one fifth of the work.

@@ -1,0 +1,17 @@
+{
+  "title": "hjpg: a batched JPEG codec on Hopper tensor cores",
+  "upload_type": "software",
+  "description": "Batched baseline JPEG encoder and decoder for NVIDIA Hopper (H100). The 8x8 block DCT, quantization and zigzag order (and their inverses) run as one wgmma GEMM per 64 blocks with a constant operand split into two fp16 halves; Huffman coding runs one warp per block pair, and decoding uses self-synchronizing subsequences. At batch 64, 2.2 to 45 times as fast as nvJPEG's CUDA encoder and 1.4 to 4.6 times as fast as the H100's hardware JPEG decoders. The repository includes the paper and an implementation guide.",
+  "creators": [
+    {"name": "Hakobyan, Gagik", "affiliation": "Yerevan State University", "orcid": "0009-0008-5654-4492"},
+    {"name": "Sargsyan, Sevak", "affiliation": "Russian-Armenian University, Institute of Mathematics, Physics and High Technologies", "orcid": "0000-0002-8831-4965"},
+    {"name": "Sargsyan, Vahe", "affiliation": "Yerevan State University; Institute for Informatics and Automation Problems", "orcid": "0000-0001-7861-983X"},
+    {"name": "Saroyan, Erik", "affiliation": "Yerevan State University", "orcid": "0009-0009-7028-9595"}
+  ],
+  "license": "MIT",
+  "keywords": ["JPEG", "tensor cores", "DCT", "Huffman coding", "NVIDIA H100", "Hopper", "wgmma", "CUDA"],
+  "related_identifiers": [
+    {"identifier": "https://github.com/gagikh/hjpg", "relation": "isSupplementTo", "scheme": "url"},
+    {"identifier": "10.5281/zenodo.25127539", "relation": "references", "scheme": "doi"}
+  ]
+}
