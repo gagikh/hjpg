@@ -1,6 +1,6 @@
 # hjpg: a batched JPEG codec on Hopper tensor cores
 
-<!-- TODO(Gagik): DOI badge once the release is archived on Zenodo -->
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25134447.svg)](https://doi.org/10.5281/zenodo.25134447)
 
 Batched baseline JPEG encoder and decoder for NVIDIA Hopper (H100). The 8x8 block DCT, quantization and
 zigzag order (and, in the decoder, their inverses) run as one `wgmma` GEMM per 64 blocks with a constant
@@ -104,6 +104,6 @@ with `libnvjpeg` added to `~/hjpg/lib-cu13/`).
 
 ## Licence and citation
 
-MIT (`LICENSE`). To cite hjpg, use `CITATION.cff` (GitHub shows it as "Cite this repository") or the paper in
-`paper/`. hjpg builds on hfft: G. Hakobyan, S. Sargsyan, V. Sargsyan, E. Saroyan, *hfft: half-precision FFTs as
+MIT (`LICENSE`). To cite hjpg, use `CITATION.cff` (GitHub shows it as "Cite this repository"); DOI
+[10.5281/zenodo.25134447](https://doi.org/10.5281/zenodo.25134447). hjpg builds on hfft: G. Hakobyan, S. Sargsyan, V. Sargsyan, E. Saroyan, *hfft: half-precision FFTs as
 tensor-core GEMMs on the H100*, v1.3.0, Zenodo, 2026, [10.5281/zenodo.25127539](https://doi.org/10.5281/zenodo.25127539).

@@ -16,5 +16,5 @@ cd paper && latexmk && cp build/main.pdf main.pdf   # build/ (latexmkrc); main.p
   (written by `py/plots.py` and `py/plots_decoder.py` from the full rerun's logs).
 - `references.bib`: only works whose data were checked (OpenAlex); entries marked TODO need checking.
 
-Open TODOs are marked `TODO(Gagik)` (venue, system details, access dates, DOI of hjpg) and `TODO(data)`
+Open TODOs are marked `TODO(Gagik)` (venue, system details, access dates) and `TODO(data)`
 (repeated runs on other nodes and days).

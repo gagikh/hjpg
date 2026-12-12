@@ -23,7 +23,7 @@ authors:
     email: erik.saroyan@edu.ysu.am
     affiliation: Yerevan State University
     orcid: "https://orcid.org/0009-0009-7028-9595"
-# doi: "10.5281/zenodo.TODO"   (TODO(Gagik): the Zenodo DOI once the first release is archived)
+doi: "10.5281/zenodo.25134447"
 repository-code: "https://github.com/gagikh/hjpg"
 license: MIT
 version: "1.0.0"
