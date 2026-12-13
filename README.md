@@ -106,4 +106,4 @@ with `libnvjpeg` added to `~/hjpg/lib-cu13/`).
 
 MIT (`LICENSE`). To cite hjpg, use `CITATION.cff` (GitHub shows it as "Cite this repository"); DOI
 [10.5281/zenodo.25134447](https://doi.org/10.5281/zenodo.25134447). hjpg builds on hfft: G. Hakobyan, S. Sargsyan, V. Sargsyan, E. Saroyan, *hfft: half-precision FFTs as
-tensor-core GEMMs on the H100*, v1.3.0, Zenodo, 2026, [10.5281/zenodo.25127539](https://doi.org/10.5281/zenodo.25127539).
+tensor-core GEMMs on the H100*, Zenodo, 2026, [10.5281/zenodo.24750455](https://doi.org/10.5281/zenodo.24750455).

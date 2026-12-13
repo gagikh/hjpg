@@ -12,6 +12,6 @@
   "keywords": ["JPEG", "tensor cores", "DCT", "Huffman coding", "NVIDIA H100", "Hopper", "wgmma", "CUDA"],
   "related_identifiers": [
     {"identifier": "https://github.com/gagikh/hjpg", "relation": "isSupplementTo", "scheme": "url"},
-    {"identifier": "10.5281/zenodo.25127539", "relation": "references", "scheme": "doi"}
+    {"identifier": "10.5281/zenodo.24750455", "relation": "references", "scheme": "doi"}
   ]
 }

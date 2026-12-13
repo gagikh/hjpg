@@ -55,6 +55,5 @@ references:
         given-names: Vahe
       - family-names: Saroyan
         given-names: Erik
-    version: "1.3.0"
-    doi: "10.5281/zenodo.25127539"
-    url: "https://zenodo.org/records/25127539"
+    doi: "10.5281/zenodo.24750455"
+    url: "https://doi.org/10.5281/zenodo.24750455"
