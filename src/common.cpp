@@ -10,6 +10,13 @@
 #include <iomanip>
 #include <iostream>
 
+#ifndef HJPG_ENC_TRANSFORM_CUDA_CORES
+#define HJPG_ENC_TRANSFORM_CUDA_CORES 0
+#endif
+#ifndef HJPG_DEC_TRANSFORM_CUDA_CORES
+#define HJPG_DEC_TRANSFORM_CUDA_CORES 0
+#endif
+
 namespace HJPG {
 
 void print_build_config(std::ostream &out)
@@ -35,6 +42,12 @@ void print_build_config(std::ostream &out)
         << (PRODUCTION_CODE ? ", PRODUCTION_CODE (benchmark settings forced)" : "") << "\n"
         << "  USE_NVTX                      " << on(USE_NVTX)
         << (USE_NVTX ? "  NVTX ranges around the launches" : "") << "\n"
+        << "  HJPG_ENC_TRANSFORM_CUDA_CORES " << HJPG_ENC_TRANSFORM_CUDA_CORES
+        << (HJPG_ENC_TRANSFORM_CUDA_CORES ? "  encoder: the 8x8 transform on the CUDA cores" : "  encoder: tensor cores")
+        << "\n"
+        << "  HJPG_DEC_TRANSFORM_CUDA_CORES " << HJPG_DEC_TRANSFORM_CUDA_CORES
+        << (HJPG_DEC_TRANSFORM_CUDA_CORES ? "  decoder: the 8x8 transform on the CUDA cores" : "  decoder: tensor cores")
+        << "\n"
         << "================================================" << std::endl;
 }
 

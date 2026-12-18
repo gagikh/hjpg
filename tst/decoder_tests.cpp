@@ -12,6 +12,11 @@
  *                                                 and without a restart per MCU row) when sm_90a code is available.
  *                                                 Prints "decode," CSV lines (one per subsequence size) and
  *                                                 "decode_file," lines (one per file kind)
+ *     ./bin/test_decoder_tests decoderE2E         decoder_t (host files -> device RGB, the threaded host parser, reused
+ *                                                 buffers, segments found on the GPU): the device's segment table
+ *                                                 equal to the host parser's (bounds, lengths, subsequences), and the
+ *                                                 same RGB bytes as decoderEnd's step path, for the whole batch, a
+ *                                                 smaller batch after it (buffers reused) and one host thread
  *     ./bin/test_decoder_tests decoderEnd         steps D2 + D3: the same batch to RGB (wgmma dequantization + IDCT with
  *                                                 the hi + lo split, fancy upsampling, colour) against a host decoder
  *                                                 from nvjpeg_ref.hpp's coefficients: the planes (float64 IDCT; at most
@@ -22,6 +27,7 @@
 #include <common.hpp>
 #include <dec_entropy.hpp>
 #include <dec_transform.hpp>
+#include <decoder.hpp>
 #include <encoder.hpp>
 #include <probe_transform.hpp>
 
@@ -34,6 +40,8 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
+#include <cstring>
 #include <jpeg_tables.hpp>
 #include <iostream>
 #include <map>
@@ -316,6 +324,7 @@ private slots:
     void initTestCase();
     void entropyDecode();
     void decoderEnd();
+    void decoderE2E();
 };
 
 void DecoderTests::initTestCase()
@@ -483,6 +492,105 @@ void DecoderTests::decoderEnd()
     QVERIFY2(1 >= worst, "a sample differs by more than one level from the host decoder");
     QVERIFY2(differ * 10000 <= samples, "more than 1e-4 of the samples differ from the host decoder");
     QCOMPARE(rgb_bad, 0LL);
+}
+
+void DecoderTests::decoderE2E()
+{
+    std::string why;
+    if (!HJPG::probe_transform_t::available(why)) {
+        QSKIP(why.c_str());
+    }
+    std::vector<std::string> skipped;
+    const auto files = make_files(true, skipped);
+    std::vector<std::vector<uint8_t>> inputs;
+    for (const auto &f : files) {
+        inputs.push_back(f.bytes);
+    }
+    // the step path (decoderEnd's) as the reference
+    const auto plan = HJPG::dec_plan_t::build(inputs, 8192);
+    HJPG::dec_entropy_t::device_t ent(plan);
+    HJPG::dec_transform_t::device_t tr(plan);
+    HJPG::dec_entropy_t::run(plan, ent, nullptr);
+    HJPG::dec_transform_t::launch(ent.coef, tr, nullptr);
+    CUDA_CHECK(cudaDeviceSynchronize());
+    std::vector<uint8_t> want(tr.rgb_bytes);
+    CUDA_CHECK(cudaMemcpy(want.data(), tr.rgb, want.size(), cudaMemcpyDeviceToHost));
+
+    std::vector<const uint8_t *> data;
+    std::vector<size_t> lengths;
+    for (const auto &in : inputs) {
+        data.push_back(in.data());
+        lengths.push_back(in.size());
+    }
+    // decodes files [first, first + n) and compares every row of every image with the step path's
+    const auto check = [&](HJPG::decoder_t &dec, size_t first, size_t n, const char *what) {
+        const auto st = dec.decode(data.data() + first, lengths.data() + first, n);
+        long long bad_status = 0, bad_segments = 0, segments = 0, regions = 0, bound = 0;
+        uint32_t gpu_subs = 0, host_subs = 0;
+        for (size_t p = 0; p < dec.parts(); ++p) {
+            std::vector<int> status(dec.segments(p));
+            CUDA_CHECK(cudaMemcpy(status.data(), dec.status(p), status.size() * sizeof(int), cudaMemcpyDeviceToHost));
+            bad_status += std::count_if(status.begin(), status.end(), [](int v) { return 0 != v; });
+            // the segment table the GPU made against the host parser's (the same files and subsequence length)
+            const auto a = first + dec.first(p);
+            const std::vector<std::vector<uint8_t>> part(inputs.begin() + a, inputs.begin() + a + dec.plan(p).files.size());
+            const auto host = HJPG::dec_plan_t::build(part, dec.plan(p).subseq_bits);
+            std::vector<HJPG::dec_segment_t> gpu(dec.segments(p));
+            CUDA_CHECK(cudaMemcpy(gpu.data(), dec.entropy(p).segments, gpu.size() * sizeof(HJPG::dec_segment_t),
+                                  cudaMemcpyDeviceToHost));
+            uint32_t subs = 0;
+            CUDA_CHECK(cudaMemcpy(&subs, dec.entropy(p).subs_count, sizeof(subs), cudaMemcpyDeviceToHost));
+            bad_segments += gpu.size() == host.segments.size() ? 0 : 1;
+            for (size_t k = 0; gpu.size() == host.segments.size() && k < gpu.size(); ++k) {
+                const auto &x = gpu[k], &y = host.segments[k];
+                bad_segments += x.begin != y.begin || x.stuffed_bytes != y.stuffed_bytes || x.sub_base != y.sub_base ||
+                                x.subs != y.subs || x.block_base != y.block_base || x.blocks != y.blocks;
+            }
+            gpu_subs += subs;
+            host_subs += host.subs;
+            segments += gpu.size();
+            regions += dec.plan(p).regions.size();
+            bound += dec.plan(p).subs;
+        }
+        long long bad_rows = 0;
+        for (size_t i = 0; i < n; ++i) {
+            const auto &im = tr.host_images[first + i];
+            const auto pitch = size_t(im.out_pitch);
+            std::vector<uint8_t> got(pitch * im.height);
+            CUDA_CHECK(cudaMemcpy(got.data(), dec.image(i), got.size(), cudaMemcpyDeviceToHost));
+            for (uint32_t y = 0; y < im.height; ++y) {
+                bad_rows += 0 != std::memcmp(got.data() + y * pitch, want.data() + tr.out_offset[first + i] + y * pitch,
+                                             3 * size_t(im.width));
+            }
+        }
+        std::cout << "decode_e2e," << what << ",files," << n << ",parts," << dec.parts() << ",regions," << regions
+                  << ",segments," << segments << ",bad_segments," << bad_segments << ",subs," << gpu_subs
+                  << ",host_subs," << host_subs << ",bound," << bound << ",bad_status," << bad_status << ",bad_rows,"
+                  << bad_rows << ",passes," << st.passes << ",parse_ms," << dec.times().parse_ms << ",upload_ms,"
+                  << dec.times().upload_ms << ",setup_ms," << dec.times().setup_ms << std::endl;
+        QCOMPARE(bad_segments, 0LL);
+        QCOMPARE(gpu_subs, host_subs);
+        QCOMPARE(bad_status, 0LL);
+        QCOMPARE(bad_rows, 0LL);
+    };
+    HJPG::decoder_t dec(nullptr, 8192);
+    dec.set_split_bytes(SIZE_MAX); // one part
+    check(dec, 0, files.size(), "all");
+    check(dec, files.size() / 3, files.size() / 2, "half_reused");
+    check(dec, 0, files.size(), "all_again");
+    HJPG::decoder_t one(nullptr, 8192, 1);
+    one.set_split_bytes(SIZE_MAX);
+    check(one, 0, files.size(), "one_thread");
+    HJPG::decoder_t automatic(nullptr);
+    check(automatic, 0, 1, "single_auto_S");
+    // two overlapped parts on two streams, reused, then one part again with the same buffers
+    HJPG::decoder_t split(nullptr, 8192);
+    split.set_split_bytes(0);
+    check(split, 0, files.size(), "split");
+    check(split, files.size() / 3, files.size() / 2, "split_half_reused");
+    check(split, 0, 1, "split_single"); // one file: one part
+    split.set_split_bytes(SIZE_MAX);
+    check(split, 0, files.size(), "split_off");
 }
 
 QTEST_MAIN(DecoderTests)

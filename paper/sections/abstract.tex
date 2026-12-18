@@ -7,13 +7,23 @@ and subsamples with TMA-staged tiles, codes the coefficients with one warp per b
 runs, a warp scan for the bit offsets) and assembles whole JFIF files on the GPU; the decoder decodes the Huffman
 streams with self-synchronizing subsequences, transforms with the same GEMM in reverse and upsamples and colours
 exactly as libjpeg. The encoder's files are byte-identical to a serial reference encoder; the decoder's samples
-equal a float64 reference within one level at exact ties and its colours equal libjpeg's integer conversion.
-Over eight image sizes from $256^2$ to $7680\times4320$, at batch 64 and quality 75 the encoder is
-2.2--$45\times$ as fast as \nvjpeg's CUDA encoder (6.61 against 14.63\,ms for 64 4K images) and 2.6--$34\times$ as
-fast as \gpujpeg, and the decoder is 1.4--$4.6\times$ as fast as the H100's hardware JPEG engines (8.96 against
-40.74\,ms for 64 4K images) and 3.0--$88\times$ as fast as \jpeggpu. A single small image is the exception: the
-hardware decodes one $256^2$ file in 0.07\,ms, we need 0.46\,ms, the latency of the serial Huffman decode in each
-subsequence. Measured negative results (two fused persistent designs, conflict-free bit writes, table-driven
+(8-bit Y, Cb and Cr values) equal a float64 reference except 724 of $2.8\times10^8$, which differ by one level at
+exact ties, and its colours equal libjpeg's integer conversion.
+Unless stated, speeds are for 4:2:0 files (standard Huffman tables, no restart markers) of synthetic pictures. Over eight
+image sizes from $256^2$ to $7680\times4320$, at batch 64 and quality 75 the encoder is
+2.3--$48\times$ as fast as \nvjpeg's CUDA encoder (6.59 against 15.16\,ms for 64 4K images; 1.5--$25\times$ when
+\nvjpeg runs on four host threads) and 2.6--$34\times$ as
+fast as \gpujpeg. The decoder is timed as \nvjpeg is, from JPEG files in host memory to RGB in device memory with one
+CPU thread, which only parses the headers and uploads the files; the GPU finds the restart markers and the end of each
+scan. At batch 64 it is 1.8--$3.0\times$ as fast as the H100's hardware JPEG engines from $1024\times768$ up at quality 75
+(13.6 against 40.7\,ms for 64 4K images, of which 9.0\,ms on the GPU) and 1.4--$1.7\times$ at quality 95, and
+slightly slower for 64 files of $512^2$ or less (0.86--$0.95\times$); on a busy host the upload from pageable memory, and with it our time, can grow
+severalfold, while the engines' barely change. For single images the engines are faster below 1080p: one $256^2$ file takes them
+0.07\,ms and us 0.49\,ms, most of it the serial Huffman decode of each subsequence. On photographs (DIV2K, CLIC), whose
+files are larger, the decoder's lead at quality 75 shrinks to 1.9--$2.8\times$ for 64 4K images and the engines are
+faster at $512^2$; at quality 95 it is unchanged, and so are the encoder's ratios. Against a separable $CXC^\top$ on the
+CUDA cores, the tensor-core transform gives the encoder a speedup of 1.4--$1.5\times$ and the decoder of
+1.02--$1.08\times$ end to end. Measured negative results (two fused persistent designs, conflict-free bit writes, table-driven
 coding) show that the entropy coder's instruction count, not memory bandwidth or the tensor cores, bounds the
 encoder. The code, the models and the measurements are open source.
 \end{abstract}

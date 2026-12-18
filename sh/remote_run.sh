@@ -12,6 +12,7 @@
 #   -t TARGET   make target / binary name in bin/ (default test_benchmark)
 #   -n NAME     binary name on the cluster (default TARGET_MMDD-HHMM)
 #   -T TIME     Slurm time limit per run (default 04:00:00)
+#   -c CPUS     Slurm CPUs per task (--cpus-per-task; default: the partition's default)
 #   -w SECONDS  after submitting, poll the jobs up to SECONDS, then fetch every --results=DIR
 #   -B SECONDS  max wait for the build (default 150; a build still running is resumed on rerun)
 #   -s          pull + build only (no copy, no submit)
@@ -42,11 +43,11 @@ IDENTITY=""
 SSH="ssh $IDENTITY -o BatchMode=yes -o ConnectTimeout=15"
 SCP="scp -q $IDENTITY -o BatchMode=yes -o ConnectTimeout=15"
 
-TARGET=test_benchmark; NAME=""; TIME=04:00:00; WAIT=0; BUILD_WAIT=150; SYNC_ONLY=0; JOBS=""; DISCARD=0
-while getopts "t:n:T:w:B:sf:xb:" o; do
+TARGET=test_benchmark; NAME=""; TIME=04:00:00; CPUS=""; WAIT=0; BUILD_WAIT=150; SYNC_ONLY=0; JOBS=""; DISCARD=0
+while getopts "t:n:T:w:B:sf:xb:c:" o; do
     case $o in
         t) TARGET=$OPTARG ;; n) NAME=$OPTARG ;; T) TIME=$OPTARG ;; w) WAIT=$OPTARG ;;
-        B) BUILD_WAIT=$OPTARG ;; s) SYNC_ONLY=1 ;; f) JOBS=$OPTARG ;; x) DISCARD=1 ;; b) BRANCH=$OPTARG ;; *) sed -n '2,20p' "$0"; exit 2 ;;
+        B) BUILD_WAIT=$OPTARG ;; c) CPUS=$OPTARG ;; s) SYNC_ONLY=1 ;; f) JOBS=$OPTARG ;; x) DISCARD=1 ;; b) BRANCH=$OPTARG ;; *) sed -n '2,20p' "$0"; exit 2 ;;
     esac
 done
 shift $((OPTIND - 1)); [ "${1:-}" = "--" ] && shift
@@ -130,7 +131,7 @@ $SCP "$tmp/$NAME" "$CLUSTER:$CLUSTER_DIR/$NAME"
 # 4. submit one Slurm job per run
 cmds="chmod +x $NAME"
 # the job name is the binary's: submit.sh deletes the binary after the last job that runs it
-for r in "${RUNS[@]}"; do cmds+="; sbatch --time=$TIME --job-name=$NAME submit.sh $NAME $r"; done
+for r in "${RUNS[@]}"; do cmds+="; sbatch --time=$TIME${CPUS:+ --cpus-per-task=$CPUS} --job-name=$NAME submit.sh $NAME $r"; done
 out=$(cluster "$cmds"); echo "$out"
 ids=$(grep -oE 'Submitted batch job [0-9]+' <<< "$out" | awk '{print $4}' | paste -sd,)
 [ -z "$ids" ] && { echo "submit FAILED"; exit 1; }

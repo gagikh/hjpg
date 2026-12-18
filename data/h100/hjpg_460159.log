@@ -1,0 +1,306 @@
+node: gpu01, CPUs: 4 (SLURM_CPUS_PER_TASK=4), INTEL(R) XEON(R) PLATINUM 8570
+NVIDIA H100 80GB HBM3, 580.196.07, 81559 MiB
+ldd (Ubuntu GLIBC 2.39-0ubuntu8.12) 2.39
+	not a dynamic executable
+--- ./formats.sh
+=== --sampling=444
+=== hjpg build configuration (CMake options) ===
+  build                         Release, asserts off, sm_90a-real
+  USE_NVTX                      OFF
+  HJPG_ENC_TRANSFORM_CUDA_CORES 0  encoder: tensor cores
+  HJPG_DEC_TRANSFORM_CUDA_CORES 0  decoder: tensor cores
+================================================
+Total CUDA devices: 1, using device 0: NVIDIA H100 80GB HBM3 (9.0)
+SMs: 132, L2: 50 MB, shared memory per SM: 228 KB, per block (opt-in): 227 KB
+Clock: 1980 MHz, memory clock: 2619 MHz, bus width: 5120 bit, peak DRAM: 3352 GB/s
+CUDA runtime 13010, driver 13000
+files,sampling,444,restart,0,optimized,0,distinct,100
+check,512,512,1,75,bad_segments,0,against,hardware,max_diff,3,psnr_db,65.92,e2e_bad,0
+best,hardware,512,512,1,75,ms,0.3002,images_per_s,3331.2,jpeg_mb_per_s,140.7,bytes_per_image,42232,speedup_vs_hardware,1.00,gpix_per_s,0.873
+best,hjpg,512,512,1,75,ms,0.3300,images_per_s,3030.0,jpeg_mb_per_s,128.0,bytes_per_image,42232,speedup_vs_hardware,0.91,gpix_per_s,0.794
+best,hjpg_e2e,512,512,1,75,ms,0.3880,images_per_s,2577.0,jpeg_mb_per_s,108.8,bytes_per_image,42232,speedup_vs_hardware,0.77,gpix_per_s,0.676
+check,512,512,1,95,bad_segments,0,against,hardware,max_diff,3,psnr_db,61.50,e2e_bad,0
+best,hardware,512,512,1,95,ms,0.3236,images_per_s,3089.8,jpeg_mb_per_s,401.8,bytes_per_image,130029,speedup_vs_hardware,1.00,gpix_per_s,0.810
+best,hjpg,512,512,1,95,ms,0.4241,images_per_s,2358.0,jpeg_mb_per_s,306.6,bytes_per_image,130029,speedup_vs_hardware,0.76,gpix_per_s,0.618
+best,hjpg_e2e,512,512,1,95,ms,0.5310,images_per_s,1883.4,jpeg_mb_per_s,244.9,bytes_per_image,130029,speedup_vs_hardware,0.61,gpix_per_s,0.494
+check,512,512,64,75,bad_segments,0,against,hardware,max_diff,3,psnr_db,65.65,e2e_bad,0
+best,hardware,512,512,64,75,ms,2.8599,images_per_s,22378.7,jpeg_mb_per_s,962.3,bytes_per_image,42999,speedup_vs_hardware,1.00,gpix_per_s,5.866
+best,hjpg,512,512,64,75,ms,0.7568,images_per_s,84564.8,jpeg_mb_per_s,3636.2,bytes_per_image,42999,speedup_vs_hardware,3.78,gpix_per_s,22.168
+best,hjpg_e2e,512,512,64,75,ms,1.4946,images_per_s,42819.7,jpeg_mb_per_s,1841.2,bytes_per_image,42999,speedup_vs_hardware,1.91,gpix_per_s,11.225
+check,512,512,64,95,bad_segments,0,against,hardware,max_diff,3,psnr_db,61.48,e2e_bad,0
+best,hardware,512,512,64,95,ms,3.0485,images_per_s,20994.1,jpeg_mb_per_s,2774.1,bytes_per_image,132139,speedup_vs_hardware,1.00,gpix_per_s,5.503
+best,hjpg,512,512,64,95,ms,0.9836,images_per_s,65066.0,jpeg_mb_per_s,8597.8,bytes_per_image,132139,speedup_vs_hardware,3.10,gpix_per_s,17.057
+best,hjpg_e2e,512,512,64,95,ms,2.2899,images_per_s,27949.4,jpeg_mb_per_s,3693.2,bytes_per_image,132139,speedup_vs_hardware,1.33,gpix_per_s,7.327
+check,1920,1080,1,75,bad_segments,0,against,hardware,max_diff,3,psnr_db,66.27,e2e_bad,0
+best,hardware,1920,1080,1,75,ms,2.0870,images_per_s,479.2,jpeg_mb_per_s,139.5,bytes_per_image,291056,speedup_vs_hardware,1.00,gpix_per_s,0.994
+best,hjpg,1920,1080,1,75,ms,0.5261,images_per_s,1900.7,jpeg_mb_per_s,553.2,bytes_per_image,291056,speedup_vs_hardware,3.97,gpix_per_s,3.941
+best,hjpg_e2e,1920,1080,1,75,ms,0.7285,images_per_s,1372.7,jpeg_mb_per_s,399.5,bytes_per_image,291056,speedup_vs_hardware,2.86,gpix_per_s,2.846
+check,1920,1080,1,95,bad_segments,0,against,hardware,max_diff,3,psnr_db,61.59,e2e_bad,0
+best,hardware,1920,1080,1,95,ms,2.1727,images_per_s,460.3,jpeg_mb_per_s,425.6,bytes_per_image,924589,speedup_vs_hardware,1.00,gpix_per_s,0.954
+best,hjpg,1920,1080,1,95,ms,0.9424,images_per_s,1061.2,jpeg_mb_per_s,981.1,bytes_per_image,924589,speedup_vs_hardware,2.31,gpix_per_s,2.200
+best,hjpg_e2e,1920,1080,1,95,ms,1.4591,images_per_s,685.3,jpeg_mb_per_s,633.7,bytes_per_image,924589,speedup_vs_hardware,1.49,gpix_per_s,1.421
+check,1920,1080,64,75,bad_segments,0,against,hardware,max_diff,3,psnr_db,66.23,e2e_bad,0
+best,hardware,1920,1080,64,75,ms,20.5247,images_per_s,3118.2,jpeg_mb_per_s,910.2,bytes_per_image,291914,speedup_vs_hardware,1.00,gpix_per_s,6.466
+best,hjpg,1920,1080,64,75,ms,3.2816,images_per_s,19502.5,jpeg_mb_per_s,5693.1,bytes_per_image,291914,speedup_vs_hardware,6.25,gpix_per_s,40.440
+best,hjpg_e2e,1920,1080,64,75,ms,4.9655,images_per_s,12888.9,jpeg_mb_per_s,3762.4,bytes_per_image,291914,speedup_vs_hardware,4.13,gpix_per_s,26.726
+check,1920,1080,64,95,bad_segments,0,against,hardware,max_diff,3,psnr_db,61.58,e2e_bad,0
+best,hardware,1920,1080,64,95,ms,21.0624,images_per_s,3038.6,jpeg_mb_per_s,2814.2,bytes_per_image,926163,speedup_vs_hardware,1.00,gpix_per_s,6.301
+best,hjpg,1920,1080,64,95,ms,5.6607,images_per_s,11306.0,jpeg_mb_per_s,10471.2,bytes_per_image,926163,speedup_vs_hardware,3.72,gpix_per_s,23.444
+best,hjpg_e2e,1920,1080,64,95,ms,10.1307,images_per_s,6317.5,jpeg_mb_per_s,5851.0,bytes_per_image,926163,speedup_vs_hardware,2.08,gpix_per_s,13.100
+check,3840,2160,1,75,bad_segments,0,against,hardware,max_diff,3,psnr_db,66.42,e2e_bad,0
+best,hardware,3840,2160,1,75,ms,8.1999,images_per_s,122.0,jpeg_mb_per_s,137.3,bytes_per_image,1125954,speedup_vs_hardware,1.00,gpix_per_s,1.012
+best,hjpg,3840,2160,1,75,ms,1.3554,images_per_s,737.8,jpeg_mb_per_s,830.7,bytes_per_image,1125954,speedup_vs_hardware,6.05,gpix_per_s,6.119
+best,hjpg_e2e,3840,2160,1,75,ms,1.9772,images_per_s,505.8,jpeg_mb_per_s,569.5,bytes_per_image,1125954,speedup_vs_hardware,4.15,gpix_per_s,4.195
+check,3840,2160,1,95,bad_segments,0,against,hardware,max_diff,3,psnr_db,61.62,e2e_bad,0
+best,hardware,3840,2160,1,95,ms,8.4431,images_per_s,118.4,jpeg_mb_per_s,425.5,bytes_per_image,3592466,speedup_vs_hardware,1.00,gpix_per_s,0.982
+best,hjpg,3840,2160,1,95,ms,2.9114,images_per_s,343.5,jpeg_mb_per_s,1233.9,bytes_per_image,3592466,speedup_vs_hardware,2.90,gpix_per_s,2.849
+best,hjpg_e2e,3840,2160,1,95,ms,4.7539,images_per_s,210.4,jpeg_mb_per_s,755.7,bytes_per_image,3592466,speedup_vs_hardware,1.78,gpix_per_s,1.745
+check,3840,2160,64,75,bad_segments,0,against,hardware,max_diff,3,psnr_db,66.38,e2e_bad,0
+best,hardware,3840,2160,64,75,ms,81.1398,images_per_s,788.8,jpeg_mb_per_s,889.0,bytes_per_image,1127109,speedup_vs_hardware,1.00,gpix_per_s,6.542
+best,hjpg,3840,2160,64,75,ms,12.1313,images_per_s,5275.6,jpeg_mb_per_s,5946.2,bytes_per_image,1127109,speedup_vs_hardware,6.69,gpix_per_s,43.758
+best,hjpg_e2e,3840,2160,64,75,ms,22.8411,images_per_s,2802.0,jpeg_mb_per_s,3158.1,bytes_per_image,1127109,speedup_vs_hardware,3.55,gpix_per_s,23.241
+check,3840,2160,64,95,bad_segments,0,against,hardware,max_diff,3,psnr_db,61.61,e2e_bad,0
+best,hardware,3840,2160,64,95,ms,82.3427,images_per_s,777.2,jpeg_mb_per_s,2796.0,bytes_per_image,3597322,speedup_vs_hardware,1.00,gpix_per_s,6.447
+best,hjpg,3840,2160,64,95,ms,27.7935,images_per_s,2302.7,jpeg_mb_per_s,8283.5,bytes_per_image,3597322,speedup_vs_hardware,2.96,gpix_per_s,19.099
+best,hjpg_e2e,3840,2160,64,95,ms,51.0581,images_per_s,1253.5,jpeg_mb_per_s,4509.1,bytes_per_image,3597322,speedup_vs_hardware,1.61,gpix_per_s,10.397
+=== --sampling=422
+=== hjpg build configuration (CMake options) ===
+  build                         Release, asserts off, sm_90a-real
+  USE_NVTX                      OFF
+  HJPG_ENC_TRANSFORM_CUDA_CORES 0  encoder: tensor cores
+  HJPG_DEC_TRANSFORM_CUDA_CORES 0  decoder: tensor cores
+================================================
+Total CUDA devices: 1, using device 0: NVIDIA H100 80GB HBM3 (9.0)
+SMs: 132, L2: 50 MB, shared memory per SM: 228 KB, per block (opt-in): 227 KB
+Clock: 1980 MHz, memory clock: 2619 MHz, bus width: 5120 bit, peak DRAM: 3352 GB/s
+CUDA runtime 13010, driver 13000
+files,sampling,422,restart,0,optimized,0,distinct,100
+check,512,512,1,75,bad_segments,0,against,hardware,max_diff,37,psnr_db,48.52,e2e_bad,0
+best,hardware,512,512,1,75,ms,0.2125,images_per_s,4705.6,jpeg_mb_per_s,182.4,bytes_per_image,38762,speedup_vs_hardware,1.00,gpix_per_s,1.234
+best,hjpg,512,512,1,75,ms,0.3706,images_per_s,2698.5,jpeg_mb_per_s,104.6,bytes_per_image,38762,speedup_vs_hardware,0.57,gpix_per_s,0.707
+best,hjpg_e2e,512,512,1,75,ms,0.4235,images_per_s,2361.2,jpeg_mb_per_s,91.5,bytes_per_image,38762,speedup_vs_hardware,0.50,gpix_per_s,0.619
+check,512,512,1,95,bad_segments,0,against,hardware,max_diff,32,psnr_db,46.99,e2e_bad,0
+best,hardware,512,512,1,95,ms,0.2330,images_per_s,4292.0,jpeg_mb_per_s,427.9,bytes_per_image,99686,speedup_vs_hardware,1.00,gpix_per_s,1.125
+best,hjpg,512,512,1,95,ms,0.4321,images_per_s,2314.5,jpeg_mb_per_s,230.7,bytes_per_image,99686,speedup_vs_hardware,0.54,gpix_per_s,0.607
+best,hjpg_e2e,512,512,1,95,ms,0.5128,images_per_s,1950.3,jpeg_mb_per_s,194.4,bytes_per_image,99686,speedup_vs_hardware,0.45,gpix_per_s,0.511
+check,512,512,64,75,bad_segments,0,against,hardware,max_diff,60,psnr_db,45.43,e2e_bad,0
+best,hardware,512,512,64,75,ms,1.9973,images_per_s,32043.3,jpeg_mb_per_s,1255.3,bytes_per_image,39175,speedup_vs_hardware,1.00,gpix_per_s,8.400
+best,hjpg,512,512,64,75,ms,0.7732,images_per_s,82776.3,jpeg_mb_per_s,3242.8,bytes_per_image,39175,speedup_vs_hardware,2.58,gpix_per_s,21.699
+best,hjpg_e2e,512,512,64,75,ms,1.2904,images_per_s,49598.3,jpeg_mb_per_s,1943.0,bytes_per_image,39175,speedup_vs_hardware,1.55,gpix_per_s,13.002
+check,512,512,64,95,bad_segments,0,against,hardware,max_diff,54,psnr_db,44.53,e2e_bad,0
+best,hardware,512,512,64,95,ms,2.2083,images_per_s,28981.9,jpeg_mb_per_s,2922.8,bytes_per_image,100849,speedup_vs_hardware,1.00,gpix_per_s,7.597
+best,hjpg,512,512,64,95,ms,0.9390,images_per_s,68157.0,jpeg_mb_per_s,6873.5,bytes_per_image,100849,speedup_vs_hardware,2.35,gpix_per_s,17.867
+best,hjpg_e2e,512,512,64,95,ms,1.7546,images_per_s,36474.7,jpeg_mb_per_s,3678.4,bytes_per_image,100849,speedup_vs_hardware,1.26,gpix_per_s,9.562
+check,1920,1080,1,75,bad_segments,0,against,hardware,max_diff,35,psnr_db,52.57,e2e_bad,0
+best,hardware,1920,1080,1,75,ms,1.4104,images_per_s,709.0,jpeg_mb_per_s,191.0,bytes_per_image,269340,speedup_vs_hardware,1.00,gpix_per_s,1.470
+best,hjpg,1920,1080,1,75,ms,0.5365,images_per_s,1863.9,jpeg_mb_per_s,502.0,bytes_per_image,269340,speedup_vs_hardware,2.63,gpix_per_s,3.865
+best,hjpg_e2e,1920,1080,1,75,ms,0.7137,images_per_s,1401.1,jpeg_mb_per_s,377.4,bytes_per_image,269340,speedup_vs_hardware,1.98,gpix_per_s,2.905
+check,1920,1080,1,95,bad_segments,0,against,hardware,max_diff,31,psnr_db,50.82,e2e_bad,0
+best,hardware,1920,1080,1,95,ms,1.4853,images_per_s,673.3,jpeg_mb_per_s,473.2,bytes_per_image,702762,speedup_vs_hardware,1.00,gpix_per_s,1.396
+best,hjpg,1920,1080,1,95,ms,0.8359,images_per_s,1196.3,jpeg_mb_per_s,840.7,bytes_per_image,702762,speedup_vs_hardware,1.78,gpix_per_s,2.481
+best,hjpg_e2e,1920,1080,1,95,ms,1.2254,images_per_s,816.1,jpeg_mb_per_s,573.5,bytes_per_image,702762,speedup_vs_hardware,1.21,gpix_per_s,1.692
+check,1920,1080,64,75,bad_segments,0,against,hardware,max_diff,69,psnr_db,50.28,e2e_bad,0
+best,hardware,1920,1080,64,75,ms,13.7878,images_per_s,4641.8,jpeg_mb_per_s,1251.9,bytes_per_image,269699,speedup_vs_hardware,1.00,gpix_per_s,9.625
+best,hjpg,1920,1080,64,75,ms,2.7890,images_per_s,22947.1,jpeg_mb_per_s,6188.8,bytes_per_image,269699,speedup_vs_hardware,4.94,gpix_per_s,47.583
+best,hjpg_e2e,1920,1080,64,75,ms,4.3591,images_per_s,14681.8,jpeg_mb_per_s,3959.7,bytes_per_image,269699,speedup_vs_hardware,3.16,gpix_per_s,30.444
+check,1920,1080,64,95,bad_segments,0,against,hardware,max_diff,65,psnr_db,49.17,e2e_bad,0
+best,hardware,1920,1080,64,95,ms,14.4267,images_per_s,4436.2,jpeg_mb_per_s,3121.9,bytes_per_image,703727,speedup_vs_hardware,1.00,gpix_per_s,9.199
+best,hjpg,1920,1080,64,95,ms,4.4476,images_per_s,14389.7,jpeg_mb_per_s,10126.4,bytes_per_image,703727,speedup_vs_hardware,3.24,gpix_per_s,29.838
+best,hjpg_e2e,1920,1080,64,95,ms,8.4575,images_per_s,7567.3,jpeg_mb_per_s,5325.3,bytes_per_image,703727,speedup_vs_hardware,1.71,gpix_per_s,15.691
+check,3840,2160,1,75,bad_segments,0,against,hardware,max_diff,37,psnr_db,55.45,e2e_bad,0
+best,hardware,3840,2160,1,75,ms,5.5133,images_per_s,181.4,jpeg_mb_per_s,189.3,bytes_per_image,1043438,speedup_vs_hardware,1.00,gpix_per_s,1.504
+best,hjpg,3840,2160,1,75,ms,1.1287,images_per_s,885.9,jpeg_mb_per_s,924.4,bytes_per_image,1043438,speedup_vs_hardware,4.88,gpix_per_s,7.348
+best,hjpg_e2e,3840,2160,1,75,ms,1.7114,images_per_s,584.3,jpeg_mb_per_s,609.7,bytes_per_image,1043438,speedup_vs_hardware,3.22,gpix_per_s,4.847
+check,3840,2160,1,95,bad_segments,0,against,hardware,max_diff,31,psnr_db,53.21,e2e_bad,0
+best,hardware,3840,2160,1,95,ms,5.7631,images_per_s,173.5,jpeg_mb_per_s,472.0,bytes_per_image,2720240,speedup_vs_hardware,1.00,gpix_per_s,1.439
+best,hjpg,3840,2160,1,95,ms,2.4146,images_per_s,414.1,jpeg_mb_per_s,1126.6,bytes_per_image,2720240,speedup_vs_hardware,2.39,gpix_per_s,3.435
+best,hjpg_e2e,3840,2160,1,95,ms,3.8033,images_per_s,262.9,jpeg_mb_per_s,715.2,bytes_per_image,2720240,speedup_vs_hardware,1.52,gpix_per_s,2.181
+check,3840,2160,64,75,bad_segments,0,against,hardware,max_diff,69,psnr_db,53.19,e2e_bad,0
+best,hardware,3840,2160,64,75,ms,54.2536,images_per_s,1179.6,jpeg_mb_per_s,1231.3,bytes_per_image,1043818,speedup_vs_hardware,1.00,gpix_per_s,9.784
+best,hjpg,3840,2160,64,75,ms,10.0299,images_per_s,6380.9,jpeg_mb_per_s,6660.5,bytes_per_image,1043818,speedup_vs_hardware,5.41,gpix_per_s,52.926
+best,hjpg_e2e,3840,2160,64,75,ms,18.8660,images_per_s,3392.3,jpeg_mb_per_s,3541.0,bytes_per_image,1043818,speedup_vs_hardware,2.88,gpix_per_s,28.137
+check,3840,2160,64,95,bad_segments,0,against,hardware,max_diff,66,psnr_db,51.73,e2e_bad,0
+best,hardware,3840,2160,64,95,ms,56.0195,images_per_s,1142.5,jpeg_mb_per_s,3110.0,bytes_per_image,2722227,speedup_vs_hardware,1.00,gpix_per_s,9.476
+best,hjpg,3840,2160,64,95,ms,20.1220,images_per_s,3180.6,jpeg_mb_per_s,8658.3,bytes_per_image,2722227,speedup_vs_hardware,2.78,gpix_per_s,26.381
+best,hjpg_e2e,3840,2160,64,95,ms,38.5620,images_per_s,1659.7,jpeg_mb_per_s,4518.0,bytes_per_image,2722227,speedup_vs_hardware,1.45,gpix_per_s,13.766
+=== --sampling=gray
+=== hjpg build configuration (CMake options) ===
+  build                         Release, asserts off, sm_90a-real
+  USE_NVTX                      OFF
+  HJPG_ENC_TRANSFORM_CUDA_CORES 0  encoder: tensor cores
+  HJPG_DEC_TRANSFORM_CUDA_CORES 0  decoder: tensor cores
+================================================
+Total CUDA devices: 1, using device 0: NVIDIA H100 80GB HBM3 (9.0)
+SMs: 132, L2: 50 MB, shared memory per SM: 228 KB, per block (opt-in): 227 KB
+Clock: 1980 MHz, memory clock: 2619 MHz, bus width: 5120 bit, peak DRAM: 3352 GB/s
+CUDA runtime 13010, driver 13000
+files,sampling,gray,restart,0,optimized,0,distinct,100
+check,512,512,1,75,bad_segments,0,against,hardware,max_diff,1,psnr_db,66.83,e2e_bad,0
+best,hardware,512,512,1,75,ms,0.1461,images_per_s,6844.1,jpeg_mb_per_s,224.2,bytes_per_image,32761,speedup_vs_hardware,1.00,gpix_per_s,1.794
+best,hjpg,512,512,1,75,ms,0.2941,images_per_s,3400.6,jpeg_mb_per_s,111.4,bytes_per_image,32761,speedup_vs_hardware,0.50,gpix_per_s,0.891
+best,hjpg_e2e,512,512,1,75,ms,0.3351,images_per_s,2984.1,jpeg_mb_per_s,97.8,bytes_per_image,32761,speedup_vs_hardware,0.44,gpix_per_s,0.782
+check,512,512,1,95,bad_segments,0,against,hardware,max_diff,1,psnr_db,65.61,e2e_bad,0
+best,hardware,512,512,1,95,ms,0.1820,images_per_s,5493.1,jpeg_mb_per_s,438.6,bytes_per_image,79842,speedup_vs_hardware,1.00,gpix_per_s,1.440
+best,hjpg,512,512,1,95,ms,0.3299,images_per_s,3031.5,jpeg_mb_per_s,242.0,bytes_per_image,79842,speedup_vs_hardware,0.55,gpix_per_s,0.795
+best,hjpg_e2e,512,512,1,95,ms,0.3982,images_per_s,2511.3,jpeg_mb_per_s,200.5,bytes_per_image,79842,speedup_vs_hardware,0.46,gpix_per_s,0.658
+check,512,512,64,75,bad_segments,0,against,hardware,max_diff,1,psnr_db,66.72,e2e_bad,0
+best,hardware,512,512,64,75,ms,1.3611,images_per_s,47021.8,jpeg_mb_per_s,1521.9,bytes_per_image,32367,speedup_vs_hardware,1.00,gpix_per_s,12.326
+best,hjpg,512,512,64,75,ms,0.5850,images_per_s,109394.2,jpeg_mb_per_s,3540.7,bytes_per_image,32367,speedup_vs_hardware,2.33,gpix_per_s,28.677
+best,hjpg_e2e,512,512,64,75,ms,0.9803,images_per_s,65285.9,jpeg_mb_per_s,2113.1,bytes_per_image,32367,speedup_vs_hardware,1.39,gpix_per_s,17.114
+check,512,512,64,95,bad_segments,0,against,hardware,max_diff,1,psnr_db,65.56,e2e_bad,0
+best,hardware,512,512,64,95,ms,1.6829,images_per_s,38029.0,jpeg_mb_per_s,3003.2,bytes_per_image,78970,speedup_vs_hardware,1.00,gpix_per_s,9.969
+best,hjpg,512,512,64,95,ms,0.6612,images_per_s,96793.7,jpeg_mb_per_s,7643.8,bytes_per_image,78970,speedup_vs_hardware,2.55,gpix_per_s,25.374
+best,hjpg_e2e,512,512,64,95,ms,1.2974,images_per_s,49329.1,jpeg_mb_per_s,3895.5,bytes_per_image,78970,speedup_vs_hardware,1.30,gpix_per_s,12.931
+check,1920,1080,1,75,bad_segments,0,against,hardware,max_diff,1,psnr_db,66.76,e2e_bad,0
+best,hardware,1920,1080,1,75,ms,0.9013,images_per_s,1109.5,jpeg_mb_per_s,269.5,bytes_per_image,242888,speedup_vs_hardware,1.00,gpix_per_s,2.301
+best,hjpg,1920,1080,1,75,ms,0.4458,images_per_s,2243.0,jpeg_mb_per_s,544.8,bytes_per_image,242888,speedup_vs_hardware,2.02,gpix_per_s,4.651
+best,hjpg_e2e,1920,1080,1,75,ms,0.5986,images_per_s,1670.6,jpeg_mb_per_s,405.8,bytes_per_image,242888,speedup_vs_hardware,1.51,gpix_per_s,3.464
+check,1920,1080,1,95,bad_segments,0,against,hardware,max_diff,1,psnr_db,65.56,e2e_bad,0
+best,hardware,1920,1080,1,95,ms,1.1280,images_per_s,886.5,jpeg_mb_per_s,528.4,bytes_per_image,596020,speedup_vs_hardware,1.00,gpix_per_s,1.838
+best,hjpg,1920,1080,1,95,ms,0.6498,images_per_s,1539.0,jpeg_mb_per_s,917.2,bytes_per_image,596020,speedup_vs_hardware,1.74,gpix_per_s,3.191
+best,hjpg_e2e,1920,1080,1,95,ms,0.9792,images_per_s,1021.2,jpeg_mb_per_s,608.7,bytes_per_image,596020,speedup_vs_hardware,1.15,gpix_per_s,2.118
+check,1920,1080,64,75,bad_segments,0,against,hardware,max_diff,1,psnr_db,66.75,e2e_bad,0
+best,hardware,1920,1080,64,75,ms,8.7317,images_per_s,7329.6,jpeg_mb_per_s,1773.0,bytes_per_image,241896,speedup_vs_hardware,1.00,gpix_per_s,15.199
+best,hjpg,1920,1080,64,75,ms,2.0979,images_per_s,30506.2,jpeg_mb_per_s,7379.3,bytes_per_image,241896,speedup_vs_hardware,4.16,gpix_per_s,63.258
+best,hjpg_e2e,1920,1080,64,75,ms,3.3891,images_per_s,18883.9,jpeg_mb_per_s,4567.9,bytes_per_image,241896,speedup_vs_hardware,2.58,gpix_per_s,39.158
+check,1920,1080,64,95,bad_segments,0,against,hardware,max_diff,1,psnr_db,65.59,e2e_bad,0
+best,hardware,1920,1080,64,95,ms,10.7998,images_per_s,5926.0,jpeg_mb_per_s,3519.0,bytes_per_image,593829,speedup_vs_hardware,1.00,gpix_per_s,12.288
+best,hjpg,1920,1080,64,95,ms,3.5469,images_per_s,18043.7,jpeg_mb_per_s,10714.9,bytes_per_image,593829,speedup_vs_hardware,3.04,gpix_per_s,37.415
+best,hjpg_e2e,1920,1080,64,95,ms,6.3417,images_per_s,10092.0,jpeg_mb_per_s,5992.9,bytes_per_image,593829,speedup_vs_hardware,1.70,gpix_per_s,20.927
+check,3840,2160,1,75,bad_segments,0,against,hardware,max_diff,1,psnr_db,66.77,e2e_bad,0
+best,hardware,3840,2160,1,75,ms,3.4846,images_per_s,287.0,jpeg_mb_per_s,274.8,bytes_per_image,957408,speedup_vs_hardware,1.00,gpix_per_s,2.380
+best,hjpg,3840,2160,1,75,ms,0.9591,images_per_s,1042.7,jpeg_mb_per_s,998.3,bytes_per_image,957408,speedup_vs_hardware,3.63,gpix_per_s,8.649
+best,hjpg_e2e,3840,2160,1,75,ms,1.5264,images_per_s,655.1,jpeg_mb_per_s,627.2,bytes_per_image,957408,speedup_vs_hardware,2.28,gpix_per_s,5.434
+check,3840,2160,1,95,bad_segments,0,against,hardware,max_diff,1,psnr_db,65.59,e2e_bad,0
+best,hardware,3840,2160,1,95,ms,4.3806,images_per_s,228.3,jpeg_mb_per_s,537.0,bytes_per_image,2352335,speedup_vs_hardware,1.00,gpix_per_s,1.893
+best,hjpg,3840,2160,1,95,ms,2.0211,images_per_s,494.8,jpeg_mb_per_s,1163.9,bytes_per_image,2352335,speedup_vs_hardware,2.17,gpix_per_s,4.104
+best,hjpg_e2e,3840,2160,1,95,ms,3.3780,images_per_s,296.0,jpeg_mb_per_s,696.4,bytes_per_image,2352335,speedup_vs_hardware,1.30,gpix_per_s,2.455
+check,3840,2160,64,75,bad_segments,0,against,hardware,max_diff,1,psnr_db,66.77,e2e_bad,0
+best,hardware,3840,2160,64,75,ms,34.0720,images_per_s,1878.4,jpeg_mb_per_s,1795.0,bytes_per_image,955593,speedup_vs_hardware,1.00,gpix_per_s,15.580
+best,hjpg,3840,2160,64,75,ms,7.8462,images_per_s,8156.8,jpeg_mb_per_s,7794.6,bytes_per_image,955593,speedup_vs_hardware,4.34,gpix_per_s,67.656
+best,hjpg_e2e,3840,2160,64,75,ms,14.5353,images_per_s,4403.1,jpeg_mb_per_s,4207.5,bytes_per_image,955593,speedup_vs_hardware,2.34,gpix_per_s,36.521
+check,3840,2160,64,95,bad_segments,0,against,hardware,max_diff,1,psnr_db,65.60,e2e_bad,0
+best,hardware,3840,2160,64,95,ms,41.9218,images_per_s,1526.7,jpeg_mb_per_s,3584.3,bytes_per_image,2347847,speedup_vs_hardware,1.00,gpix_per_s,12.663
+best,hjpg,3840,2160,64,95,ms,13.0085,images_per_s,4919.9,jpeg_mb_per_s,11551.1,bytes_per_image,2347847,speedup_vs_hardware,3.22,gpix_per_s,40.807
+best,hjpg_e2e,3840,2160,64,95,ms,30.6427,images_per_s,2088.6,jpeg_mb_per_s,4903.7,bytes_per_image,2347847,speedup_vs_hardware,1.37,gpix_per_s,17.324
+=== --restart=32
+=== hjpg build configuration (CMake options) ===
+  build                         Release, asserts off, sm_90a-real
+  USE_NVTX                      OFF
+  HJPG_ENC_TRANSFORM_CUDA_CORES 0  encoder: tensor cores
+  HJPG_DEC_TRANSFORM_CUDA_CORES 0  decoder: tensor cores
+================================================
+Total CUDA devices: 1, using device 0: NVIDIA H100 80GB HBM3 (9.0)
+SMs: 132, L2: 50 MB, shared memory per SM: 228 KB, per block (opt-in): 227 KB
+Clock: 1980 MHz, memory clock: 2619 MHz, bus width: 5120 bit, peak DRAM: 3352 GB/s
+CUDA runtime 13010, driver 13000
+files,sampling,420,restart,32,optimized,0,distinct,100
+check,512,512,1,75,bad_segments,0,against,hardware,max_diff,49,psnr_db,45.65,e2e_bad,0
+best,hardware,512,512,1,75,ms,0.1716,images_per_s,5829.1,jpeg_mb_per_s,211.1,bytes_per_image,36210,speedup_vs_hardware,1.00,gpix_per_s,1.528
+best,hjpg,512,512,1,75,ms,0.4948,images_per_s,2020.8,jpeg_mb_per_s,73.2,bytes_per_image,36210,speedup_vs_hardware,0.35,gpix_per_s,0.530
+best,hjpg_e2e,512,512,1,75,ms,0.5395,images_per_s,1853.5,jpeg_mb_per_s,67.1,bytes_per_image,36210,speedup_vs_hardware,0.32,gpix_per_s,0.486
+check,512,512,1,95,bad_segments,0,against,hardware,max_diff,45,psnr_db,44.58,e2e_bad,0
+best,hardware,512,512,1,95,ms,0.2075,images_per_s,4818.8,jpeg_mb_per_s,432.1,bytes_per_image,89661,speedup_vs_hardware,1.00,gpix_per_s,1.263
+best,hjpg,512,512,1,95,ms,0.6523,images_per_s,1533.0,jpeg_mb_per_s,137.4,bytes_per_image,89661,speedup_vs_hardware,0.32,gpix_per_s,0.402
+best,hjpg_e2e,512,512,1,95,ms,0.7308,images_per_s,1368.3,jpeg_mb_per_s,122.7,bytes_per_image,89661,speedup_vs_hardware,0.28,gpix_per_s,0.359
+check,512,512,64,75,bad_segments,0,against,hardware,max_diff,84,psnr_db,43.16,e2e_bad,0
+best,hardware,512,512,64,75,ms,1.5734,images_per_s,40676.9,jpeg_mb_per_s,1477.3,bytes_per_image,36318,speedup_vs_hardware,1.00,gpix_per_s,10.663
+best,hjpg,512,512,64,75,ms,0.9590,images_per_s,66733.4,jpeg_mb_per_s,2423.6,bytes_per_image,36318,speedup_vs_hardware,1.64,gpix_per_s,17.494
+best,hjpg_e2e,512,512,64,75,ms,1.6509,images_per_s,38766.5,jpeg_mb_per_s,1407.9,bytes_per_image,36318,speedup_vs_hardware,0.95,gpix_per_s,10.162
+check,512,512,64,95,bad_segments,0,against,hardware,max_diff,90,psnr_db,42.26,e2e_bad,0
+best,hardware,512,512,64,95,ms,1.9300,images_per_s,33161.2,jpeg_mb_per_s,2988.1,bytes_per_image,90108,speedup_vs_hardware,1.00,gpix_per_s,8.693
+best,hjpg,512,512,64,95,ms,1.1534,images_per_s,55490.0,jpeg_mb_per_s,5000.1,bytes_per_image,90108,speedup_vs_hardware,1.67,gpix_per_s,14.546
+best,hjpg_e2e,512,512,64,95,ms,1.9242,images_per_s,33261.0,jpeg_mb_per_s,2997.1,bytes_per_image,90108,speedup_vs_hardware,1.00,gpix_per_s,8.719
+check,1920,1080,1,75,bad_segments,0,against,hardware,max_diff,52,psnr_db,49.90,e2e_bad,0
+best,hardware,1920,1080,1,75,ms,1.0747,images_per_s,930.5,jpeg_mb_per_s,240.6,bytes_per_image,258546,speedup_vs_hardware,1.00,gpix_per_s,1.929
+best,hjpg,1920,1080,1,75,ms,0.7394,images_per_s,1352.4,jpeg_mb_per_s,349.7,bytes_per_image,258546,speedup_vs_hardware,1.45,gpix_per_s,2.804
+best,hjpg_e2e,1920,1080,1,75,ms,0.8996,images_per_s,1111.6,jpeg_mb_per_s,287.4,bytes_per_image,258546,speedup_vs_hardware,1.19,gpix_per_s,2.305
+check,1920,1080,1,95,bad_segments,0,against,hardware,max_diff,46,psnr_db,48.67,e2e_bad,0
+best,hardware,1920,1080,1,95,ms,1.2944,images_per_s,772.5,jpeg_mb_per_s,498.6,bytes_per_image,645433,speedup_vs_hardware,1.00,gpix_per_s,1.602
+best,hjpg,1920,1080,1,95,ms,1.2680,images_per_s,788.6,jpeg_mb_per_s,509.0,bytes_per_image,645433,speedup_vs_hardware,1.02,gpix_per_s,1.635
+best,hjpg_e2e,1920,1080,1,95,ms,1.6287,images_per_s,614.0,jpeg_mb_per_s,396.3,bytes_per_image,645433,speedup_vs_hardware,0.79,gpix_per_s,1.273
+check,1920,1080,64,75,bad_segments,0,against,hardware,max_diff,92,psnr_db,48.05,e2e_bad,0
+best,hardware,1920,1080,64,75,ms,10.4926,images_per_s,6099.5,jpeg_mb_per_s,1576.3,bytes_per_image,258426,speedup_vs_hardware,1.00,gpix_per_s,12.648
+best,hjpg,1920,1080,64,75,ms,2.8090,images_per_s,22783.8,jpeg_mb_per_s,5887.9,bytes_per_image,258426,speedup_vs_hardware,3.74,gpix_per_s,47.245
+best,hjpg_e2e,1920,1080,64,75,ms,4.2680,images_per_s,14995.4,jpeg_mb_per_s,3875.2,bytes_per_image,258426,speedup_vs_hardware,2.46,gpix_per_s,31.095
+check,1920,1080,64,95,bad_segments,0,against,hardware,max_diff,87,psnr_db,47.15,e2e_bad,0
+best,hardware,1920,1080,64,95,ms,12.5022,images_per_s,5119.1,jpeg_mb_per_s,3302.5,bytes_per_image,645128,speedup_vs_hardware,1.00,gpix_per_s,10.615
+best,hjpg,1920,1080,64,95,ms,4.5051,images_per_s,14206.1,jpeg_mb_per_s,9164.7,bytes_per_image,645128,speedup_vs_hardware,2.78,gpix_per_s,29.458
+best,hjpg_e2e,1920,1080,64,95,ms,8.1772,images_per_s,7826.6,jpeg_mb_per_s,5049.2,bytes_per_image,645128,speedup_vs_hardware,1.53,gpix_per_s,16.229
+check,3840,2160,1,75,bad_segments,0,against,hardware,max_diff,48,psnr_db,52.92,e2e_bad,0
+best,hardware,3840,2160,1,75,ms,4.1669,images_per_s,240.0,jpeg_mb_per_s,240.6,bytes_per_image,1002509,speedup_vs_hardware,1.00,gpix_per_s,1.991
+best,hjpg,3840,2160,1,75,ms,1.3446,images_per_s,743.7,jpeg_mb_per_s,745.6,bytes_per_image,1002509,speedup_vs_hardware,3.10,gpix_per_s,6.168
+best,hjpg_e2e,3840,2160,1,75,ms,1.9027,images_per_s,525.6,jpeg_mb_per_s,526.9,bytes_per_image,1002509,speedup_vs_hardware,2.19,gpix_per_s,4.359
+check,3840,2160,1,95,bad_segments,0,against,hardware,max_diff,44,psnr_db,51.42,e2e_bad,0
+best,hardware,3840,2160,1,95,ms,4.9584,images_per_s,201.7,jpeg_mb_per_s,504.0,bytes_per_image,2498892,speedup_vs_hardware,1.00,gpix_per_s,1.673
+best,hjpg,3840,2160,1,95,ms,2.7467,images_per_s,364.1,jpeg_mb_per_s,909.8,bytes_per_image,2498892,speedup_vs_hardware,1.81,gpix_per_s,3.020
+best,hjpg_e2e,3840,2160,1,95,ms,4.0221,images_per_s,248.6,jpeg_mb_per_s,621.3,bytes_per_image,2498892,speedup_vs_hardware,1.23,gpix_per_s,2.062
+check,3840,2160,64,75,bad_segments,0,against,hardware,max_diff,91,psnr_db,50.99,e2e_bad,0
+best,hardware,3840,2160,64,75,ms,40.8149,images_per_s,1568.1,jpeg_mb_per_s,1571.0,bytes_per_image,1001907,speedup_vs_hardware,1.00,gpix_per_s,13.006
+best,hjpg,3840,2160,64,75,ms,9.0477,images_per_s,7073.6,jpeg_mb_per_s,7087.1,bytes_per_image,1001907,speedup_vs_hardware,4.51,gpix_per_s,58.672
+best,hjpg_e2e,3840,2160,64,75,ms,17.4426,images_per_s,3669.2,jpeg_mb_per_s,3676.2,bytes_per_image,1001907,speedup_vs_hardware,2.34,gpix_per_s,30.434
+check,3840,2160,64,95,bad_segments,0,against,hardware,max_diff,88,psnr_db,49.98,e2e_bad,0
+best,hardware,3840,2160,64,95,ms,48.1520,images_per_s,1329.1,jpeg_mb_per_s,3319.7,bytes_per_image,2497675,speedup_vs_hardware,1.00,gpix_per_s,11.024
+best,hjpg,3840,2160,64,95,ms,17.1036,images_per_s,3741.9,jpeg_mb_per_s,9346.0,bytes_per_image,2497675,speedup_vs_hardware,2.82,gpix_per_s,31.037
+best,hjpg_e2e,3840,2160,64,95,ms,34.0350,images_per_s,1880.4,jpeg_mb_per_s,4696.7,bytes_per_image,2497675,speedup_vs_hardware,1.41,gpix_per_s,15.597
+=== --optimized=1
+=== hjpg build configuration (CMake options) ===
+  build                         Release, asserts off, sm_90a-real
+  USE_NVTX                      OFF
+  HJPG_ENC_TRANSFORM_CUDA_CORES 0  encoder: tensor cores
+  HJPG_DEC_TRANSFORM_CUDA_CORES 0  decoder: tensor cores
+================================================
+Total CUDA devices: 1, using device 0: NVIDIA H100 80GB HBM3 (9.0)
+SMs: 132, L2: 50 MB, shared memory per SM: 228 KB, per block (opt-in): 227 KB
+Clock: 1980 MHz, memory clock: 2619 MHz, bus width: 5120 bit, peak DRAM: 3352 GB/s
+CUDA runtime 13010, driver 13000
+files,sampling,420,restart,0,optimized,1,distinct,100
+check,512,512,1,75,bad_segments,0,against,hardware,max_diff,49,psnr_db,45.65,e2e_bad,0
+best,hardware,512,512,1,75,ms,0.1762,images_per_s,5674.6,jpeg_mb_per_s,181.5,bytes_per_image,31991,speedup_vs_hardware,1.00,gpix_per_s,1.488
+best,hjpg,512,512,1,75,ms,0.5052,images_per_s,1979.2,jpeg_mb_per_s,63.3,bytes_per_image,31991,speedup_vs_hardware,0.35,gpix_per_s,0.519
+best,hjpg_e2e,512,512,1,75,ms,0.5536,images_per_s,1806.5,jpeg_mb_per_s,57.8,bytes_per_image,31991,speedup_vs_hardware,0.32,gpix_per_s,0.474
+check,512,512,1,95,bad_segments,0,against,hardware,max_diff,45,psnr_db,44.58,e2e_bad,0
+best,hardware,512,512,1,95,ms,0.2140,images_per_s,4672.5,jpeg_mb_per_s,404.9,bytes_per_image,86649,speedup_vs_hardware,1.00,gpix_per_s,1.225
+best,hjpg,512,512,1,95,ms,0.8616,images_per_s,1160.6,jpeg_mb_per_s,100.6,bytes_per_image,86649,speedup_vs_hardware,0.25,gpix_per_s,0.304
+best,hjpg_e2e,512,512,1,95,ms,0.9453,images_per_s,1057.9,jpeg_mb_per_s,91.7,bytes_per_image,86649,speedup_vs_hardware,0.23,gpix_per_s,0.277
+check,512,512,64,75,bad_segments,0,against,hardware,max_diff,84,psnr_db,43.16,e2e_bad,0
+best,hardware,512,512,64,75,ms,1.5590,images_per_s,41050.9,jpeg_mb_per_s,1311.8,bytes_per_image,31957,speedup_vs_hardware,1.00,gpix_per_s,10.761
+best,hjpg,512,512,64,75,ms,1.0206,images_per_s,62709.7,jpeg_mb_per_s,2004.0,bytes_per_image,31957,speedup_vs_hardware,1.53,gpix_per_s,16.439
+best,hjpg_e2e,512,512,64,75,ms,1.8780,images_per_s,34079.1,jpeg_mb_per_s,1089.0,bytes_per_image,31957,speedup_vs_hardware,0.83,gpix_per_s,8.934
+check,512,512,64,95,bad_segments,0,against,hardware,max_diff,90,psnr_db,42.26,e2e_bad,0
+best,hardware,512,512,64,95,ms,1.9661,images_per_s,32552.3,jpeg_mb_per_s,2832.9,bytes_per_image,87026,speedup_vs_hardware,1.00,gpix_per_s,8.533
+best,hjpg,512,512,64,95,ms,1.9517,images_per_s,32792.5,jpeg_mb_per_s,2853.8,bytes_per_image,87026,speedup_vs_hardware,1.01,gpix_per_s,8.596
+best,hjpg_e2e,512,512,64,95,ms,3.2741,images_per_s,19547.5,jpeg_mb_per_s,1701.1,bytes_per_image,87026,speedup_vs_hardware,0.60,gpix_per_s,5.124
+check,1920,1080,1,75,bad_segments,0,against,hardware,max_diff,52,psnr_db,49.90,e2e_bad,0
+best,hardware,1920,1080,1,75,ms,1.0822,images_per_s,924.1,jpeg_mb_per_s,202.2,bytes_per_image,218770,speedup_vs_hardware,1.00,gpix_per_s,1.916
+best,hjpg,1920,1080,1,75,ms,0.7069,images_per_s,1414.7,jpeg_mb_per_s,309.5,bytes_per_image,218770,speedup_vs_hardware,1.53,gpix_per_s,2.934
+best,hjpg_e2e,1920,1080,1,75,ms,0.8504,images_per_s,1175.9,jpeg_mb_per_s,257.3,bytes_per_image,218770,speedup_vs_hardware,1.27,gpix_per_s,2.438
+check,1920,1080,1,95,bad_segments,0,against,hardware,max_diff,46,psnr_db,48.67,e2e_bad,0
+best,hardware,1920,1080,1,95,ms,1.3082,images_per_s,764.4,jpeg_mb_per_s,475.2,bytes_per_image,621615,speedup_vs_hardware,1.00,gpix_per_s,1.585
+best,hjpg,1920,1080,1,95,ms,1.3954,images_per_s,716.6,jpeg_mb_per_s,445.5,bytes_per_image,621615,speedup_vs_hardware,0.94,gpix_per_s,1.486
+best,hjpg_e2e,1920,1080,1,95,ms,1.7316,images_per_s,577.5,jpeg_mb_per_s,359.0,bytes_per_image,621615,speedup_vs_hardware,0.76,gpix_per_s,1.197
+check,1920,1080,64,75,bad_segments,0,against,hardware,max_diff,92,psnr_db,48.05,e2e_bad,0
+best,hardware,1920,1080,64,75,ms,10.4920,images_per_s,6099.9,jpeg_mb_per_s,1330.2,bytes_per_image,218066,speedup_vs_hardware,1.00,gpix_per_s,12.649
+best,hjpg,1920,1080,64,75,ms,2.8699,images_per_s,22300.8,jpeg_mb_per_s,4863.0,bytes_per_image,218066,speedup_vs_hardware,3.66,gpix_per_s,46.243
+best,hjpg_e2e,1920,1080,64,75,ms,4.2877,images_per_s,14926.5,jpeg_mb_per_s,3255.0,bytes_per_image,218066,speedup_vs_hardware,2.45,gpix_per_s,30.952
+check,1920,1080,64,95,bad_segments,0,against,hardware,max_diff,87,psnr_db,47.15,e2e_bad,0
+best,hardware,1920,1080,64,95,ms,12.4886,images_per_s,5124.7,jpeg_mb_per_s,3182.5,bytes_per_image,621011,speedup_vs_hardware,1.00,gpix_per_s,10.627
+best,hjpg,1920,1080,64,95,ms,4.7248,images_per_s,13545.4,jpeg_mb_per_s,8411.8,bytes_per_image,621011,speedup_vs_hardware,2.64,gpix_per_s,28.088
+best,hjpg_e2e,1920,1080,64,95,ms,7.5704,images_per_s,8454.0,jpeg_mb_per_s,5250.0,bytes_per_image,621011,speedup_vs_hardware,1.65,gpix_per_s,17.530
+check,3840,2160,1,75,bad_segments,0,against,hardware,max_diff,48,psnr_db,52.92,e2e_bad,0
+best,hardware,3840,2160,1,75,ms,4.1539,images_per_s,240.7,jpeg_mb_per_s,200.5,bytes_per_image,832930,speedup_vs_hardware,1.00,gpix_per_s,1.997
+best,hjpg,3840,2160,1,75,ms,1.2221,images_per_s,818.3,jpeg_mb_per_s,681.6,bytes_per_image,832930,speedup_vs_hardware,3.40,gpix_per_s,6.787
+best,hjpg_e2e,3840,2160,1,75,ms,1.6434,images_per_s,608.5,jpeg_mb_per_s,506.8,bytes_per_image,832930,speedup_vs_hardware,2.53,gpix_per_s,5.047
+check,3840,2160,1,95,bad_segments,0,against,hardware,max_diff,44,psnr_db,51.42,e2e_bad,0
+best,hardware,3840,2160,1,95,ms,4.9626,images_per_s,201.5,jpeg_mb_per_s,483.1,bytes_per_image,2397352,speedup_vs_hardware,1.00,gpix_per_s,1.671
+best,hjpg,3840,2160,1,95,ms,2.9243,images_per_s,342.0,jpeg_mb_per_s,819.8,bytes_per_image,2397352,speedup_vs_hardware,1.70,gpix_per_s,2.836
+best,hjpg_e2e,3840,2160,1,95,ms,4.0412,images_per_s,247.5,jpeg_mb_per_s,593.2,bytes_per_image,2397352,speedup_vs_hardware,1.23,gpix_per_s,2.052
+check,3840,2160,64,75,bad_segments,0,against,hardware,max_diff,91,psnr_db,50.99,e2e_bad,0
+best,hardware,3840,2160,64,75,ms,40.7879,images_per_s,1569.1,jpeg_mb_per_s,1304.7,bytes_per_image,831477,speedup_vs_hardware,1.00,gpix_per_s,13.015
+best,hjpg,3840,2160,64,75,ms,9.2861,images_per_s,6892.0,jpeg_mb_per_s,5730.6,bytes_per_image,831477,speedup_vs_hardware,4.39,gpix_per_s,57.165
+best,hjpg_e2e,3840,2160,64,75,ms,15.3944,images_per_s,4157.4,jpeg_mb_per_s,3456.7,bytes_per_image,831477,speedup_vs_hardware,2.65,gpix_per_s,34.483
+check,3840,2160,64,95,bad_segments,0,against,hardware,max_diff,88,psnr_db,49.98,e2e_bad,0
+best,hardware,3840,2160,64,95,ms,48.1303,images_per_s,1329.7,jpeg_mb_per_s,3186.0,bytes_per_image,2395967,speedup_vs_hardware,1.00,gpix_per_s,11.029
+best,hjpg,3840,2160,64,95,ms,15.1311,images_per_s,4229.7,jpeg_mb_per_s,10134.2,bytes_per_image,2395967,speedup_vs_hardware,3.18,gpix_per_s,35.083
+best,hjpg_e2e,3840,2160,64,95,ms,33.9587,images_per_s,1884.6,jpeg_mb_per_s,4515.5,bytes_per_image,2395967,speedup_vs_hardware,1.42,gpix_per_s,15.632
+--- exit code 0

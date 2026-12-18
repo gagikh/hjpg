@@ -1,0 +1,26 @@
+node: gpu03, CPUs: 4 (SLURM_CPUS_PER_TASK=4), INTEL(R) XEON(R) PLATINUM 8570
+NVIDIA H100 80GB HBM3, 580.196.07, 81559 MiB
+ldd (Ubuntu GLIBC 2.39-0ubuntu8.13) 2.39
+	not a dynamic executable
+--- ./real_hw2.sh kodak 768x512,64,75 768x512,64,95
+hang,768x512,64,75,try,1,rc,124
+bench,hardware,768,512,64,75,0,2.3278,27493.9,10811.0,1856.3,67517,1980,1980
+best,hardware,768,512,64,75,ms,2.3278,images_per_s,27493.9,jpeg_mb_per_s,1856.3,bytes_per_image,67517,speedup_vs_hardware,1.00,gpix_per_s,10.811
+hang,768x512,64,75,try,3,rc,124
+bench,hardware,768,512,64,75,0,2.3492,27243.5,10712.6,1839.4,67517,1980,1980
+best,hardware,768,512,64,75,ms,2.3492,images_per_s,27243.5,jpeg_mb_per_s,1839.4,bytes_per_image,67517,speedup_vs_hardware,1.00,gpix_per_s,10.713
+bench,hardware,768,512,64,75,0,2.3624,27091.6,10652.9,1829.2,67517,1980,1980
+best,hardware,768,512,64,75,ms,2.3624,images_per_s,27091.6,jpeg_mb_per_s,1829.2,bytes_per_image,67517,speedup_vs_hardware,1.00,gpix_per_s,10.653
+hang,768x512,64,95,try,1,rc,124
+hang,768x512,64,95,try,2,rc,124
+hang,768x512,64,95,try,3,rc,124
+hang,768x512,64,95,try,4,rc,124
+hang,768x512,64,95,try,5,rc,124
+hang,768x512,64,95,try,6,rc,124
+hang,768x512,64,95,try,7,rc,124
+hang,768x512,64,95,try,8,rc,124
+hang,768x512,64,95,try,9,rc,124
+hang,768x512,64,95,try,10,rc,124
+hang,768x512,64,95,try,11,rc,124
+hang,768x512,64,95,try,12,rc,124
+--- exit code 0

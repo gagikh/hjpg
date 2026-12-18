@@ -1,0 +1,303 @@
+node: gpu07, CPUs: 4 (SLURM_CPUS_PER_TASK=4), INTEL(R) XEON(R) PLATINUM 8570
+NVIDIA H100 80GB HBM3, 580.196.07, 81559 MiB
+ldd (Ubuntu GLIBC 2.39-0ubuntu8.13) 2.39
+	not a dynamic executable
+--- ./rep.sh
+=== encoder
+=== hjpg build configuration (CMake options) ===
+  build                         Release, asserts off, sm_90a-real
+  USE_NVTX                      OFF
+================================================
+Total CUDA devices: 1, using device 0: NVIDIA H100 80GB HBM3 (9.0)
+SMs: 132, L2: 50 MB, shared memory per SM: 228 KB, per block (opt-in): 227 KB
+Clock: 1980 MHz, memory clock: 2619 MHz, bus width: 5120 bit, peak DRAM: 3352 GB/s
+CUDA runtime 13010, driver 13000
+nvjpeg_threads,4
+best,nvjpeg,256,256,64,75,ms,6.1992,images_per_s,10323.9,rgb_gb_per_s,2.03,bytes_per_image,10585,speedup_vs_nvjpeg,1.00,gpix_per_s,0.677
+best,nvjpeg_threads,256,256,64,75,ms,3.0634,images_per_s,20891.8,rgb_gb_per_s,4.11,bytes_per_image,10585,speedup_vs_nvjpeg,2.02,gpix_per_s,1.369
+best,unfused,256,256,64,75,ms,0.1392,images_per_s,459611.6,rgb_gb_per_s,90.36,bytes_per_image,10591,speedup_vs_nvjpeg,44.52,gpix_per_s,30.121
+best,nvjpeg,256,256,64,95,ms,6.2570,images_per_s,10228.5,rgb_gb_per_s,2.01,bytes_per_image,25637,speedup_vs_nvjpeg,1.00,gpix_per_s,0.670
+best,nvjpeg_threads,256,256,64,95,ms,3.0984,images_per_s,20655.9,rgb_gb_per_s,4.06,bytes_per_image,25637,speedup_vs_nvjpeg,2.02,gpix_per_s,1.354
+best,unfused,256,256,64,95,ms,0.1462,images_per_s,437780.5,rgb_gb_per_s,86.07,bytes_per_image,25648,speedup_vs_nvjpeg,42.80,gpix_per_s,28.690
+best,nvjpeg,512,512,64,75,ms,6.2567,images_per_s,10229.1,rgb_gb_per_s,8.04,bytes_per_image,36234,speedup_vs_nvjpeg,1.00,gpix_per_s,2.681
+best,nvjpeg_threads,512,512,64,75,ms,3.1886,images_per_s,20071.6,rgb_gb_per_s,15.78,bytes_per_image,36234,speedup_vs_nvjpeg,1.96,gpix_per_s,5.262
+best,unfused,512,512,64,75,ms,0.2201,images_per_s,290718.8,rgb_gb_per_s,228.63,bytes_per_image,36242,speedup_vs_nvjpeg,28.42,gpix_per_s,76.210
+best,nvjpeg,512,512,64,95,ms,6.8183,images_per_s,9386.5,rgb_gb_per_s,7.38,bytes_per_image,90014,speedup_vs_nvjpeg,1.00,gpix_per_s,2.461
+best,nvjpeg_threads,512,512,64,95,ms,3.2623,images_per_s,19617.9,rgb_gb_per_s,15.43,bytes_per_image,90014,speedup_vs_nvjpeg,2.09,gpix_per_s,5.143
+best,unfused,512,512,64,95,ms,0.2461,images_per_s,260010.4,rgb_gb_per_s,204.48,bytes_per_image,90057,speedup_vs_nvjpeg,27.70,gpix_per_s,68.160
+best,nvjpeg,1024,768,64,75,ms,6.7435,images_per_s,9490.7,rgb_gb_per_s,22.39,bytes_per_image,101161,speedup_vs_nvjpeg,1.00,gpix_per_s,7.464
+best,nvjpeg_threads,1024,768,64,75,ms,3.4692,images_per_s,18448.2,rgb_gb_per_s,43.52,bytes_per_image,101161,speedup_vs_nvjpeg,1.94,gpix_per_s,14.508
+best,unfused,1024,768,64,75,ms,0.5378,images_per_s,118994.5,rgb_gb_per_s,280.74,bytes_per_image,101134,speedup_vs_nvjpeg,12.54,gpix_per_s,93.581
+best,nvjpeg,1024,768,64,95,ms,7.2598,images_per_s,8815.6,rgb_gb_per_s,20.80,bytes_per_image,252549,speedup_vs_nvjpeg,1.00,gpix_per_s,6.933
+best,nvjpeg_threads,1024,768,64,95,ms,3.6118,images_per_s,17719.7,rgb_gb_per_s,41.81,bytes_per_image,252549,speedup_vs_nvjpeg,2.01,gpix_per_s,13.935
+best,unfused,1024,768,64,95,ms,0.6238,images_per_s,102593.0,rgb_gb_per_s,242.05,bytes_per_image,252704,speedup_vs_nvjpeg,11.64,gpix_per_s,80.682
+best,nvjpeg,1280,720,64,75,ms,6.7813,images_per_s,9437.8,rgb_gb_per_s,26.09,bytes_per_image,117048,speedup_vs_nvjpeg,1.00,gpix_per_s,8.698
+best,nvjpeg_threads,1280,720,64,75,ms,3.5633,images_per_s,17961.0,rgb_gb_per_s,49.66,bytes_per_image,117048,speedup_vs_nvjpeg,1.90,gpix_per_s,16.553
+best,unfused,1280,720,64,75,ms,0.8975,images_per_s,71311.4,rgb_gb_per_s,197.16,bytes_per_image,117111,speedup_vs_nvjpeg,7.56,gpix_per_s,65.721
+best,nvjpeg,1280,720,64,95,ms,7.5092,images_per_s,8522.9,rgb_gb_per_s,23.56,bytes_per_image,292661,speedup_vs_nvjpeg,1.00,gpix_per_s,7.855
+best,nvjpeg_threads,1280,720,64,95,ms,3.7284,images_per_s,17165.5,rgb_gb_per_s,47.46,bytes_per_image,292661,speedup_vs_nvjpeg,2.01,gpix_per_s,15.820
+best,unfused,1280,720,64,95,ms,1.0065,images_per_s,63584.9,rgb_gb_per_s,175.80,bytes_per_image,292834,speedup_vs_nvjpeg,7.46,gpix_per_s,58.600
+best,nvjpeg,1920,1080,64,75,ms,7.9718,images_per_s,8028.3,rgb_gb_per_s,49.94,bytes_per_image,257897,speedup_vs_nvjpeg,1.00,gpix_per_s,16.647
+best,nvjpeg_threads,1920,1080,64,75,ms,4.3671,images_per_s,14655.1,rgb_gb_per_s,91.17,bytes_per_image,257897,speedup_vs_nvjpeg,1.83,gpix_per_s,30.389
+best,unfused,1920,1080,64,75,ms,1.6317,images_per_s,39221.8,rgb_gb_per_s,243.99,bytes_per_image,257892,speedup_vs_nvjpeg,4.89,gpix_per_s,81.330
+best,nvjpeg,1920,1080,64,95,ms,8.9349,images_per_s,7163.0,rgb_gb_per_s,44.56,bytes_per_image,644238,speedup_vs_nvjpeg,1.00,gpix_per_s,14.853
+best,nvjpeg_threads,1920,1080,64,95,ms,4.6449,images_per_s,13778.7,rgb_gb_per_s,85.71,bytes_per_image,644238,speedup_vs_nvjpeg,1.92,gpix_per_s,28.571
+best,unfused,1920,1080,64,95,ms,1.8829,images_per_s,33989.9,rgb_gb_per_s,211.44,bytes_per_image,644636,speedup_vs_nvjpeg,4.75,gpix_per_s,70.481
+best,nvjpeg,2560,1440,64,75,ms,10.0312,images_per_s,6380.1,rgb_gb_per_s,70.56,bytes_per_image,450536,speedup_vs_nvjpeg,1.00,gpix_per_s,23.519
+best,nvjpeg_threads,2560,1440,64,75,ms,5.5818,images_per_s,11465.9,rgb_gb_per_s,126.80,bytes_per_image,450536,speedup_vs_nvjpeg,1.80,gpix_per_s,42.268
+best,unfused,2560,1440,64,75,ms,2.3358,images_per_s,27399.7,rgb_gb_per_s,303.02,bytes_per_image,450550,speedup_vs_nvjpeg,4.29,gpix_per_s,101.006
+best,nvjpeg,2560,1440,64,95,ms,10.9363,images_per_s,5852.1,rgb_gb_per_s,64.72,bytes_per_image,1124998,speedup_vs_nvjpeg,1.00,gpix_per_s,21.573
+best,nvjpeg_threads,2560,1440,64,95,ms,6.4191,images_per_s,9970.3,rgb_gb_per_s,110.26,bytes_per_image,1124998,speedup_vs_nvjpeg,1.70,gpix_per_s,36.754
+best,unfused,2560,1440,64,95,ms,2.7678,images_per_s,23123.1,rgb_gb_per_s,255.72,bytes_per_image,1125522,speedup_vs_nvjpeg,3.95,gpix_per_s,85.241
+best,nvjpeg,3840,2160,64,75,ms,14.7786,images_per_s,4330.6,rgb_gb_per_s,107.76,bytes_per_image,1000909,speedup_vs_nvjpeg,1.00,gpix_per_s,35.920
+best,nvjpeg_threads,3840,2160,64,75,ms,9.7671,images_per_s,6552.6,rgb_gb_per_s,163.05,bytes_per_image,1000909,speedup_vs_nvjpeg,1.51,gpix_per_s,54.350
+best,unfused,3840,2160,64,75,ms,6.6044,images_per_s,9690.5,rgb_gb_per_s,241.13,bytes_per_image,1001084,speedup_vs_nvjpeg,2.24,gpix_per_s,80.377
+best,nvjpeg,3840,2160,64,95,ms,16.6685,images_per_s,3839.6,rgb_gb_per_s,95.54,bytes_per_image,2496017,speedup_vs_nvjpeg,1.00,gpix_per_s,31.847
+best,nvjpeg_threads,3840,2160,64,95,ms,11.2649,images_per_s,5681.4,rgb_gb_per_s,141.37,bytes_per_image,2496017,speedup_vs_nvjpeg,1.48,gpix_per_s,47.124
+best,unfused,3840,2160,64,95,ms,7.5714,images_per_s,8452.8,rgb_gb_per_s,210.33,bytes_per_image,2497191,speedup_vs_nvjpeg,2.20,gpix_per_s,70.111
+=== hjpg build configuration (CMake options) ===
+  build                         Release, asserts off, sm_90a-real
+  USE_NVTX                      OFF
+================================================
+Total CUDA devices: 1, using device 0: NVIDIA H100 80GB HBM3 (9.0)
+SMs: 132, L2: 50 MB, shared memory per SM: 228 KB, per block (opt-in): 227 KB
+Clock: 1980 MHz, memory clock: 2619 MHz, bus width: 5120 bit, peak DRAM: 3352 GB/s
+CUDA runtime 13010, driver 13000
+best,unfused,7680,4320,1,75,ms,0.3760,images_per_s,2659.8,rgb_gb_per_s,264.74,bytes_per_image,3960914,speedup_vs_nvjpeg,-,gpix_per_s,88.246
+best,unfused,7680,4320,1,95,ms,0.4385,images_per_s,2280.6,rgb_gb_per_s,227.00,bytes_per_image,9860966,speedup_vs_nvjpeg,-,gpix_per_s,75.665
+best,unfused,7680,4320,64,75,ms,20.4784,images_per_s,3125.2,rgb_gb_per_s,311.06,bytes_per_image,3957475,speedup_vs_nvjpeg,-,gpix_per_s,103.688
+best,unfused,7680,4320,64,95,ms,24.2187,images_per_s,2642.6,rgb_gb_per_s,263.02,bytes_per_image,9855900,speedup_vs_nvjpeg,-,gpix_per_s,87.675
+=== decoder
+=== hjpg build configuration (CMake options) ===
+  build                         Release, asserts off, sm_90a-real
+  USE_NVTX                      OFF
+================================================
+Total CUDA devices: 1, using device 0: NVIDIA H100 80GB HBM3 (9.0)
+SMs: 132, L2: 50 MB, shared memory per SM: 228 KB, per block (opt-in): 227 KB
+Clock: 1980 MHz, memory clock: 2619 MHz, bus width: 5120 bit, peak DRAM: 3352 GB/s
+CUDA runtime 13010, driver 13000
+check,256,256,1,75,bad_segments,0,against,hardware,max_diff,39,psnr_db,43.07,e2e_bad,0
+e2e_host,256,256,1,75,0,parse_ms,0.0240,upload_ms,0.0379,setup_ms,0.0366,wall_median_ms,0.5077,threads,1,subseq_bits,1024
+e2e_host,256,256,1,75,1,parse_ms,0.0063,upload_ms,0.0141,setup_ms,0.0095,wall_median_ms,0.5066,threads,1,subseq_bits,1024
+e2e_host,256,256,1,75,2,parse_ms,0.0063,upload_ms,0.0127,setup_ms,0.0092,wall_median_ms,0.5074,threads,1,subseq_bits,1024
+best,hardware,256,256,1,75,ms,0.0699,images_per_s,14311.9,jpeg_mb_per_s,152.1,bytes_per_image,10631,speedup_vs_hardware,1.00,gpix_per_s,0.938
+best,hjpg,256,256,1,75,ms,0.4611,images_per_s,2168.9,jpeg_mb_per_s,23.1,bytes_per_image,10631,speedup_vs_hardware,0.15,gpix_per_s,0.142
+best,hjpg_e2e,256,256,1,75,ms,0.5063,images_per_s,1975.0,jpeg_mb_per_s,21.0,bytes_per_image,10631,speedup_vs_hardware,0.14,gpix_per_s,0.129
+check,256,256,1,95,bad_segments,0,against,hardware,max_diff,45,psnr_db,41.53,e2e_bad,0
+e2e_host,256,256,1,95,0,parse_ms,0.0034,upload_ms,0.0095,setup_ms,0.0117,wall_median_ms,0.5977,threads,1,subseq_bits,1024
+e2e_host,256,256,1,95,1,parse_ms,0.0035,upload_ms,0.0097,setup_ms,0.0064,wall_median_ms,0.5986,threads,1,subseq_bits,1024
+e2e_host,256,256,1,95,2,parse_ms,0.0036,upload_ms,0.0094,setup_ms,0.0063,wall_median_ms,0.5967,threads,1,subseq_bits,1024
+best,hardware,256,256,1,95,ms,0.0873,images_per_s,11457.4,jpeg_mb_per_s,292.8,bytes_per_image,25559,speedup_vs_hardware,1.00,gpix_per_s,0.751
+best,hjpg,256,256,1,95,ms,0.5556,images_per_s,1799.8,jpeg_mb_per_s,46.0,bytes_per_image,25559,speedup_vs_hardware,0.16,gpix_per_s,0.118
+best,hjpg_e2e,256,256,1,95,ms,0.5980,images_per_s,1672.3,jpeg_mb_per_s,42.7,bytes_per_image,25559,speedup_vs_hardware,0.15,gpix_per_s,0.110
+check,256,256,64,75,bad_segments,0,against,hardware,max_diff,59,psnr_db,40.80,e2e_bad,0
+e2e_host,256,256,64,75,0,parse_ms,0.1819,upload_ms,0.1198,setup_ms,0.0334,wall_median_ms,0.9788,threads,1,subseq_bits,1024
+e2e_host,256,256,64,75,1,parse_ms,0.1760,upload_ms,0.1217,setup_ms,0.0336,wall_median_ms,0.9666,threads,1,subseq_bits,1024
+e2e_host,256,256,64,75,2,parse_ms,0.1723,upload_ms,0.1219,setup_ms,0.0373,wall_median_ms,0.9885,threads,1,subseq_bits,1024
+best,hardware,256,256,64,75,ms,0.8705,images_per_s,73517.3,jpeg_mb_per_s,778.2,bytes_per_image,10585,speedup_vs_hardware,1.00,gpix_per_s,4.818
+best,hjpg,256,256,64,75,ms,0.6211,images_per_s,103039.7,jpeg_mb_per_s,1090.7,bytes_per_image,10585,speedup_vs_hardware,1.40,gpix_per_s,6.753
+best,hjpg_e2e,256,256,64,75,ms,0.9650,images_per_s,66320.7,jpeg_mb_per_s,702.0,bytes_per_image,10585,speedup_vs_hardware,0.90,gpix_per_s,4.346
+check,256,256,64,95,bad_segments,0,against,hardware,max_diff,54,psnr_db,39.58,e2e_bad,0
+e2e_host,256,256,64,95,0,parse_ms,0.1913,upload_ms,0.1762,setup_ms,0.0403,wall_median_ms,1.0935,threads,1,subseq_bits,2048
+e2e_host,256,256,64,95,1,parse_ms,0.1761,upload_ms,0.1791,setup_ms,0.0360,wall_median_ms,1.0926,threads,1,subseq_bits,2048
+e2e_host,256,256,64,95,2,parse_ms,0.1810,upload_ms,0.1749,setup_ms,0.0367,wall_median_ms,1.0928,threads,1,subseq_bits,2048
+best,hardware,256,256,64,95,ms,0.9410,images_per_s,68015.6,jpeg_mb_per_s,1743.7,bytes_per_image,25637,speedup_vs_hardware,1.00,gpix_per_s,4.457
+best,hjpg,256,256,64,95,ms,0.6792,images_per_s,94230.7,jpeg_mb_per_s,2415.8,bytes_per_image,25637,speedup_vs_hardware,1.39,gpix_per_s,6.176
+best,hjpg_e2e,256,256,64,95,ms,1.0940,images_per_s,58500.9,jpeg_mb_per_s,1499.8,bytes_per_image,25637,speedup_vs_hardware,0.86,gpix_per_s,3.834
+check,512,512,1,75,bad_segments,0,against,hardware,max_diff,49,psnr_db,45.65,e2e_bad,0
+e2e_host,512,512,1,75,0,parse_ms,0.0038,upload_ms,0.0100,setup_ms,0.0068,wall_median_ms,0.5407,threads,1,subseq_bits,1024
+e2e_host,512,512,1,75,1,parse_ms,0.0034,upload_ms,0.0100,setup_ms,0.0070,wall_median_ms,0.5382,threads,1,subseq_bits,1024
+e2e_host,512,512,1,75,2,parse_ms,0.0036,upload_ms,0.0104,setup_ms,0.0069,wall_median_ms,0.5333,threads,1,subseq_bits,1024
+best,hardware,512,512,1,75,ms,0.1698,images_per_s,5889.6,jpeg_mb_per_s,213.3,bytes_per_image,36210,speedup_vs_hardware,1.00,gpix_per_s,1.544
+best,hjpg,512,512,1,75,ms,0.4910,images_per_s,2036.6,jpeg_mb_per_s,73.7,bytes_per_image,36210,speedup_vs_hardware,0.35,gpix_per_s,0.534
+best,hjpg_e2e,512,512,1,75,ms,0.5344,images_per_s,1871.3,jpeg_mb_per_s,67.8,bytes_per_image,36210,speedup_vs_hardware,0.32,gpix_per_s,0.491
+check,512,512,1,95,bad_segments,0,against,hardware,max_diff,45,psnr_db,44.58,e2e_bad,0
+e2e_host,512,512,1,95,0,parse_ms,0.0036,upload_ms,0.0136,setup_ms,0.0066,wall_median_ms,0.7244,threads,1,subseq_bits,1024
+e2e_host,512,512,1,95,1,parse_ms,0.0036,upload_ms,0.0138,setup_ms,0.0071,wall_median_ms,0.7262,threads,1,subseq_bits,1024
+e2e_host,512,512,1,95,2,parse_ms,0.0035,upload_ms,0.0137,setup_ms,0.0073,wall_median_ms,0.7251,threads,1,subseq_bits,1024
+best,hardware,512,512,1,95,ms,0.2142,images_per_s,4668.7,jpeg_mb_per_s,418.6,bytes_per_image,89661,speedup_vs_hardware,1.00,gpix_per_s,1.224
+best,hjpg,512,512,1,95,ms,0.6452,images_per_s,1549.8,jpeg_mb_per_s,139.0,bytes_per_image,89661,speedup_vs_hardware,0.33,gpix_per_s,0.406
+best,hjpg_e2e,512,512,1,95,ms,0.7254,images_per_s,1378.5,jpeg_mb_per_s,123.6,bytes_per_image,89661,speedup_vs_hardware,0.30,gpix_per_s,0.361
+check,512,512,64,75,bad_segments,0,against,hardware,max_diff,61,psnr_db,43.68,e2e_bad,0
+e2e_host,512,512,64,75,0,parse_ms,0.1878,upload_ms,0.2150,setup_ms,0.0751,wall_median_ms,1.3368,threads,1,subseq_bits,2048
+e2e_host,512,512,64,75,1,parse_ms,0.1856,upload_ms,0.2005,setup_ms,0.0796,wall_median_ms,1.3374,threads,1,subseq_bits,2048
+e2e_host,512,512,64,75,2,parse_ms,0.1833,upload_ms,0.2166,setup_ms,0.0747,wall_median_ms,1.3293,threads,1,subseq_bits,2048
+best,hardware,512,512,64,75,ms,1.5687,images_per_s,40798.0,jpeg_mb_per_s,1478.3,bytes_per_image,36234,speedup_vs_hardware,1.00,gpix_per_s,10.695
+best,hjpg,512,512,64,75,ms,0.8295,images_per_s,77153.1,jpeg_mb_per_s,2795.6,bytes_per_image,36234,speedup_vs_hardware,1.89,gpix_per_s,20.225
+best,hjpg_e2e,512,512,64,75,ms,1.3329,images_per_s,48016.3,jpeg_mb_per_s,1739.8,bytes_per_image,36234,speedup_vs_hardware,1.18,gpix_per_s,12.587
+check,512,512,64,95,bad_segments,0,against,hardware,max_diff,58,psnr_db,42.62,e2e_bad,0
+e2e_host,512,512,64,95,0,parse_ms,0.1835,upload_ms,0.4783,setup_ms,0.0740,wall_median_ms,1.8256,threads,1,subseq_bits,2048
+e2e_host,512,512,64,95,1,parse_ms,0.1889,upload_ms,0.4787,setup_ms,0.0737,wall_median_ms,1.8182,threads,1,subseq_bits,2048
+e2e_host,512,512,64,95,2,parse_ms,0.1823,upload_ms,0.4831,setup_ms,0.0740,wall_median_ms,1.8206,threads,1,subseq_bits,2048
+best,hardware,512,512,64,95,ms,1.9258,images_per_s,33233.1,jpeg_mb_per_s,2991.4,bytes_per_image,90014,speedup_vs_hardware,1.00,gpix_per_s,8.712
+best,hjpg,512,512,64,95,ms,1.0206,images_per_s,62708.7,jpeg_mb_per_s,5644.7,bytes_per_image,90014,speedup_vs_hardware,1.89,gpix_per_s,16.439
+best,hjpg_e2e,512,512,64,95,ms,1.8189,images_per_s,35186.5,jpeg_mb_per_s,3167.3,bytes_per_image,90014,speedup_vs_hardware,1.06,gpix_per_s,9.224
+check,1024,768,1,75,bad_segments,0,against,hardware,max_diff,49,psnr_db,47.86,e2e_bad,0
+e2e_host,1024,768,1,75,0,parse_ms,0.0036,upload_ms,0.0142,setup_ms,0.0084,wall_median_ms,0.7279,threads,1,subseq_bits,1024
+e2e_host,1024,768,1,75,1,parse_ms,0.0035,upload_ms,0.0142,setup_ms,0.0089,wall_median_ms,0.7293,threads,1,subseq_bits,1024
+e2e_host,1024,768,1,75,2,parse_ms,0.0034,upload_ms,0.0138,setup_ms,0.0084,wall_median_ms,0.7353,threads,1,subseq_bits,1024
+best,hardware,1024,768,1,75,ms,0.4373,images_per_s,2286.9,jpeg_mb_per_s,231.8,bytes_per_image,101370,speedup_vs_hardware,1.00,gpix_per_s,1.798
+best,hjpg,1024,768,1,75,ms,0.6460,images_per_s,1547.9,jpeg_mb_per_s,156.9,bytes_per_image,101370,speedup_vs_hardware,0.68,gpix_per_s,1.217
+best,hjpg_e2e,1024,768,1,75,ms,0.7285,images_per_s,1372.7,jpeg_mb_per_s,139.1,bytes_per_image,101370,speedup_vs_hardware,0.60,gpix_per_s,1.080
+check,1024,768,1,95,bad_segments,0,against,hardware,max_diff,44,psnr_db,46.72,e2e_bad,0
+e2e_host,1024,768,1,95,0,parse_ms,0.0035,upload_ms,0.0192,setup_ms,0.0084,wall_median_ms,1.0963,threads,1,subseq_bits,1024
+e2e_host,1024,768,1,95,1,parse_ms,0.0035,upload_ms,0.0194,setup_ms,0.0089,wall_median_ms,1.0896,threads,1,subseq_bits,1024
+e2e_host,1024,768,1,95,2,parse_ms,0.0037,upload_ms,0.0195,setup_ms,0.0084,wall_median_ms,1.0957,threads,1,subseq_bits,1024
+best,hardware,1024,768,1,95,ms,0.5312,images_per_s,1882.6,jpeg_mb_per_s,475.9,bytes_per_image,252800,speedup_vs_hardware,1.00,gpix_per_s,1.481
+best,hjpg,1024,768,1,95,ms,0.9371,images_per_s,1067.1,jpeg_mb_per_s,269.8,bytes_per_image,252800,speedup_vs_hardware,0.57,gpix_per_s,0.839
+best,hjpg_e2e,1024,768,1,95,ms,1.0932,images_per_s,914.8,jpeg_mb_per_s,231.3,bytes_per_image,252800,speedup_vs_hardware,0.49,gpix_per_s,0.719
+check,1024,768,64,75,bad_segments,0,against,hardware,max_diff,63,psnr_db,46.34,e2e_bad,0
+e2e_host,1024,768,64,75,0,parse_ms,0.1861,upload_ms,0.5112,setup_ms,0.1786,wall_median_ms,2.2993,threads,1,subseq_bits,2048
+e2e_host,1024,768,64,75,1,parse_ms,0.1925,upload_ms,0.5073,setup_ms,0.1737,wall_median_ms,2.2826,threads,1,subseq_bits,2048
+e2e_host,1024,768,64,75,2,parse_ms,0.1940,upload_ms,0.5135,setup_ms,0.1734,wall_median_ms,2.2897,threads,1,subseq_bits,2048
+best,hardware,1024,768,64,75,ms,4.1349,images_per_s,15478.1,jpeg_mb_per_s,1565.8,bytes_per_image,101161,speedup_vs_hardware,1.00,gpix_per_s,12.173
+best,hjpg,1024,768,64,75,ms,1.3345,images_per_s,47958.8,jpeg_mb_per_s,4851.6,bytes_per_image,101161,speedup_vs_hardware,3.10,gpix_per_s,37.716
+best,hjpg_e2e,1024,768,64,75,ms,2.2851,images_per_s,28008.1,jpeg_mb_per_s,2833.3,bytes_per_image,101161,speedup_vs_hardware,1.81,gpix_per_s,22.026
+check,1024,768,64,95,bad_segments,0,against,hardware,max_diff,57,psnr_db,45.28,e2e_bad,0
+e2e_host,1024,768,64,95,0,parse_ms,0.1949,upload_ms,0.9777,setup_ms,0.1759,wall_median_ms,3.5799,threads,1,subseq_bits,2048
+e2e_host,1024,768,64,95,1,parse_ms,0.1976,upload_ms,0.9807,setup_ms,0.1740,wall_median_ms,3.5872,threads,1,subseq_bits,2048
+e2e_host,1024,768,64,95,2,parse_ms,0.1950,upload_ms,0.9725,setup_ms,0.1726,wall_median_ms,3.5856,threads,1,subseq_bits,2048
+best,hardware,1024,768,64,95,ms,4.9861,images_per_s,12835.7,jpeg_mb_per_s,3241.6,bytes_per_image,252549,speedup_vs_hardware,1.00,gpix_per_s,10.094
+best,hjpg,1024,768,64,95,ms,2.0825,images_per_s,30731.9,jpeg_mb_per_s,7761.3,bytes_per_image,252549,speedup_vs_hardware,2.39,gpix_per_s,24.169
+best,hjpg_e2e,1024,768,64,95,ms,3.5794,images_per_s,17880.1,jpeg_mb_per_s,4515.6,bytes_per_image,252549,speedup_vs_hardware,1.39,gpix_per_s,14.061
+check,1280,720,1,75,bad_segments,0,against,hardware,max_diff,46,psnr_db,48.22,e2e_bad,0
+e2e_host,1280,720,1,75,0,parse_ms,0.0039,upload_ms,0.0157,setup_ms,0.0088,wall_median_ms,0.7390,threads,1,subseq_bits,1024
+e2e_host,1280,720,1,75,1,parse_ms,0.0035,upload_ms,0.0148,setup_ms,0.0092,wall_median_ms,0.7388,threads,1,subseq_bits,1024
+e2e_host,1280,720,1,75,2,parse_ms,0.0034,upload_ms,0.0148,setup_ms,0.0089,wall_median_ms,0.7394,threads,1,subseq_bits,1024
+best,hardware,1280,720,1,75,ms,0.5018,images_per_s,1992.7,jpeg_mb_per_s,234.2,bytes_per_image,117515,speedup_vs_hardware,1.00,gpix_per_s,1.836
+best,hjpg,1280,720,1,75,ms,0.6468,images_per_s,1546.0,jpeg_mb_per_s,181.7,bytes_per_image,117515,speedup_vs_hardware,0.78,gpix_per_s,1.425
+best,hjpg_e2e,1280,720,1,75,ms,0.7380,images_per_s,1355.1,jpeg_mb_per_s,159.2,bytes_per_image,117515,speedup_vs_hardware,0.68,gpix_per_s,1.249
+check,1280,720,1,95,bad_segments,0,against,hardware,max_diff,46,psnr_db,46.98,e2e_bad,0
+e2e_host,1280,720,1,95,0,parse_ms,0.0035,upload_ms,0.0210,setup_ms,0.0088,wall_median_ms,1.1642,threads,1,subseq_bits,1024
+e2e_host,1280,720,1,95,1,parse_ms,0.0034,upload_ms,0.0220,setup_ms,0.0091,wall_median_ms,1.1658,threads,1,subseq_bits,1024
+e2e_host,1280,720,1,95,2,parse_ms,0.0035,upload_ms,0.0207,setup_ms,0.0107,wall_median_ms,1.1642,threads,1,subseq_bits,1024
+best,hardware,1280,720,1,95,ms,0.6064,images_per_s,1649.0,jpeg_mb_per_s,484.2,bytes_per_image,293632,speedup_vs_hardware,1.00,gpix_per_s,1.520
+best,hjpg,1280,720,1,95,ms,0.9860,images_per_s,1014.2,jpeg_mb_per_s,297.8,bytes_per_image,293632,speedup_vs_hardware,0.62,gpix_per_s,0.935
+best,hjpg_e2e,1280,720,1,95,ms,1.1650,images_per_s,858.4,jpeg_mb_per_s,252.0,bytes_per_image,293632,speedup_vs_hardware,0.52,gpix_per_s,0.791
+check,1280,720,64,75,bad_segments,0,against,hardware,max_diff,60,psnr_db,47.00,e2e_bad,0
+e2e_host,1280,720,64,75,0,parse_ms,0.3475,upload_ms,0.8016,setup_ms,0.3601,wall_median_ms,3.0509,threads,1,subseq_bits,2048
+e2e_host,1280,720,64,75,1,parse_ms,0.3500,upload_ms,0.7501,setup_ms,0.3588,wall_median_ms,3.0385,threads,1,subseq_bits,2048
+e2e_host,1280,720,64,75,2,parse_ms,0.3515,upload_ms,0.7499,setup_ms,0.3695,wall_median_ms,3.0441,threads,1,subseq_bits,2048
+best,hardware,1280,720,64,75,ms,4.7916,images_per_s,13356.8,jpeg_mb_per_s,1563.4,bytes_per_image,117048,speedup_vs_hardware,1.00,gpix_per_s,12.310
+best,hjpg,1280,720,64,75,ms,1.4765,images_per_s,43345.9,jpeg_mb_per_s,5073.6,bytes_per_image,117048,speedup_vs_hardware,3.25,gpix_per_s,39.948
+best,hjpg_e2e,1280,720,64,75,ms,3.0319,images_per_s,21109.1,jpeg_mb_per_s,2470.8,bytes_per_image,117048,speedup_vs_hardware,1.58,gpix_per_s,19.454
+check,1280,720,64,95,bad_segments,0,against,hardware,max_diff,57,psnr_db,45.90,e2e_bad,0
+e2e_host,1280,720,64,95,0,parse_ms,0.3519,upload_ms,1.4782,setup_ms,0.3603,wall_median_ms,4.8076,threads,1,subseq_bits,2048
+e2e_host,1280,720,64,95,1,parse_ms,0.3571,upload_ms,1.4992,setup_ms,0.3650,wall_median_ms,4.7915,threads,1,subseq_bits,2048
+e2e_host,1280,720,64,95,2,parse_ms,0.5161,upload_ms,1.1009,setup_ms,0.2036,wall_median_ms,4.0933,threads,1,subseq_bits,2048
+best,hardware,1280,720,64,95,ms,5.7636,images_per_s,11104.2,jpeg_mb_per_s,3249.8,bytes_per_image,292661,speedup_vs_hardware,1.00,gpix_per_s,10.234
+best,hjpg,1280,720,64,95,ms,2.4074,images_per_s,26584.8,jpeg_mb_per_s,7780.3,bytes_per_image,292661,speedup_vs_hardware,2.39,gpix_per_s,24.501
+best,hjpg_e2e,1280,720,64,95,ms,4.7752,images_per_s,13402.5,jpeg_mb_per_s,3922.4,bytes_per_image,292661,speedup_vs_hardware,1.21,gpix_per_s,12.352
+check,1920,1080,1,75,bad_segments,0,against,hardware,max_diff,52,psnr_db,49.90,e2e_bad,0
+e2e_host,1920,1080,1,75,0,parse_ms,0.0035,upload_ms,0.0207,setup_ms,0.0125,wall_median_ms,0.8979,threads,1,subseq_bits,1024
+e2e_host,1920,1080,1,75,1,parse_ms,0.0035,upload_ms,0.0195,setup_ms,0.0127,wall_median_ms,0.8968,threads,1,subseq_bits,1024
+e2e_host,1920,1080,1,75,2,parse_ms,0.0034,upload_ms,0.0195,setup_ms,0.0124,wall_median_ms,0.8921,threads,1,subseq_bits,1024
+best,hardware,1920,1080,1,75,ms,1.0802,images_per_s,925.8,jpeg_mb_per_s,239.4,bytes_per_image,258546,speedup_vs_hardware,1.00,gpix_per_s,1.920
+best,hjpg,1920,1080,1,75,ms,0.7294,images_per_s,1371.0,jpeg_mb_per_s,354.5,bytes_per_image,258546,speedup_vs_hardware,1.48,gpix_per_s,2.843
+best,hjpg_e2e,1920,1080,1,75,ms,0.8914,images_per_s,1121.8,jpeg_mb_per_s,290.0,bytes_per_image,258546,speedup_vs_hardware,1.21,gpix_per_s,2.326
+check,1920,1080,1,95,bad_segments,0,against,hardware,max_diff,46,psnr_db,48.67,e2e_bad,0
+e2e_host,1920,1080,1,95,0,parse_ms,0.0038,upload_ms,0.0348,setup_ms,0.0130,wall_median_ms,1.6176,threads,1,subseq_bits,1024
+e2e_host,1920,1080,1,95,1,parse_ms,0.0035,upload_ms,0.0344,setup_ms,0.0128,wall_median_ms,1.6124,threads,1,subseq_bits,1024
+e2e_host,1920,1080,1,95,2,parse_ms,0.0034,upload_ms,0.0333,setup_ms,0.0125,wall_median_ms,1.6096,threads,1,subseq_bits,1024
+best,hardware,1920,1080,1,95,ms,1.2939,images_per_s,772.9,jpeg_mb_per_s,498.8,bytes_per_image,645433,speedup_vs_hardware,1.00,gpix_per_s,1.603
+best,hjpg,1920,1080,1,95,ms,1.2594,images_per_s,794.0,jpeg_mb_per_s,512.5,bytes_per_image,645433,speedup_vs_hardware,1.03,gpix_per_s,1.646
+best,hjpg_e2e,1920,1080,1,95,ms,1.6115,images_per_s,620.5,jpeg_mb_per_s,400.5,bytes_per_image,645433,speedup_vs_hardware,0.80,gpix_per_s,1.287
+check,1920,1080,64,75,bad_segments,0,against,hardware,max_diff,62,psnr_db,48.64,e2e_bad,0
+e2e_host,1920,1080,64,75,0,parse_ms,0.1982,upload_ms,1.0069,setup_ms,0.4557,wall_median_ms,4.4741,threads,1,subseq_bits,2048
+e2e_host,1920,1080,64,75,1,parse_ms,0.1940,upload_ms,1.0008,setup_ms,0.4486,wall_median_ms,4.4678,threads,1,subseq_bits,2048
+e2e_host,1920,1080,64,75,2,parse_ms,0.1940,upload_ms,1.0169,setup_ms,0.4546,wall_median_ms,4.4949,threads,1,subseq_bits,2048
+best,hardware,1920,1080,64,75,ms,10.4825,images_per_s,6105.4,jpeg_mb_per_s,1574.6,bytes_per_image,257897,speedup_vs_hardware,1.00,gpix_per_s,12.660
+best,hjpg,1920,1080,64,75,ms,2.6652,images_per_s,24013.5,jpeg_mb_per_s,6193.0,bytes_per_image,257897,speedup_vs_hardware,3.93,gpix_per_s,49.794
+best,hjpg_e2e,1920,1080,64,75,ms,4.4567,images_per_s,14360.3,jpeg_mb_per_s,3703.5,bytes_per_image,257897,speedup_vs_hardware,2.35,gpix_per_s,29.778
+check,1920,1080,64,95,bad_segments,0,against,hardware,max_diff,54,psnr_db,47.58,e2e_bad,0
+e2e_host,1920,1080,64,95,0,parse_ms,0.1963,upload_ms,2.1870,setup_ms,0.4550,wall_median_ms,7.7232,threads,1,subseq_bits,8192
+e2e_host,1920,1080,64,95,1,parse_ms,0.1983,upload_ms,2.1784,setup_ms,0.4557,wall_median_ms,7.7235,threads,1,subseq_bits,8192
+e2e_host,1920,1080,64,95,2,parse_ms,0.1920,upload_ms,2.1784,setup_ms,0.4506,wall_median_ms,7.7483,threads,1,subseq_bits,8192
+best,hardware,1920,1080,64,95,ms,12.4790,images_per_s,5128.6,jpeg_mb_per_s,3304.0,bytes_per_image,644238,speedup_vs_hardware,1.00,gpix_per_s,10.635
+best,hjpg,1920,1080,64,95,ms,4.4946,images_per_s,14239.4,jpeg_mb_per_s,9173.6,bytes_per_image,644238,speedup_vs_hardware,2.78,gpix_per_s,29.527
+best,hjpg_e2e,1920,1080,64,95,ms,7.6977,images_per_s,8314.2,jpeg_mb_per_s,5356.3,bytes_per_image,644238,speedup_vs_hardware,1.62,gpix_per_s,17.240
+check,2560,1440,1,75,bad_segments,0,against,hardware,max_diff,45,psnr_db,51.15,e2e_bad,0
+e2e_host,2560,1440,1,75,0,parse_ms,0.0036,upload_ms,0.0306,setup_ms,0.0176,wall_median_ms,1.2359,threads,1,subseq_bits,1024
+e2e_host,2560,1440,1,75,1,parse_ms,0.0038,upload_ms,0.0265,setup_ms,0.0173,wall_median_ms,1.2372,threads,1,subseq_bits,1024
+e2e_host,2560,1440,1,75,2,parse_ms,0.0036,upload_ms,0.0264,setup_ms,0.0231,wall_median_ms,1.2383,threads,1,subseq_bits,1024
+best,hardware,2560,1440,1,75,ms,1.8741,images_per_s,533.6,jpeg_mb_per_s,241.0,bytes_per_image,451722,speedup_vs_hardware,1.00,gpix_per_s,1.967
+best,hjpg,2560,1440,1,75,ms,0.9716,images_per_s,1029.2,jpeg_mb_per_s,464.9,bytes_per_image,451722,speedup_vs_hardware,1.93,gpix_per_s,3.794
+best,hjpg_e2e,2560,1440,1,75,ms,1.2371,images_per_s,808.3,jpeg_mb_per_s,365.1,bytes_per_image,451722,speedup_vs_hardware,1.51,gpix_per_s,2.980
+check,2560,1440,1,95,bad_segments,0,against,hardware,max_diff,47,psnr_db,49.84,e2e_bad,0
+e2e_host,2560,1440,1,95,0,parse_ms,0.0041,upload_ms,0.0545,setup_ms,0.0175,wall_median_ms,2.5484,threads,1,subseq_bits,2048
+e2e_host,2560,1440,1,95,1,parse_ms,0.0041,upload_ms,0.0547,setup_ms,0.0209,wall_median_ms,2.5470,threads,1,subseq_bits,2048
+e2e_host,2560,1440,1,95,2,parse_ms,0.0044,upload_ms,0.0538,setup_ms,0.0176,wall_median_ms,2.5540,threads,1,subseq_bits,2048
+best,hardware,2560,1440,1,95,ms,2.2468,images_per_s,445.1,jpeg_mb_per_s,501.6,bytes_per_image,1127086,speedup_vs_hardware,1.00,gpix_per_s,1.641
+best,hjpg,2560,1440,1,95,ms,1.9463,images_per_s,513.8,jpeg_mb_per_s,579.1,bytes_per_image,1127086,speedup_vs_hardware,1.15,gpix_per_s,1.894
+best,hjpg_e2e,2560,1440,1,95,ms,2.5482,images_per_s,392.4,jpeg_mb_per_s,442.3,bytes_per_image,1127086,speedup_vs_hardware,0.88,gpix_per_s,1.447
+check,2560,1440,64,75,bad_segments,0,against,hardware,max_diff,64,psnr_db,49.87,e2e_bad,0
+e2e_host,2560,1440,64,75,0,parse_ms,0.1959,upload_ms,1.6031,setup_ms,0.7969,wall_median_ms,7.3531,threads,1,subseq_bits,2048
+e2e_host,2560,1440,64,75,1,parse_ms,0.1955,upload_ms,1.6000,setup_ms,0.7936,wall_median_ms,7.3528,threads,1,subseq_bits,2048
+e2e_host,2560,1440,64,75,2,parse_ms,0.1971,upload_ms,1.6017,setup_ms,0.7888,wall_median_ms,7.3607,threads,1,subseq_bits,2048
+best,hardware,2560,1440,64,75,ms,18.2719,images_per_s,3502.6,jpeg_mb_per_s,1578.1,bytes_per_image,450536,speedup_vs_hardware,1.00,gpix_per_s,12.912
+best,hjpg,2560,1440,64,75,ms,4.4689,images_per_s,14321.3,jpeg_mb_per_s,6452.3,bytes_per_image,450536,speedup_vs_hardware,4.09,gpix_per_s,52.794
+best,hjpg_e2e,2560,1440,64,75,ms,7.3338,images_per_s,8726.7,jpeg_mb_per_s,3931.7,bytes_per_image,450536,speedup_vs_hardware,2.49,gpix_per_s,32.170
+check,2560,1440,64,95,bad_segments,0,against,hardware,max_diff,57,psnr_db,48.76,e2e_bad,0
+e2e_host,2560,1440,64,95,0,parse_ms,0.1965,upload_ms,4.9377,setup_ms,0.8039,wall_median_ms,13.7142,threads,1,subseq_bits,8192
+e2e_host,2560,1440,64,95,1,parse_ms,0.2110,upload_ms,5.0813,setup_ms,0.8086,wall_median_ms,13.7697,threads,1,subseq_bits,8192
+e2e_host,2560,1440,64,95,2,parse_ms,0.2121,upload_ms,5.0925,setup_ms,0.8148,wall_median_ms,13.7672,threads,1,subseq_bits,8192
+best,hardware,2560,1440,64,95,ms,21.6674,images_per_s,2953.7,jpeg_mb_per_s,3323.0,bytes_per_image,1124998,speedup_vs_hardware,1.00,gpix_per_s,10.889
+best,hjpg,2560,1440,64,95,ms,7.1451,images_per_s,8957.1,jpeg_mb_per_s,10076.8,bytes_per_image,1124998,speedup_vs_hardware,3.03,gpix_per_s,33.020
+best,hjpg_e2e,2560,1440,64,95,ms,13.7546,images_per_s,4653.0,jpeg_mb_per_s,5234.6,bytes_per_image,1124998,speedup_vs_hardware,1.58,gpix_per_s,17.153
+check,3840,2160,1,75,bad_segments,0,against,hardware,max_diff,48,psnr_db,52.92,e2e_bad,0
+e2e_host,3840,2160,1,75,0,parse_ms,0.0042,upload_ms,0.0481,setup_ms,0.0332,wall_median_ms,1.8973,threads,1,subseq_bits,1024
+e2e_host,3840,2160,1,75,1,parse_ms,0.0041,upload_ms,0.0494,setup_ms,0.0329,wall_median_ms,1.8905,threads,1,subseq_bits,1024
+e2e_host,3840,2160,1,75,2,parse_ms,0.0040,upload_ms,0.0478,setup_ms,0.0328,wall_median_ms,1.8971,threads,1,subseq_bits,1024
+best,hardware,3840,2160,1,75,ms,4.1564,images_per_s,240.6,jpeg_mb_per_s,241.2,bytes_per_image,1002509,speedup_vs_hardware,1.00,gpix_per_s,1.996
+best,hjpg,3840,2160,1,75,ms,1.3372,images_per_s,747.8,jpeg_mb_per_s,749.7,bytes_per_image,1002509,speedup_vs_hardware,3.11,gpix_per_s,6.203
+best,hjpg_e2e,3840,2160,1,75,ms,1.8892,images_per_s,529.3,jpeg_mb_per_s,530.7,bytes_per_image,1002509,speedup_vs_hardware,2.20,gpix_per_s,4.391
+check,3840,2160,1,95,bad_segments,0,against,hardware,max_diff,44,psnr_db,51.42,e2e_bad,0
+e2e_host,3840,2160,1,95,0,parse_ms,0.0082,upload_ms,0.1319,setup_ms,0.0365,wall_median_ms,4.0167,threads,1,subseq_bits,2048
+e2e_host,3840,2160,1,95,1,parse_ms,0.0052,upload_ms,0.1309,setup_ms,0.0451,wall_median_ms,4.0296,threads,1,subseq_bits,2048
+e2e_host,3840,2160,1,95,2,parse_ms,0.0055,upload_ms,0.1379,setup_ms,0.0354,wall_median_ms,4.0163,threads,1,subseq_bits,2048
+best,hardware,3840,2160,1,95,ms,4.9529,images_per_s,201.9,jpeg_mb_per_s,504.5,bytes_per_image,2498892,speedup_vs_hardware,1.00,gpix_per_s,1.675
+best,hjpg,3840,2160,1,95,ms,2.7427,images_per_s,364.6,jpeg_mb_per_s,911.1,bytes_per_image,2498892,speedup_vs_hardware,1.81,gpix_per_s,3.024
+best,hjpg_e2e,3840,2160,1,95,ms,4.0142,images_per_s,249.1,jpeg_mb_per_s,622.5,bytes_per_image,2498892,speedup_vs_hardware,1.23,gpix_per_s,2.066
+check,3840,2160,64,75,bad_segments,0,against,hardware,max_diff,66,psnr_db,51.65,e2e_bad,0
+e2e_host,3840,2160,64,75,0,parse_ms,0.1983,upload_ms,3.3201,setup_ms,1.7561,wall_median_ms,14.9788,threads,1,subseq_bits,8192
+e2e_host,3840,2160,64,75,1,parse_ms,0.2034,upload_ms,3.4274,setup_ms,1.8217,wall_median_ms,15.2474,threads,1,subseq_bits,8192
+e2e_host,3840,2160,64,75,2,parse_ms,0.1928,upload_ms,3.3280,setup_ms,1.7775,wall_median_ms,14.9874,threads,1,subseq_bits,8192
+best,hardware,3840,2160,64,75,ms,40.7483,images_per_s,1570.6,jpeg_mb_per_s,1572.0,bytes_per_image,1000909,speedup_vs_hardware,1.00,gpix_per_s,13.027
+best,hjpg,3840,2160,64,75,ms,8.9569,images_per_s,7145.3,jpeg_mb_per_s,7151.8,bytes_per_image,1000909,speedup_vs_hardware,4.55,gpix_per_s,59.266
+best,hjpg_e2e,3840,2160,64,75,ms,14.8576,images_per_s,4307.6,jpeg_mb_per_s,4311.5,bytes_per_image,1000909,speedup_vs_hardware,2.74,gpix_per_s,35.729
+check,3840,2160,64,95,bad_segments,0,against,hardware,max_diff,58,psnr_db,50.42,e2e_bad,0
+e2e_host,3840,2160,64,95,0,parse_ms,0.2899,upload_ms,14.9819,setup_ms,1.8725,wall_median_ms,32.6877,threads,1,subseq_bits,8192
+e2e_host,3840,2160,64,95,1,parse_ms,0.2764,upload_ms,12.2576,setup_ms,1.9511,wall_median_ms,32.5299,threads,1,subseq_bits,8192
+e2e_host,3840,2160,64,95,2,parse_ms,0.2766,upload_ms,12.4927,setup_ms,1.9395,wall_median_ms,33.0388,threads,1,subseq_bits,8192
+best,hardware,3840,2160,64,95,ms,48.0744,images_per_s,1331.3,jpeg_mb_per_s,3322.9,bytes_per_image,2496017,speedup_vs_hardware,1.00,gpix_per_s,11.042
+best,hjpg,3840,2160,64,95,ms,16.8447,images_per_s,3799.4,jpeg_mb_per_s,9483.4,bytes_per_image,2496017,speedup_vs_hardware,2.85,gpix_per_s,31.514
+best,hjpg_e2e,3840,2160,64,95,ms,32.7907,images_per_s,1951.8,jpeg_mb_per_s,4871.7,bytes_per_image,2496017,speedup_vs_hardware,1.47,gpix_per_s,16.189
+check,7680,4320,1,75,bad_segments,0,against,hardware,max_diff,49,psnr_db,55.69,e2e_bad,0
+e2e_host,7680,4320,1,75,0,parse_ms,0.0060,upload_ms,0.2077,setup_ms,0.1100,wall_median_ms,5.6497,threads,1,subseq_bits,2048
+e2e_host,7680,4320,1,75,1,parse_ms,0.0056,upload_ms,0.2098,setup_ms,0.1099,wall_median_ms,5.6608,threads,1,subseq_bits,2048
+e2e_host,7680,4320,1,75,2,parse_ms,0.0055,upload_ms,0.2139,setup_ms,0.1103,wall_median_ms,5.6467,threads,1,subseq_bits,2048
+best,hardware,7680,4320,1,75,ms,16.4872,images_per_s,60.7,jpeg_mb_per_s,240.2,bytes_per_image,3960820,speedup_vs_hardware,1.00,gpix_per_s,2.012
+best,hjpg,7680,4320,1,75,ms,3.5384,images_per_s,282.6,jpeg_mb_per_s,1119.4,bytes_per_image,3960820,speedup_vs_hardware,4.66,gpix_per_s,9.377
+best,hjpg_e2e,7680,4320,1,75,ms,5.6489,images_per_s,177.0,jpeg_mb_per_s,701.2,bytes_per_image,3960820,speedup_vs_hardware,2.92,gpix_per_s,5.873
+check,7680,4320,1,95,bad_segments,0,against,hardware,max_diff,45,psnr_db,54.00,e2e_bad,0
+e2e_host,7680,4320,1,95,0,parse_ms,0.0056,upload_ms,0.5022,setup_ms,0.1106,wall_median_ms,13.0621,threads,1,subseq_bits,2048
+e2e_host,7680,4320,1,95,1,parse_ms,0.0054,upload_ms,0.4954,setup_ms,0.1103,wall_median_ms,13.0841,threads,1,subseq_bits,2048
+e2e_host,7680,4320,1,95,2,parse_ms,0.0052,upload_ms,0.4950,setup_ms,0.1104,wall_median_ms,13.0806,threads,1,subseq_bits,2048
+best,hardware,7680,4320,1,95,ms,19.5359,images_per_s,51.2,jpeg_mb_per_s,504.5,bytes_per_image,9856652,speedup_vs_hardware,1.00,gpix_per_s,1.698
+best,hjpg,7680,4320,1,95,ms,8.1101,images_per_s,123.3,jpeg_mb_per_s,1215.4,bytes_per_image,9856652,speedup_vs_hardware,2.41,gpix_per_s,4.091
+best,hjpg_e2e,7680,4320,1,95,ms,13.0602,images_per_s,76.6,jpeg_mb_per_s,754.7,bytes_per_image,9856652,speedup_vs_hardware,1.50,gpix_per_s,2.540
+check,7680,4320,64,75,bad_segments,0,against,hardware,max_diff,64,psnr_db,54.45,e2e_bad,0
+e2e_host,7680,4320,64,75,0,parse_ms,0.2703,upload_ms,24.5002,setup_ms,7.1583,wall_median_ms,76.0509,threads,1,subseq_bits,8192
+e2e_host,7680,4320,64,75,1,parse_ms,0.2703,upload_ms,25.7256,setup_ms,10.2330,wall_median_ms,75.7461,threads,1,subseq_bits,8192
+e2e_host,7680,4320,64,75,2,parse_ms,0.2662,upload_ms,24.2588,setup_ms,7.3779,wall_median_ms,76.1266,threads,1,subseq_bits,8192
+best,hardware,7680,4320,64,75,ms,162.0222,images_per_s,395.0,jpeg_mb_per_s,1563.1,bytes_per_image,3957143,speedup_vs_hardware,1.00,gpix_per_s,13.105
+best,hjpg,7680,4320,64,75,ms,42.4077,images_per_s,1509.2,jpeg_mb_per_s,5972.0,bytes_per_image,3957143,speedup_vs_hardware,3.82,gpix_per_s,50.070
+best,hjpg_e2e,7680,4320,64,75,ms,75.3253,images_per_s,849.6,jpeg_mb_per_s,3362.2,bytes_per_image,3957143,speedup_vs_hardware,2.15,gpix_per_s,28.189
+check,7680,4320,64,95,bad_segments,0,against,hardware,max_diff,57,psnr_db,53.05,e2e_bad,0
+e2e_host,7680,4320,64,95,0,parse_ms,0.3008,upload_ms,59.7882,setup_ms,8.0792,wall_median_ms,145.7318,threads,1,subseq_bits,8192
+e2e_host,7680,4320,64,95,1,parse_ms,0.2938,upload_ms,59.6947,setup_ms,7.5119,wall_median_ms,146.6877,threads,1,subseq_bits,8192
+e2e_host,7680,4320,64,95,2,parse_ms,0.2759,upload_ms,59.4580,setup_ms,7.5851,wall_median_ms,147.4688,threads,1,subseq_bits,8192
+best,hardware,7680,4320,64,95,ms,190.0009,images_per_s,336.8,jpeg_mb_per_s,3318.4,bytes_per_image,9851656,speedup_vs_hardware,1.00,gpix_per_s,11.176
+best,hjpg,7680,4320,64,95,ms,72.2977,images_per_s,885.2,jpeg_mb_per_s,8721.0,bytes_per_image,9851656,speedup_vs_hardware,2.63,gpix_per_s,29.370
+best,hjpg_e2e,7680,4320,64,95,ms,145.3070,images_per_s,440.4,jpeg_mb_per_s,4339.1,bytes_per_image,9851656,speedup_vs_hardware,1.31,gpix_per_s,14.613
+--- exit code 0

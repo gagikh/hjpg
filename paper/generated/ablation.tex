@@ -1,0 +1,14 @@
+% written by paper/tools/make_tables.py (jobs 452479 (dense) and 452527 (separable), each with its own tensor-core runs; builds of 16 December; ms, best of 3 rounds). Do not edit.
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{encoder (steps 2--4)} & \multicolumn{3}{c}{decoder D3 (transform, colour)} & \multicolumn{3}{c}{decoder end to end} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+size & TC & separable & dense & TC & separable & dense & TC & separable & dense \\
+\midrule
+$512\times512$ & 0.219 & 0.301 (1.38) & 0.422 (1.92) & 0.115 & 0.144 (1.25) & 0.281 (2.44) & 1.36 & 1.39 (1.02) & 1.59 (1.12) \\
+$1920\times1080$ & 1.63 & 2.24 (1.37) & 3.29 (2.01) & 0.810 & 1.02 (1.26) & 2.13 (2.63) & 4.56 & 4.75 (1.04) & 5.92 (1.29) \\
+$3840\times2160$ & 6.60 & 9.13 (1.38) & 13.22 (2.01) & 3.18 & 4.02 (1.26) & 8.41 (2.64) & 15.25 & 16.44 (1.08) & 20.43 (1.35) \\
+$7680\times4320$ & 20.26 & 30.08 (1.48) & 45.91 (2.25) & 12.91 & 16.19 (1.25) & 33.82 (2.62) & 78.31 & 84.11 (1.07) & 98.70 (1.26) \\
+\bottomrule
+\end{tabular}

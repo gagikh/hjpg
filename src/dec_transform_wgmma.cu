@@ -16,6 +16,10 @@
 #include <cuda_fp16.h>
 #include <cuda_runtime.h>
 
+#ifndef HJPG_DEC_TRANSFORM_CUDA_CORES
+#define HJPG_DEC_TRANSFORM_CUDA_CORES 0 ///< 1 / 2: the transform on the CUDA cores, dense / separable C X C^T (the paper's ablation)
+#endif
+
 #include <algorithm>
 #include <cmath>
 #include <map>
@@ -29,6 +33,10 @@
 namespace HJPG {
 
 namespace {
+
+#if 2 == HJPG_DEC_TRANSFORM_CUDA_CORES
+#include "dct8_tables.cuh" // the ablation's separable transform
+#endif
 
 constexpr int SWIZZLE_ATOM_BYTES = 1024;
 constexpr int SMEM_BYTES = 24576 + SWIZZLE_ATOM_BYTES;
@@ -137,7 +145,109 @@ __global__ void __launch_bounds__(128, 1)
     }
     asm volatile("fence.proxy.async.shared::cta;" ::: "memory");
     __syncthreads();
+#if 2 == HJPG_DEC_TRANSFORM_CUDA_CORES
+    // the ablation's separable transform on the CUDA cores: x = C^T (s . Q) C, two threads per block (four sample
+    // rows each), T_u = row u of (s . Q) C one u at a time; the steps s come from B' (B'[z][0] = s_z C[u][0] C[v][0])
+    __shared__ float s_nat[64];
+    if (t < 64) {
+        const auto uv = int(ZZ_NAT[t]);
+        const auto off = k_major_offset(0, t);
+        const auto b0 = __half2float(*reinterpret_cast<const __half *>(sb + off)) +
+                        __half2float(*reinterpret_cast<const __half *>(sb + 8192 + off));
+        s_nat[uv] = rintf(b0 / (DCT_C[uv >> 3][0] * DCT_C[uv & 7][0]));
+    }
+    __syncthreads();
+    {
+        const auto blk = t >> 1;
+        const auto h = t & 1;
+        if (uint32_t(blk) < tile.count) {
+            float acc[32]; // acc[8 rr + c]: sample row 4 h + rr, column c
+#pragma unroll
+            for (auto i = 0; i < 32; ++i) {
+                acc[i] = 0.f;
+            }
+#pragma unroll
+            for (auto u = 0; u < 8; ++u) {
+                float T[8] = {0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f};
+#pragma unroll
+                for (auto v = 0; v < 8; ++v) {
+                    const auto nat = 8 * u + v;
+                    const auto f = s_nat[nat] * __half2float(*reinterpret_cast<const __half *>(
+                                                     sa + k_major_offset(blk, int(NAT_ZZ[nat]))));
+#pragma unroll
+                    for (auto c = 0; c < 8; ++c) {
+                        T[c] = fmaf(f, DCT_C[v][c], T[c]);
+                    }
+                }
+#pragma unroll
+                for (auto rr = 0; rr < 4; ++rr) {
+                    const auto cu = DCT_C[u][4 * h + rr];
+#pragma unroll
+                    for (auto c = 0; c < 8; ++c) {
+                        acc[8 * rr + c] = fmaf(cu, T[c], acc[8 * rr + c]);
+                    }
+                }
+            }
+            const auto g = tile.g0 + blk;
+            const auto by = g / tile.grid_w;
+            const auto bx = g - by * tile.grid_w;
+#pragma unroll
+            for (auto rr = 0; rr < 4; ++rr) {
+                uint8_t px[8];
+#pragma unroll
+                for (auto c = 0; c < 8; ++c) {
+                    px[c] = uint8_t(fminf(fmaxf(floorf(acc[8 * rr + c] + 128.5f), 0.f), 255.f));
+                }
+                *reinterpret_cast<uint2 *>(planes + tile.plane + size_t(8 * by + 4 * h + rr) * tile.pitch + 8 * bx) =
+                    *reinterpret_cast<const uint2 *>(px);
+            }
+        }
+    }
+#else
     float d[32];
+#if HJPG_DEC_TRANSFORM_CUDA_CORES
+    // the ablation: the same product on the CUDA cores (fp32 FMA, B'_hi + B'_lo), the same fragment
+    {
+        const auto r0 = ((t >> 5) << 4) + ((t & 31) >> 2);
+        const auto c0 = (t & 3) << 1;
+#pragma unroll
+        for (auto i = 0; i < 32; ++i) {
+            d[i] = 0.f;
+        }
+        const auto f8 = [](const uint8_t *p, float (&f)[8]) {
+            const auto v = *reinterpret_cast<const uint4 *>(p);
+            const auto *h = reinterpret_cast<const __half2 *>(&v);
+#pragma unroll
+            for (auto e = 0; e < 4; ++e) {
+                const auto x = __half22float2(h[e]);
+                f[2 * e] = x.x;
+                f[2 * e + 1] = x.y;
+            }
+        };
+#pragma unroll 1
+        for (auto k = 0; k < 64; k += 8) {
+            float x0[8], x1[8];
+            f8(sa + k_major_offset(r0, k), x0);
+            f8(sa + k_major_offset(r0 + 8, k), x1);
+#pragma unroll
+            for (auto j = 0; j < 16; ++j) {
+                const auto n = ((j >> 1) << 3) + c0 + (j & 1);
+                float h[8], l[8];
+                f8(sb + k_major_offset(n, k), h);
+                f8(sb + 8192 + k_major_offset(n, k), l);
+                auto s0 = 0.f, s1 = 0.f;
+#pragma unroll
+                for (auto e = 0; e < 8; ++e) {
+                    const auto b = h[e] + l[e];
+                    s0 = fmaf(x0[e], b, s0);
+                    s1 = fmaf(x1[e], b, s1);
+                }
+                d[((j >> 1) << 2) + (j & 1)] += s0;
+                d[((j >> 1) << 2) + (j & 1) + 2] += s1;
+            }
+        }
+    }
+#else
 #pragma unroll
     for (auto i = 0; i < 32; ++i) {
         d[i] = 0.f;
@@ -158,6 +268,7 @@ __global__ void __launch_bounds__(128, 1)
     for (auto i = 0; i < 32; ++i) {
         fence_operand(d[i]);
     }
+#endif
     // fragment: row 16 w + lane / 4 + 8 ((i / 2) % 2), column (sample) 8 (i / 4) + 2 (lane % 4) + i % 2
     const auto w = t >> 5;
     const auto lane = t & 31;
@@ -179,6 +290,7 @@ __global__ void __launch_bounds__(128, 1)
             *reinterpret_cast<uint16_t *>(dst + size_t(y) * tile.pitch) = uint16_t(s0 | (s1 << 8));
         }
     }
+#endif // 2 == HJPG_DEC_TRANSFORM_CUDA_CORES
 #endif
 }
 
@@ -321,12 +433,93 @@ __global__ void __launch_bounds__(128) colour_kernel(const uint8_t *__restrict__
 
 } // namespace
 
+namespace {
+
+/// Makes @p p at least @p bytes large (contents not kept)
+template <typename T> void grow_bytes(T *&p, size_t &cap, size_t bytes)
+{
+    bytes = std::max<size_t>(16, bytes);
+    if (bytes > cap) {
+        CUDA_CHECK(cudaFree(p));
+        p = nullptr;
+        void *q = nullptr;
+        CUDA_CHECK(cudaMalloc(&q, bytes));
+        p = static_cast<T *>(q);
+        cap = bytes;
+    }
+}
+
+/// B'_hi, B'_lo of one quantization table (natural order) in the swizzled operand layout, 16 KB
+std::vector<uint8_t> bprime_pair(const std::array<int, 64> &qt)
+{
+    // B'[j][n] = q[zz_j] K64[zz_j][n]; K64[(u, v)][(r, c)] = C[u][r] C[v][c]
+    double C[8][8];
+    for (auto u = 0; u < 8; ++u) {
+        for (auto x = 0; x < 8; ++x) {
+            C[u][x] = (0 == u ? std::sqrt(1.0 / 8) : std::sqrt(2.0 / 8)) * std::cos(M_PI * (2 * x + 1) * u / 16.0);
+        }
+    }
+    std::array<double, 64 * 64> b{};
+    for (auto j = 0; j < 64; ++j) {
+        const auto uv = ZIGZAG[j];
+        const auto q = double(qt[uv]);
+        for (auto n = 0; n < 64; ++n) {
+            b[j * 64 + n] = q * C[uv >> 3][n >> 3] * C[uv & 7][n & 7];
+            if (65504.0 < std::fabs(b[j * 64 + n])) {
+                HJPG_ERROR("quantization step too large for fp16");
+            }
+        }
+    }
+    std::array<__half, 64 * 64> hi{}, lo{};
+    split_halves(b, hi, lo);
+    std::vector<uint8_t> bp(16384);
+    for (auto part = 0; part < 2; ++part) {
+        const auto &h = 0 == part ? hi : lo;
+        for (auto k = 0; k < 64; ++k) {
+            for (auto n = 0; n < 64; ++n) {
+                *reinterpret_cast<__half *>(bp.data() + part * 8192 + operand_offset(n, k)) = h[k * 64 + n];
+            }
+        }
+    }
+    return bp;
+}
+
+} // namespace
+
 dec_transform_t::device_t::device_t(const dec_plan_t &plan)
 {
-    std::map<std::pair<size_t, int>, int> table_of; // (file, tq) -> B' pair
-    std::vector<uint8_t> bp;
-    std::vector<dec_tile_t> tiles;
-    std::vector<dec_image_t> images;
+    prepare(plan, nullptr);
+    CUDA_CHECK(cudaStreamSynchronize(nullptr));
+}
+
+void dec_transform_t::device_t::prepare(const dec_plan_t &plan, cudaStream_t stream)
+{
+    std::map<std::array<int, 64>, int> table_of; // steps -> B' pair of this plan
+    auto &bp = host_bprime;
+    auto &tiles = host_tiles;
+    auto &images = host_images;
+    bp.clear();
+    tiles.clear();
+    images.clear();
+    out_offset.clear();
+    max_pixels = 0;
+    max_height = 0;
+    {
+        auto n = size_t(0); // tiles of the batch, for one allocation
+        for (const auto &f : plan.files) {
+            for (const auto &sc : f.scans) {
+                const auto nonint = 1 == sc.comps.size();
+                for (const auto ci : sc.comps) {
+                    const auto &comp = f.comps[ci];
+                    const auto g = size_t(sc.mcus_x) * (nonint ? 1 : comp.h) * size_t(sc.mcus_y) * (nonint ? 1 : comp.v);
+                    n += (g + 63) / 64;
+                }
+            }
+        }
+        tiles.reserve(n);
+        images.reserve(plan.files.size());
+        out_offset.reserve(plan.files.size());
+    }
     size_t plane_off = 0, out_off = 0;
     for (size_t fi = 0; fi < plan.files.size(); ++fi) {
         const auto &f = plan.files[fi];
@@ -340,6 +533,7 @@ dec_transform_t::device_t::device_t(const dec_plan_t &plan)
         out_off += size_t(im.out_pitch) * f.height;
         max_pixels = std::max(max_pixels, uint32_t(f.width) * uint32_t(f.height));
         max_height = std::max(max_height, uint32_t(f.height));
+        int tab[4] = {-1, -1, -1, -1}; // B' pair per component
         for (size_t c = 0; c < f.comps.size(); ++c) {
             const auto &comp = f.comps[c];
             im.plane[c] = plane_off;
@@ -350,38 +544,22 @@ dec_transform_t::device_t::device_t(const dec_plan_t &plan)
             im.fv[c] = uint32_t(f.vmax / comp.v);
             plane_off += size_t(im.pitch[c]) * 8 * comp.blocks_y;
             plane_off = (plane_off + 15) & ~size_t(15);
-            const auto key = std::make_pair(fi, comp.tq);
-            if (!table_of.count(key)) {
-                // B'[j][n] = q[zz_j] K64[zz_j][n]; K64[(u, v)][(r, c)] = C[u][r] C[v][c]
-                std::array<double, 64 * 64> b{};
-                const auto C = [](int u, int x) {
-                    return (0 == u ? std::sqrt(1.0 / 8) : std::sqrt(2.0 / 8)) * std::cos(M_PI * (2 * x + 1) * u / 16.0);
-                };
-                for (auto j = 0; j < 64; ++j) {
-                    const auto uv = ZIGZAG[j];
-                    const auto q = double(f.qt[comp.tq][uv]);
-                    for (auto n = 0; n < 64; ++n) {
-                        b[j * 64 + n] = q * C(uv >> 3, n >> 3) * C(uv & 7, n & 7);
-                        if (65504.0 < std::fabs(b[j * 64 + n])) {
-                            HJPG_ERROR("file " + std::to_string(fi) + ": quantization step too large for fp16");
-                        }
+            const auto &qt = f.qt[comp.tq];
+            auto t = table_of.find(qt);
+            if (table_of.end() == t) {
+                auto cached = bprime_cache.find(qt);
+                if (bprime_cache.end() == cached) {
+                    try {
+                        cached = bprime_cache.emplace(qt, bprime_pair(qt)).first;
+                    } catch (const std::exception &e) {
+                        HJPG_ERROR("file " + std::to_string(fi) + ": " + e.what());
                     }
                 }
-                std::array<__half, 64 * 64> hi{}, lo{};
-                split_halves(b, hi, lo);
                 const auto base = bp.size();
-                bp.resize(base + 16384);
-                for (auto part = 0; part < 2; ++part) {
-                    const auto &h = 0 == part ? hi : lo;
-                    for (auto k = 0; k < 64; ++k) {
-                        for (auto n = 0; n < 64; ++n) {
-                            *reinterpret_cast<__half *>(bp.data() + base + part * 8192 + operand_offset(n, k)) =
-                                h[k * 64 + n];
-                        }
-                    }
-                }
-                table_of[key] = int(base / 16384);
+                bp.insert(bp.end(), cached->second.begin(), cached->second.end());
+                t = table_of.emplace(qt, int(base / 16384)).first;
             }
+            tab[c] = t->second;
         }
         images.push_back(im);
         for (const auto &sc : f.scans) {
@@ -402,7 +580,7 @@ dec_transform_t::device_t::device_t(const dec_plan_t &plan)
                     t.grid_w = gw;
                     t.mcus_x = uint32_t(sc.mcus_x);
                     t.pitch = im.pitch[ci];
-                    t.table = uint16_t(table_of[std::make_pair(fi, comp.tq)]);
+                    t.table = uint16_t(tab[ci]);
                     t.h = uint8_t(h);
                     t.v = uint8_t(v);
                     t.nbl = uint8_t(sc.nbl);
@@ -413,20 +591,31 @@ dec_transform_t::device_t::device_t(const dec_plan_t &plan)
             }
         }
     }
-    host_images = images;
     tiles_n = tiles.size();
     images_n = images.size();
     plane_bytes = std::max<size_t>(16, plane_off);
     rgb_bytes = std::max<size_t>(16, out_off);
-    CUDA_CHECK(cudaMalloc(&bprime, std::max<size_t>(16, bp.size())));
-    CUDA_CHECK(cudaMemcpy(bprime, bp.data(), bp.size(), cudaMemcpyHostToDevice));
-    CUDA_CHECK(cudaMalloc(&this->tiles, std::max<size_t>(1, tiles_n) * sizeof(dec_tile_t)));
-    CUDA_CHECK(cudaMemcpy(this->tiles, tiles.data(), tiles_n * sizeof(dec_tile_t), cudaMemcpyHostToDevice));
-    CUDA_CHECK(cudaMalloc(&this->images, std::max<size_t>(1, images_n) * sizeof(dec_image_t)));
-    CUDA_CHECK(cudaMemcpy(this->images, images.data(), images_n * sizeof(dec_image_t), cudaMemcpyHostToDevice));
-    CUDA_CHECK(cudaMalloc(&planes, plane_bytes));
-    CUDA_CHECK(cudaMalloc(&rgb, rgb_bytes));
-    CUDA_CHECK(cudaFuncSetAttribute(transform_kernel, cudaFuncAttributeMaxDynamicSharedMemorySize, SMEM_BYTES));
+    grow_bytes(bprime, cap_bprime, bp.size());
+    grow_bytes(this->tiles, cap_tiles, tiles_n * sizeof(dec_tile_t));
+    grow_bytes(this->images, cap_images, images_n * sizeof(dec_image_t));
+    grow_bytes(planes, cap_planes, plane_bytes);
+    grow_bytes(rgb, cap_rgb, rgb_bytes);
+    if (!bp.empty()) {
+        CUDA_CHECK(cudaMemcpyAsync(bprime, bp.data(), bp.size(), cudaMemcpyHostToDevice, stream));
+    }
+    if (tiles_n) {
+        CUDA_CHECK(cudaMemcpyAsync(this->tiles, tiles.data(), tiles_n * sizeof(dec_tile_t), cudaMemcpyHostToDevice,
+                                   stream));
+    }
+    if (images_n) {
+        CUDA_CHECK(cudaMemcpyAsync(this->images, images.data(), images_n * sizeof(dec_image_t), cudaMemcpyHostToDevice,
+                                   stream));
+    }
+    static const auto smem_set = [] {
+        CUDA_CHECK(cudaFuncSetAttribute(transform_kernel, cudaFuncAttributeMaxDynamicSharedMemorySize, SMEM_BYTES));
+        return true;
+    }();
+    (void)smem_set;
 }
 
 dec_transform_t::device_t::~device_t()

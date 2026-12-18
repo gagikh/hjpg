@@ -864,6 +864,9 @@ void UnitTests::unitTransform()
     if (!m_gpu) {
         QSKIP(m_why.c_str());
     }
+#if HJPG_ENC_TRANSFORM_CUDA_CORES
+    QSKIP("checks the wgmma tiles; the CUDA-core transform is checked by encoderEnd (byte-identical files)");
+#endif
     std::cout << "unit,width,height,pitch,batch,quality,units,bad_a_blocks,flips,ties,bad_persistent" << std::endl;
     auto bad = 0;
     auto flips = 0;
@@ -943,6 +946,9 @@ void UnitTests::encoderFused()
     if (!m_gpu) {
         QSKIP(m_why.c_str());
     }
+#if HJPG_ENC_TRANSFORM_CUDA_CORES
+    QSKIP("the fused encoder needs the tensor-core transform");
+#endif
     std::cout << "fused,width,height,quality,restart_per_row,units,ctas,bad_units,bad_units_7_ctas,bad_files,fallback_units"
               << std::endl;
     auto bad = 0;

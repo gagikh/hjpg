@@ -18,8 +18,10 @@
 
 #include <cuda_runtime_api.h>
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
+#include <map>
 #include <vector>
 
 namespace HJPG {
@@ -56,13 +58,20 @@ struct dec_transform_t
     /// Row pitch of a decoded RGB image: 3 width rounded up to 16 B
     static size_t rgb_pitch(int width) { return (size_t(3) * width + 15) & ~size_t(15); }
 
-    /// Device memory of D3 for a plan (constructor allocates and uploads, destructor frees)
+    /// Device memory of D3: allocated for the largest plan prepared so far and reused (prepare)
     struct device_t
     {
-        explicit device_t(const dec_plan_t &plan);
+        device_t() = default;
+        explicit device_t(const dec_plan_t &plan); ///< prepare(plan, nullptr), synchronized
         ~device_t();
         device_t(const device_t &) = delete;
         device_t &operator=(const device_t &) = delete;
+
+        /**
+         * @brief Builds the tiles, images and B' operands of @p plan on the host (B' once per distinct quantization
+         *        table, cached across calls), makes the buffers large enough and enqueues the uploads
+         */
+        void prepare(const dec_plan_t &plan, cudaStream_t stream);
 
         void *bprime = nullptr;       ///< B'_hi, B'_lo per table: 2 x 8 KB in the swizzled operand layout
         dec_tile_t *tiles = nullptr;
@@ -73,6 +82,11 @@ struct dec_transform_t
         uint32_t max_pixels = 0, max_height = 0;
         std::vector<unsigned long long> out_offset; ///< per file: its image in rgb
         std::vector<dec_image_t> host_images;       ///< per file: planes and output (host copy)
+        /// allocated capacities in bytes, and the host staging the asynchronous uploads read
+        size_t cap_bprime = 0, cap_tiles = 0, cap_images = 0, cap_planes = 0, cap_rgb = 0;
+        std::vector<uint8_t> host_bprime;
+        std::vector<dec_tile_t> host_tiles;
+        std::map<std::array<int, 64>, std::vector<uint8_t>> bprime_cache; ///< natural-order steps -> B' pair
     };
 
     /// Enqueues D3 on the coefficients of dec_entropy_t::run; @p colour false: the transform only (planes, no RGB)

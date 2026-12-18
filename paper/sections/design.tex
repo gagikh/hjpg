@@ -9,7 +9,8 @@ to 0.09 of a step. We therefore split $B = B_\mathrm{hi} + B_\mathrm{lo}$ with $
 $B_\mathrm{lo} = \mathrm{fp16}(B - B_\mathrm{hi})$ and accumulate both products in fp32. On the H100, the largest
 difference to float64 over qualities 50 to 100 is $2.3\times10^{-4}$ of a step, and no coefficient rounds
 differently except at exact ties: the DC term is a sum divided by 8 and lands on $x.5$ often, where we round half
-away from zero as libjpeg's float path does. The split costs a second GEMM, about 380 floating-point operations
+away from zero, the symmetric rounding of libjpeg's integer quantizer (its float path rounds halves upward, so its
+files can differ from ours at such ties). The split costs a second GEMM, about 380 floating-point operations
 per pixel in all, which the tensor cores absorb without becoming the limit (Section~\ref{sec:results}). bf16 was
 rejected (eight times coarser), as were TF32 and int8 formulations.
 
@@ -24,8 +25,11 @@ from float64 only at exact ties ($3\times10^{-5}$ of them), and by 0.07 levels a
 m64n64k16 instructions per half of the split. Fast DCTs need 29 additions and 5 to 11 multiplications per 8
 points~\cite{arai1988,loeffler1989}, far fewer operations than the 4096 multiply-adds per block of the dense
 product, but on the CUDA cores, which the rest of the codec needs. On the tensor cores the dense product is
-free: the encoder's transform phase takes about 1.4k cycles per 192-block unit, against 4.3k for colour
-conversion and 70k for entropy coding (Section~\ref{sec:results}).
+nearly free: of the about 8.1k cycles that step 2 spends on a 192-block unit, the split GEMM takes 1.4k (colour
+conversion 4.3k), so for 64 4K images about 0.4\,ms of step 2's 2.5\,ms, against 3.4\,ms for the entropy coder
+(Section~\ref{sec:results}). The same step with the transform on the CUDA cores, even as the separable $CXC^\top$
+with far fewer multiply-adds, takes two to three times as long, since those cores also convert the colours
+(Table~\ref{tab:ablation}).
 
 \section{Codec design}
 \label{sec:codec}
@@ -51,7 +55,9 @@ output of a serial Python and C++ encoder of the same pipeline, at qualities 50,
 restart markers.
 
 \paragraph{Decoder.} The decoder takes any baseline file (any tables, 4:4:4, 4:2:2, 4:2:0 or gray, restart markers
-or not). The host parses the headers into a plan. The GPU unstuffs each segment, then decodes it by
+or not). The host parses the headers into a plan; it does not read the entropy data of a file's only scan (the
+GPU finds its restart markers and its end, and the segments with them), only those of files with several scans. The
+GPU unstuffs each segment, then decodes it by
 self-synchronization~\cite{weissenberger2018,weissenberger2021}: the segment is cut into subsequences of $S$ bits,
 one thread each. In pass 1 every thread decodes its subsequence from a guessed state (bit position, block in the
 MCU, zigzag position) and records eight checkpoints. In each sync pass a thread whose entry state changed decodes
@@ -63,3 +69,12 @@ MCU synchronizes much later (1.1--2.0\,kbit on average), because the four Y bloc
 or two sync passes suffice; small batches use shorter subsequences for parallelism (Section~\ref{sec:kernels}).
 The coefficients then go through the transform GEMM into 8-bit planes, and a last kernel upsamples the chroma with
 libjpeg's fancy (triangular) filter and converts to RGB with libjpeg's integer formulas~\cite{libjpegturbo}.
+
+\paragraph{End to end.} One call takes the files in host memory and returns the RGB images in device memory, as
+\nvjpeg's batched decode does: it parses the headers, uploads every file from its own pageable buffer (the driver
+stages the copy, which takes host time), builds D3's descriptors and runs D2 and D3. The host builds the descriptors
+while the GPU runs D2's first passes. A batch of at least 128\,MB of files is decoded in two parts of about equal bytes
+on two streams: part 0 is uploaded and its D2 enqueued, and while the GPU decodes it the host uploads part 1, so that
+one copy is in flight beside one decode. More parts would not help: the copies share the host's memory bandwidth, and
+smaller parts leave the GPU less parallel work. Below about 100\,MB the split is slower, since the second part's D2
+starts only after the host has finished the first part's sync passes (Section~\ref{sec:results}).

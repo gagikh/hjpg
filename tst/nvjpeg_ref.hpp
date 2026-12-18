@@ -38,6 +38,12 @@
 #include <cmath>
 #include <cstdint>
 #include <cstring>
+#include <filesystem>
+#include <fstream>
+#include <sched.h>
+#include <thread>
+#include <map>
+#include <memory>
 #include <random>
 #include <string>
 #include <vector>
@@ -138,6 +144,61 @@ inline std::vector<uint8_t> test_picture(int width, int height, size_t pitch, un
     return img;
 }
 
+/**
+ * @brief Picture @p index of a set of real pictures prepared as binary PPM (P6, 8-bit) files of exactly
+ *        width x height in @p dir/WIDTHxHEIGHT/ (py/prepare_pictures.py), in file-name order, cycling when the batch
+ *        has more images than the set; interleaved RGB rows of @p pitch bytes. Throws when there is none.
+ */
+inline std::vector<uint8_t> real_picture(const std::string &dir, int width, int height, size_t pitch, int index)
+{
+    static std::map<std::string, std::vector<std::string>> lists; // directory -> its .ppm files, sorted
+    const auto sub = dir + "/" + std::to_string(width) + "x" + std::to_string(height);
+    auto &files = lists[sub];
+    if (files.empty()) {
+        std::error_code ec;
+        for (const auto &e : std::filesystem::directory_iterator(sub, ec)) {
+            if (".ppm" == e.path().extension()) {
+                files.push_back(e.path().string());
+            }
+        }
+        std::sort(files.begin(), files.end());
+        if (files.empty()) {
+            HJPG_ERROR("no .ppm pictures in " + sub);
+        }
+    }
+    const auto &path = files[size_t(index) % files.size()];
+    std::ifstream f(path, std::ios::binary);
+    std::string magic;
+    int w = 0, h = 0, maxval = 0;
+    f >> magic >> w >> h >> maxval;
+    f.get(); // the one whitespace byte before the samples
+    if ("P6" != magic || width != w || height != h || 255 != maxval) {
+        HJPG_ERROR(path + ": not an 8-bit P6 of " + std::to_string(width) + "x" + std::to_string(height));
+    }
+    std::vector<uint8_t> img(pitch * height, 0);
+    for (auto y = 0; y < height; ++y) {
+        f.read(reinterpret_cast<char *>(img.data() + size_t(y) * pitch), std::streamsize(3) * width);
+    }
+    if (!f) {
+        HJPG_ERROR(path + ": truncated");
+    }
+    return img;
+}
+
+/// Distinct synthetic pictures a batch cycles through (the benchmarks' --distinct; 4 before 18 December)
+inline int &synthetic_pictures()
+{
+    static int n = 4;
+    return n;
+}
+
+/// The benchmarks' picture @p index: a real one from @p dir when it is not empty, else test_picture
+inline std::vector<uint8_t> picture(const std::string &dir, int width, int height, size_t pitch, unsigned seed, int index)
+{
+    return dir.empty() ? test_picture(width, height, pitch, seed + unsigned(index % std::max(1, synthetic_pictures())))
+                       : real_picture(dir, width, height, pitch, index);
+}
+
 /// PSNR (dB) of two interleaved RGB images over the visible pixels; 99 when identical
 inline double psnr(const uint8_t *a, size_t pitch_a, const uint8_t *b, size_t pitch_b, int width, int height)
 {
@@ -172,7 +233,9 @@ inline int max_abs_diff(const uint8_t *a, size_t pitch_a, const uint8_t *b, size
  * @class encoder_t
  * @brief nvJPEG's CUDA encoder (H100 has no hardware JPEG encoder): baseline, 4:2:0, standard Huffman
  *        tables (no optimized Huffman: the same tables as hjpg), no restart markers. One encoder state
- *        per image of the batch, so a batch is enqueued before the first bitstream is read back.
+ *        per image of the batch, so a batch is enqueued before the first bitstream is read back. With
+ *        set_streams(k > 1) image i goes to worker stream i % k (forked from and joined back into the
+ *        caller's stream), so the encodes of different images can overlap on the GPU.
  */
 class encoder_t
 {
@@ -189,6 +252,7 @@ public:
     }
     ~encoder_t()
     {
+        set_streams(1);
         for (auto s : m_states) {
             nvjpegEncoderStateDestroy(s);
         }
@@ -204,6 +268,47 @@ public:
         m_quality = quality;
     }
     int quality() const { return m_quality; }
+
+    /// Chroma sampling of the files (NVJPEG_CSS_420 by default; 444, 422, GRAY)
+    void set_sampling(nvjpegChromaSubsampling_t css)
+    {
+        NVJPEG_CHECK(nvjpegEncoderParamsSetSamplingFactors(m_params, css, m_stream));
+    }
+    /// Restart interval in MCUs (0: none)
+    void set_restart(int mcus) { NVJPEG_CHECK(nvjpegEncoderParamsSetRestartInterval(m_params, mcus, m_stream)); }
+    /// Huffman tables optimized per image (false: the standard tables)
+    void set_optimized_huffman(bool on)
+    {
+        NVJPEG_CHECK(nvjpegEncoderParamsSetOptimizedHuffman(m_params, on ? 1 : 0, m_stream));
+    }
+
+    /// Spreads the images of a batch over @p k worker streams (1: everything on the caller's stream)
+    void set_streams(int k)
+    {
+        for (auto i = size_t(0); i < m_workers.size(); ++i) {
+            cudaStreamDestroy(m_workers[i]);
+            cudaEventDestroy(m_joins[i]);
+        }
+        m_workers.clear();
+        m_joins.clear();
+        if (m_fork) {
+            cudaEventDestroy(m_fork);
+            m_fork = nullptr;
+        }
+        if (k < 2) {
+            return;
+        }
+        CUDA_CHECK(cudaEventCreateWithFlags(&m_fork, cudaEventDisableTiming));
+        for (auto i = 0; i < k; ++i) {
+            cudaStream_t w = nullptr;
+            cudaEvent_t e = nullptr;
+            CUDA_CHECK(cudaStreamCreateWithFlags(&w, cudaStreamNonBlocking));
+            CUDA_CHECK(cudaEventCreateWithFlags(&e, cudaEventDisableTiming));
+            m_workers.push_back(w);
+            m_joins.push_back(e);
+        }
+    }
+    int streams() const { return m_workers.empty() ? 1 : int(m_workers.size()); }
 
     /// Upper bound of one bitstream of a width x height image (nvjpegEncodeGetBufferSize)
     size_t max_length(int width, int height) const
@@ -221,12 +326,18 @@ public:
             NVJPEG_CHECK(nvjpegEncoderStateCreate(m_handle, &s, m_stream));
             m_states.push_back(s);
         }
+        if (m_fork) {
+            CUDA_CHECK(cudaEventRecord(m_fork, m_stream));
+            for (auto w : m_workers) {
+                CUDA_CHECK(cudaStreamWaitEvent(w, m_fork, 0));
+            }
+        }
         for (auto i = 0; i < batch; ++i) {
             nvjpegImage_t src{};
             src.channel[0] = const_cast<uint8_t *>(rgb + i * image_bytes);
             src.pitch[0] = pitch;
-            NVJPEG_CHECK(
-                nvjpegEncodeImage(m_handle, m_states[i], m_params, &src, NVJPEG_INPUT_RGBI, width, height, m_stream));
+            NVJPEG_CHECK(nvjpegEncodeImage(m_handle, m_states[i], m_params, &src, NVJPEG_INPUT_RGBI, width, height,
+                                           stream_of(i)));
         }
         m_batch = batch;
     }
@@ -235,7 +346,7 @@ public:
     size_t length(int i) const
     {
         size_t n = 0;
-        NVJPEG_CHECK(nvjpegEncodeRetrieveBitstream(m_handle, m_states[i], nullptr, &n, m_stream));
+        NVJPEG_CHECK(nvjpegEncodeRetrieveBitstream(m_handle, m_states[i], nullptr, &n, stream_of(i)));
         return n;
     }
 
@@ -244,8 +355,8 @@ public:
     {
         auto n = length(i);
         std::vector<uint8_t> out(n);
-        NVJPEG_CHECK(nvjpegEncodeRetrieveBitstream(m_handle, m_states[i], out.data(), &n, m_stream));
-        CUDA_CHECK(cudaStreamSynchronize(m_stream));
+        NVJPEG_CHECK(nvjpegEncodeRetrieveBitstream(m_handle, m_states[i], out.data(), &n, stream_of(i)));
+        CUDA_CHECK(cudaStreamSynchronize(stream_of(i)));
         out.resize(n);
         return out;
     }
@@ -265,20 +376,116 @@ public:
             if (lengths[i] > stride) {
                 HJPG_ERROR("bitstream " + std::to_string(i) + " longer than the stride");
             }
-            NVJPEG_CHECK(
-                nvjpegEncodeRetrieveBitstreamDevice(m_handle, m_states[i], out + i * stride, &lengths[i], m_stream));
+            NVJPEG_CHECK(nvjpegEncodeRetrieveBitstreamDevice(m_handle, m_states[i], out + i * stride, &lengths[i],
+                                                             stream_of(i)));
             total += lengths[i];
+        }
+        for (auto w = size_t(0); w < m_workers.size(); ++w) {
+            CUDA_CHECK(cudaEventRecord(m_joins[w], m_workers[w]));
+            CUDA_CHECK(cudaStreamWaitEvent(m_stream, m_joins[w], 0));
         }
         return total;
     }
 
 private:
+    cudaStream_t stream_of(int i) const { return m_workers.empty() ? m_stream : m_workers[i % m_workers.size()]; }
+
     cudaStream_t m_stream = nullptr;
+    std::vector<cudaStream_t> m_workers;
+    std::vector<cudaEvent_t> m_joins;
+    cudaEvent_t m_fork = nullptr;
     nvjpegHandle_t m_handle = nullptr;
     nvjpegEncoderParams_t m_params = nullptr;
     std::vector<nvjpegEncoderState_t> m_states;
     int m_quality = 0;
     int m_batch = 0;
+};
+
+/**
+ * @class threaded_encoder_t
+ * @brief nvJPEG's CUDA encoder driven by several host threads: thread t has its own encoder_t (handle, params,
+ *        states) on its own stream and encodes images t, t + T, ... of the batch, then copies their bitstreams
+ *        into device memory. nvJPEG has no batched encoder and spends about 0.1 ms of host time per image, so
+ *        this is its fastest batch encode with T CPU cores.
+ */
+class threaded_encoder_t
+{
+public:
+    /// @p threads <= 0: the CPUs this process may run on
+    threaded_encoder_t(int threads)
+    {
+        if (threads <= 0) {
+            cpu_set_t set;
+            threads = 0 == sched_getaffinity(0, sizeof(set), &set) ? CPU_COUNT(&set) : 1;
+        }
+        CUDA_CHECK(cudaEventCreateWithFlags(&m_fork, cudaEventDisableTiming));
+        for (auto t = 0; t < threads; ++t) {
+            cudaStream_t s = nullptr;
+            cudaEvent_t e = nullptr;
+            CUDA_CHECK(cudaStreamCreateWithFlags(&s, cudaStreamNonBlocking));
+            CUDA_CHECK(cudaEventCreateWithFlags(&e, cudaEventDisableTiming));
+            m_streams.push_back(s);
+            m_joins.push_back(e);
+            m_encoders.push_back(std::make_unique<encoder_t>(s));
+        }
+    }
+    ~threaded_encoder_t()
+    {
+        m_encoders.clear();
+        for (auto t = size_t(0); t < m_streams.size(); ++t) {
+            cudaStreamDestroy(m_streams[t]);
+            cudaEventDestroy(m_joins[t]);
+        }
+        cudaEventDestroy(m_fork);
+    }
+    threaded_encoder_t(const threaded_encoder_t &) = delete;
+    threaded_encoder_t &operator=(const threaded_encoder_t &) = delete;
+
+    int threads() const { return int(m_encoders.size()); }
+    void set_quality(int quality)
+    {
+        for (auto &e : m_encoders) {
+            e->set_quality(quality);
+        }
+    }
+
+    /**
+     * @brief Encodes @p batch device images (image i at @p rgb + i @p image_bytes) into device memory, bitstream i
+     *        at @p out + i @p stride, forked from and joined back into @p stream; returns the total bytes
+     */
+    size_t encode_device(const uint8_t *rgb, int width, int height, size_t pitch, size_t image_bytes, int batch,
+                         uint8_t *out, size_t stride, cudaStream_t stream)
+    {
+        const auto T = std::min(threads(), batch);
+        CUDA_CHECK(cudaEventRecord(m_fork, stream));
+        std::vector<size_t> totals(T, 0);
+        std::vector<std::thread> pool;
+        for (auto t = 0; t < T; ++t) {
+            pool.emplace_back([&, t] {
+                const auto n = (batch - t + T - 1) / T; // images t, t + T, ...
+                std::vector<size_t> lengths;
+                CUDA_CHECK(cudaStreamWaitEvent(m_streams[t], m_fork, 0));
+                m_encoders[t]->encode(rgb + t * image_bytes, width, height, pitch, image_bytes * T, n);
+                totals[t] = m_encoders[t]->retrieve_device(out + t * stride, stride * T, lengths);
+                CUDA_CHECK(cudaEventRecord(m_joins[t], m_streams[t]));
+            });
+        }
+        for (auto &th : pool) {
+            th.join();
+        }
+        auto total = size_t(0);
+        for (auto t = 0; t < T; ++t) {
+            CUDA_CHECK(cudaStreamWaitEvent(stream, m_joins[t], 0));
+            total += totals[t];
+        }
+        return total;
+    }
+
+private:
+    std::vector<cudaStream_t> m_streams;
+    std::vector<cudaEvent_t> m_joins;
+    std::vector<std::unique_ptr<encoder_t>> m_encoders;
+    cudaEvent_t m_fork = nullptr;
 };
 
 // ----------------------------------------------------------------------------------------- decoder

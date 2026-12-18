@@ -12,16 +12,28 @@ libjpeg-exact upsampling and colour.
 
 | | 1080p | 4K | 8K |
 |---|---|---|---|
-| encode, hjpg | 1.62 | 6.61 | 20.4 |
-| encode, nvJPEG (CUDA) | 7.88 | 14.63 | fails (memory) |
+| encode, hjpg | 1.63 | 6.59 | 20.4 |
+| encode, nvJPEG (CUDA) | 8.44 | 15.16 | fails (memory) |
+| encode, nvJPEG on 4 host threads | 4.80 | 10.06 | fails (memory) |
 | encode, GPUJPEG | 9.29 | 18.44 | 52.2 |
-| decode to RGB, hjpg | 2.68 | 8.96 | 41.5 |
-| decode to RGB, nvJPEG hardware engines | 10.49 | 40.74 | 162 |
+| decode to RGB, hjpg end to end (JPEG files in host memory, one CPU thread) | 4.21 | 13.6 | 66.8 |
+| decode to RGB, hjpg GPU part (files already in device memory) | 2.80 | 9.04 | 41.8 |
+| decode to RGB, nvJPEG hardware engines | 10.47 | 40.69 | 162 |
 | decode to RGB, jpeggpu + hjpg's colour kernel | 81.2 | 90.4 | 126.5 |
 
-All sizes, batches 1, 16 and 64, qualities 75 and 95: `data/h100/size_sweep.csv`, `data/h100/decoder_sweep.csv` and
-the paper. A single small image is the exception: nvJPEG's hardware decodes one 256x256 file in 0.07 ms, hjpg needs
-0.46 ms.
+Batches of 64 different synthetic pictures. All sizes, batches 1 and 64, qualities 75 and 95:
+`data/h100/size_sweep.csv`, `data/h100/decoder_sweep.csv` and the paper, which also has photographs (Kodak, DIV2K,
+CLIC), other kinds of files (4:4:4, 4:2:2, gray, restart markers, optimized tables, mixed sizes) and repeated runs.
+
+hjpg is built for batches, as a data loader for training or inference uses them. A single small image is the
+hardware engines' case: they decode one 256x256 file in 0.075 ms, hjpg needs 0.50 ms end to end. The end-to-end
+decode includes the upload of the files from pageable host memory, which slows down severalfold on a host whose
+memory bandwidth other jobs use; the GPU parts vary by a few per cent. On photographs the files are larger and the
+decoder's lead shrinks (1.9-2.8x for 64 4K images at quality 75).
+
+Build options: `HJPG_ENC_TRANSFORM_CUDA_CORES` and `HJPG_DEC_TRANSFORM_CUDA_CORES` (0: the 8x8 transform on the
+tensor cores, the default; 2: on the CUDA cores, separable, to leave the tensor cores to other work; the tensor cores are
+1.4x as fast for the encoder, but only 1.02-1.08x for the decoder end to end). The fused encoder needs the tensor-core transform.
 
 ## Documents
 

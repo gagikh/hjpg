@@ -5,8 +5,8 @@
   "creators": [
     {"name": "Hakobyan, Gagik", "affiliation": "Yerevan State University", "orcid": "0009-0008-5654-4492"},
     {"name": "Sargsyan, Sevak", "affiliation": "Russian-Armenian University, Institute of Mathematics, Physics and High Technologies", "orcid": "0000-0002-8831-4965"},
-    {"name": "Sargsyan, Vahe", "affiliation": "Yerevan State University; Institute for Informatics and Automation Problems", "orcid": "0000-0001-7861-983X"},
-    {"name": "Saroyan, Erik", "affiliation": "Yerevan State University", "orcid": "0009-0009-7028-9595"}
+    {"name": "Saroyan, Erik", "affiliation": "Yerevan State University", "orcid": "0009-0009-7028-9595"},
+    {"name": "Sargsyan, Vahe", "affiliation": "Yerevan State University; Institute for Informatics and Automation Problems", "orcid": "0000-0001-7861-983X"}
   ],
   "license": "MIT",
   "keywords": ["JPEG", "tensor cores", "DCT", "Huffman coding", "NVIDIA H100", "Hopper", "wgmma", "CUDA"],

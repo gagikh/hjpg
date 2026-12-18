@@ -79,7 +79,10 @@ int main(int argc, char **argv)
     options.add("sizes", "comma separated WIDTHxHEIGHT", "512x512,1920x1080,3840x2160")
         .add("batches", "comma separated batch sizes", "1,16,64")
         .add("qualities", "comma separated qualities", "75,95")
-        .add("ops", "comma separated: fused, unfused, nvjpeg", "fused,unfused,nvjpeg")
+        .add("ops", "comma separated: fused, unfused, nvjpeg, nvjpeg_streams, nvjpeg_threads",
+             "fused,unfused,nvjpeg")
+        .add("nv-streams", "nvjpeg_streams: worker streams, image i on stream i % this", 8)
+        .add("nv-threads", "nvjpeg_threads: host threads, one encoder and stream each (0: the CPUs of the process)", 0)
         .add("restart", "1: one restart segment per MCU row (hjpg only; nvJPEG never)", 0)
         .add("rounds", "alternating rounds per configuration", 3)
         .add("iterations", "timed calls per op and round", 20)
@@ -88,8 +91,12 @@ int main(int argc, char **argv)
         .add("cool-down-ms", "idle pause before every op's series", 1000)
         .add("max-mib", "skip configurations whose buffers exceed this (0: half the free device memory)", 0)
         .add("seed", "picture seed", 7)
+        .add("distinct", "synthetic pictures a batch cycles through", 4)
+        .add("pictures", "real pictures instead of the synthetic ones: a directory with WIDTHxHEIGHT/*.ppm "
+                         "(py/prepare_pictures.py)", "")
         .add("phases", "1: print the cycles per phase of steps 2 and 3 (builds with -DHJPG_PHASE_STAMPS=1)", 0);
     options.parse(app);
+    const auto pictures = options.get_string("pictures");
 
     try {
         HJPG::print_build_config(std::cerr);
@@ -117,7 +124,12 @@ int main(int argc, char **argv)
             max_bytes = free_bytes / 2;
         }
         const auto seed = unsigned(options.get_int("seed"));
+        nvj::synthetic_pictures() = options.get_int("distinct");
         nvj::encoder_t nv(stream);
+        nvj::encoder_t nvs(stream); // the same encoder over several worker streams
+        nvs.set_streams(options.get_int("nv-streams"));
+        nvj::threaded_encoder_t nvt(options.get_int("nv-threads"));
+        std::cout << "nvjpeg_threads," << nvt.threads() << std::endl;
         {
             int a[4];
             HJPG::enc_assembly_t::ctas_per_sm(a);
@@ -154,7 +166,7 @@ int main(int argc, char **argv)
                 }
                 std::vector<uint8_t> host(image_bytes * batch);
                 for (auto i = 0; i < batch; ++i) {
-                    const auto pic = nvj::test_picture(width, height, pitch, seed + unsigned(i % 4));
+                    const auto pic = nvj::picture(pictures, width, height, pitch, seed, i);
                     std::copy(pic.begin(), pic.end(), host.begin() + image_bytes * i);
                 }
                 uint8_t *rgb = nullptr;
@@ -197,6 +209,19 @@ int main(int argc, char **argv)
                         std::vector<size_t> lengths;
                         nv.encode(rgb, width, height, pitch, image_bytes, batch);
                         bytes["nvjpeg"] = double(nv.retrieve_device(nv_out, nv_len, lengths)) / batch;
+                        CUDA_CHECK(cudaStreamSynchronize(stream));
+                    }
+                    if (std::find(ops.begin(), ops.end(), "nvjpeg_streams") != ops.end()) {
+                        std::vector<size_t> lengths;
+                        nvs.set_quality(quality);
+                        nvs.encode(rgb, width, height, pitch, image_bytes, batch);
+                        bytes["nvjpeg_streams"] = double(nvs.retrieve_device(nv_out, nv_len, lengths)) / batch;
+                        CUDA_CHECK(cudaStreamSynchronize(stream));
+                    }
+                    if (std::find(ops.begin(), ops.end(), "nvjpeg_threads") != ops.end()) {
+                        nvt.set_quality(quality);
+                        bytes["nvjpeg_threads"] =
+                            double(nvt.encode_device(rgb, width, height, pitch, image_bytes, batch, nv_out, nv_len, stream)) / batch;
                         CUDA_CHECK(cudaStreamSynchronize(stream));
                     }
                     // the separate steps' own buffers
@@ -286,6 +311,15 @@ int main(int argc, char **argv)
                                 call = [&] {
                                     nv.encode(rgb, width, height, pitch, image_bytes, batch);
                                     nv.retrieve_device(nv_out, nv_len, lengths);
+                                };
+                            } else if ("nvjpeg_threads" == op) {
+                                call = [&] {
+                                    nvt.encode_device(rgb, width, height, pitch, image_bytes, batch, nv_out, nv_len, stream);
+                                };
+                            } else if ("nvjpeg_streams" == op) {
+                                call = [&] {
+                                    nvs.encode(rgb, width, height, pitch, image_bytes, batch);
+                                    nvs.retrieve_device(nv_out, nv_len, lengths);
                                 };
                             } else if ("step2" == op) {
                                 call = step2;

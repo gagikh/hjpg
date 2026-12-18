@@ -6,6 +6,10 @@ usually served by \nvjpeg~\cite{nvjpeg}. The H100 has dedicated hardware JPEG de
 hardware encoder~\cite{hopperguide}; its JPEG encoder runs on the CUDA cores, and its CUDA decode paths are an
 order of magnitude slower than the engines.
 
+Our target is that bulk setting: batches of images encoded or decoded together, as a data loader for training or
+batched inference does, with throughput per batch as the measure. We do not aim to beat \nvjpeg everywhere. A single
+small image, decoded with the lowest latency, is the hardware engines' case, and we report where they win.
+
 The arithmetic of JPEG is a small dense linear map per $8\times8$ block: the two-dimensional DCT is the
 $64\times64$ matrix $C\otimes C$~\cite{ahmed1974}, and quantization and the zigzag order are a diagonal scaling
 and a permutation of its rows. Fast DCT algorithms~\cite{arai1988,loeffler1989} minimise multiplications, which
@@ -21,7 +25,7 @@ goes once the transform is nearly free. The contributions are:
 \item The block DCT, quantization and zigzag order (encoder) and dequantization and inverse DCT (decoder) as one
   \wgmma GEMM with a constant operand per quantization table, split into two fp16 halves; the encoder's
   coefficients round as a float64 transform would, except at exact ties, and the decoder's samples differ from
-  float64 by at most one level on 724 of $2.8\times10^8$ samples (Sections~\ref{sec:design},~\ref{sec:kernels}).
+  float64 by one level, at exact ties, on 724 of the $2.8\times10^8$ 8-bit Y, Cb and Cr values of 168 test files (Sections~\ref{sec:design},~\ref{sec:kernels}).
 \item A complete GPU encoder: TMA-staged colour conversion and subsampling into the GEMM's operand tiles, a warp
   entropy coder that codes a block in 280 warp instructions without a serial loop, and an on-GPU assembly of
   JFIF files with byte stuffing and optional restart markers; its output is byte-identical to a serial encoder.
@@ -29,8 +33,8 @@ goes once the transform is nearly free. The contributions are:
   weissenberger2021} with a subsequence length chosen from the batch, the transform GEMM in reverse, and libjpeg's
   fancy upsampling and integer colour conversion~\cite{libjpegturbo}.
 \item Measurements over eight image sizes, batches 1, 16 and 64 and two qualities against \nvjpeg (CUDA encoder,
-  hardware and CUDA decoders), \gpujpeg~\cite{gpujpeg,holub2013} and \jpeggpu~\cite{jpeggpu}, with the measured
-  designs that lost (Section~\ref{sec:negative}).
+  hardware and CUDA decoders; our decoder timed as \nvjpeg's, from files in host memory, on one CPU thread), \gpujpeg~\cite{gpujpeg,holub2013} and \jpeggpu~\cite{jpeggpu}, an ablation with the transform on the CUDA
+  cores (dense and separable), and the measured designs that lost (Section~\ref{sec:negative}).
 \end{itemize}
 The code, the Python models every kernel was checked against, and all logs are available at
 \url{https://github.com/gagikh/hjpg}, archived as \href{https://doi.org/10.5281/zenodo.25134447}{10.5281/zenodo.25134447}.

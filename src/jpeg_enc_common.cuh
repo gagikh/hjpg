@@ -144,9 +144,80 @@ __device__ __forceinline__ void wgmma_m64n64k16(float (&d)[32], uint64_t desc_a,
         : "l"(desc_a), "l"(desc_b), "r"(1));
 }
 
+#ifndef HJPG_ENC_TRANSFORM_CUDA_CORES
+/// 1: the transform GEMM on the CUDA cores (fp32 FMA, the same operands and fragment) instead of wgmma: the paper's
+/// ablation of the tensor cores. Never in the timed builds of the codec (a separate build, CMAKE_CUDA_FLAGS)
+#define HJPG_ENC_TRANSFORM_CUDA_CORES 0
+#endif
+
+/// 16 B from shared memory at a 32-bit shared address
+__device__ __forceinline__ uint4 lds128(uint32_t addr)
+{
+    uint4 v;
+    asm volatile("ld.shared.v4.b32 {%0, %1, %2, %3}, [%4];" : "=r"(v.x), "=r"(v.y), "=r"(v.z), "=r"(v.w) : "r"(addr));
+    return v;
+}
+
+/// Eight halves -> floats
+__device__ __forceinline__ void halves8(const uint4 &v, float (&f)[8])
+{
+    const auto *h = reinterpret_cast<const __half2 *>(&v);
+#pragma unroll
+    for (auto e = 0; e < 4; ++e) {
+        const auto x = __half22float2(h[e]);
+        f[2 * e] = x.x;
+        f[2 * e + 1] = x.y;
+    }
+}
+
+/// transform_tile on the CUDA cores: every thread of the warpgroup computes its own 32 accumulators of the
+/// m64n64 fragment (rows 16 w + lane / 4 (+ 8), columns 8 a + 2 (lane % 4) + c) as fp32 dot products of the A row
+/// with B_hi + B_lo, read from the same swizzled K-major tiles (64 x 64 x 64 FMA per tile, as the tensor cores do)
+__device__ __forceinline__ void transform_tile_cuda_cores(float (&d)[32], uint32_t a_addr, uint32_t bhi_addr,
+                                                          uint32_t blo_addr)
+{
+    const auto off = [](int row, int k) { // k_major_offset
+        const auto r = row & 7;
+        return uint32_t(((row >> 3) << 10) + (r << 7) + ((((k << 1) >> 4) ^ r) << 4) + ((k << 1) & 15));
+    };
+    const auto t = int(threadIdx.x & 127);
+    const auto r0 = ((t >> 5) << 4) + ((t & 31) >> 2);
+    const auto c0 = (t & 3) << 1;
+#pragma unroll
+    for (auto i = 0; i < 32; ++i) {
+        d[i] = 0.f;
+    }
+#pragma unroll 1
+    for (auto k = 0; k < 64; k += 8) {
+        float x0[8], x1[8];
+        halves8(lds128(a_addr + off(r0, k)), x0);
+        halves8(lds128(a_addr + off(r0 + 8, k)), x1);
+#pragma unroll
+        for (auto j = 0; j < 16; ++j) {
+            const auto n = ((j >> 1) << 3) + c0 + (j & 1);
+            float h[8], l[8];
+            halves8(lds128(bhi_addr + off(n, k)), h);
+            halves8(lds128(blo_addr + off(n, k)), l);
+            auto s0 = 0.f, s1 = 0.f;
+#pragma unroll
+            for (auto e = 0; e < 8; ++e) {
+                const auto b = h[e] + l[e];
+                s0 = fmaf(x0[e], b, s0);
+                s1 = fmaf(x1[e], b, s1);
+            }
+            d[((j >> 1) << 2) + (j & 1)] += s0;
+            d[((j >> 1) << 2) + (j & 1) + 2] += s1;
+        }
+    }
+}
+
 /// One A tile (64 blocks) times B = B_hi + B_lo: eight wgmma, K = 64 in steps of 16 (+32 B)
 __device__ __forceinline__ void transform_tile(float (&d)[32], uint32_t a_addr, uint32_t bhi_addr, uint32_t blo_addr)
 {
+    if (HJPG_ENC_TRANSFORM_CUDA_CORES) {
+        transform_tile_cuda_cores(d, a_addr, bhi_addr, blo_addr);
+        return;
+    }
 #pragma unroll
     for (auto i = 0; i < 32; ++i) {
         d[i] = 0.f;

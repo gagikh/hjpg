@@ -1,0 +1,73 @@
+S=512
+=== hjpg build configuration (CMake options) ===
+  build                         Release, asserts off, sm_90a-real
+  USE_NVTX                      OFF
+================================================
+Total CUDA devices: 1, using device 0: NVIDIA H100 80GB HBM3 (9.0)
+SMs: 132, L2: 50 MB, shared memory per SM: 228 KB, per block (opt-in): 227 KB
+Clock: 1980 MHz, memory clock: 2619 MHz, bus width: 5120 bit, peak DRAM: 3352 GB/s
+CUDA runtime 13010, driver 13000
+parse,256,256,1,75,ms,0.0357,segments,1,subsequences,157,blocks,1536
+best,d2,256,256,1,75,ms,0.8446,images_per_s,1184.0,jpeg_mb_per_s,12.6,bytes_per_image,10631,speedup_vs_hardware,-,gpix_per_s,0.078
+parse,256,256,64,75,ms,2.4285,segments,64,subsequences,10000,blocks,98304
+best,d2,256,256,64,75,ms,1.1472,images_per_s,55788.8,jpeg_mb_per_s,590.5,bytes_per_image,10585,speedup_vs_hardware,-,gpix_per_s,3.656
+parse,1920,1080,1,75,ms,0.4436,segments,1,subsequences,4031,blocks,48960
+best,d2,1920,1080,1,75,ms,1.5048,images_per_s,664.5,jpeg_mb_per_s,171.8,bytes_per_image,258546,speedup_vs_hardware,-,gpix_per_s,1.378
+parse,1920,1080,64,75,ms,55.9459,segments,64,subsequences,257328,blocks,3133440
+best,d2,1920,1080,64,75,ms,4.9912,images_per_s,12822.5,jpeg_mb_per_s,3306.9,bytes_per_image,257897,speedup_vs_hardware,-,gpix_per_s,26.589
+parse,7680,4320,1,75,ms,5.1838,segments,1,subsequences,61879,blocks,777600
+best,d2,7680,4320,1,75,ms,4.3076,images_per_s,232.1,jpeg_mb_per_s,919.5,bytes_per_image,3960820,speedup_vs_hardware,-,gpix_per_s,7.702
+parse,7680,4320,64,75,ms,930.0235,segments,64,subsequences,3956560,blocks,49766400
+best,d2,7680,4320,64,75,ms,50.1027,images_per_s,1277.4,jpeg_mb_per_s,5054.8,bytes_per_image,3957143,speedup_vs_hardware,-,gpix_per_s,42.380
+S=1024
+=== hjpg build configuration (CMake options) ===
+  build                         Release, asserts off, sm_90a-real
+  USE_NVTX                      OFF
+================================================
+Total CUDA devices: 1, using device 0: NVIDIA H100 80GB HBM3 (9.0)
+SMs: 132, L2: 50 MB, shared memory per SM: 228 KB, per block (opt-in): 227 KB
+Clock: 1980 MHz, memory clock: 2619 MHz, bus width: 5120 bit, peak DRAM: 3352 GB/s
+CUDA runtime 13010, driver 13000
+parse,256,256,1,75,ms,0.0364,segments,1,subsequences,79,blocks,1536
+best,d2,256,256,1,75,ms,0.7412,images_per_s,1349.2,jpeg_mb_per_s,14.3,bytes_per_image,10631,speedup_vs_hardware,-,gpix_per_s,0.088
+parse,256,256,64,75,ms,2.2569,segments,64,subsequences,5024,blocks,98304
+best,d2,256,256,64,75,ms,0.9836,images_per_s,65068.2,jpeg_mb_per_s,688.7,bytes_per_image,10585,speedup_vs_hardware,-,gpix_per_s,4.264
+parse,1920,1080,1,75,ms,0.3731,segments,1,subsequences,2016,blocks,48960
+best,d2,1920,1080,1,75,ms,1.0232,images_per_s,977.4,jpeg_mb_per_s,252.7,bytes_per_image,258546,speedup_vs_hardware,-,gpix_per_s,2.027
+parse,1920,1080,64,75,ms,61.2883,segments,64,subsequences,128688,blocks,3133440
+best,d2,1920,1080,64,75,ms,3.3618,images_per_s,19037.5,jpeg_mb_per_s,4909.7,bytes_per_image,257897,speedup_vs_hardware,-,gpix_per_s,39.476
+parse,7680,4320,1,75,ms,7.9812,segments,1,subsequences,30940,blocks,777600
+best,d2,7680,4320,1,75,ms,4.1984,images_per_s,238.2,jpeg_mb_per_s,943.4,bytes_per_image,3960820,speedup_vs_hardware,-,gpix_per_s,7.902
+parse,7680,4320,64,75,ms,919.5567,segments,64,subsequences,1978304,blocks,49766400
+best,d2,7680,4320,64,75,ms,51.3499,images_per_s,1246.4,jpeg_mb_per_s,4932.0,bytes_per_image,3957143,speedup_vs_hardware,-,gpix_per_s,41.351
+S=2048
+=== hjpg build configuration (CMake options) ===
+  build                         Release, asserts off, sm_90a-real
+  USE_NVTX                      OFF
+================================================
+Total CUDA devices: 1, using device 0: NVIDIA H100 80GB HBM3 (9.0)
+SMs: 132, L2: 50 MB, shared memory per SM: 228 KB, per block (opt-in): 227 KB
+Clock: 1980 MHz, memory clock: 2619 MHz, bus width: 5120 bit, peak DRAM: 3352 GB/s
+CUDA runtime 13010, driver 13000
+parse,256,256,1,75,ms,0.0371,segments,1,subsequences,40,blocks,1536
+best,d2,256,256,1,75,ms,0.7518,images_per_s,1330.1,jpeg_mb_per_s,14.1,bytes_per_image,10631,speedup_vs_hardware,-,gpix_per_s,0.087
+parse,256,256,64,75,ms,1.4543,segments,64,subsequences,2528,blocks,98304
+best,d2,256,256,64,75,ms,1.1200,images_per_s,57142.9,jpeg_mb_per_s,604.9,bytes_per_image,10585,speedup_vs_hardware,-,gpix_per_s,3.745
+parse,1920,1080,1,75,ms,0.2753,segments,1,subsequences,1008,blocks,48960
+best,d2,1920,1080,1,75,ms,1.0823,images_per_s,923.9,jpeg_mb_per_s,238.9,bytes_per_image,258546,speedup_vs_hardware,-,gpix_per_s,1.916
+parse,1920,1080,64,75,ms,57.9558,segments,64,subsequences,64352,blocks,3133440
+best,d2,1920,1080,64,75,ms,2.3779,images_per_s,26914.5,jpeg_mb_per_s,6941.2,bytes_per_image,257897,speedup_vs_hardware,-,gpix_per_s,55.810
+parse,7680,4320,1,75,ms,5.0479,segments,1,subsequences,15470,blocks,777600
+best,d2,7680,4320,1,75,ms,3.9667,images_per_s,252.1,jpeg_mb_per_s,998.5,bytes_per_image,3960820,speedup_vs_hardware,-,gpix_per_s,8.364
+parse,7680,4320,64,75,ms,866.5837,segments,64,subsequences,989168,blocks,49766400
+best,d2,7680,4320,64,75,ms,45.0632,images_per_s,1420.2,jpeg_mb_per_s,5620.0,bytes_per_image,3957143,speedup_vs_hardware,-,gpix_per_s,47.120
+S=4096
+=== hjpg build configuration (CMake options) ===
+  build                         Release, asserts off, sm_90a-real
+  USE_NVTX                      OFF
+================================================
+Total CUDA devices: 1, using device 0: NVIDIA H100 80GB HBM3 (9.0)
+SMs: 132, L2: 50 MB, shared memory per SM: 228 KB, per block (opt-in): 227 KB
+Clock: 1980 MHz, memory clock: 2619 MHz, bus width: 5120 bit, peak DRAM: 3352 GB/s
+CUDA runtime 13010, driver 13000
+[2026-12-11T09:06:31.008] error: *** JOB 442539 ON gpu03 CANCELLED AT 2026-12-11T09:06:31 DUE TO TIME LIMIT ***

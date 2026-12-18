@@ -124,6 +124,51 @@ extern "C" __global__ void __launch_bounds__(128, 1)
 
 namespace {
 
+#if 2 == HJPG_ENC_TRANSFORM_CUDA_CORES
+#include "dct8_tables.cuh" // the ablation's separable transform
+
+#if HJPG_DEVICE_CODE
+/// The ablation's separable forward transform on the CUDA cores for the persistent kernel: Y = C X C^T of every block
+/// of the unit's three tiles, two threads per block (Y rows 4 h .. 4 h + 3), X row by row from the A tiles; acc[tile]
+/// [8 uu + v] holds Y[4 h + uu][v] (not yet divided by the step)
+__device__ __forceinline__ void separable_tiles(float (&acc)[3][32], const uint8_t *a, int t)
+{
+    const auto blk = t >> 1;
+    const auto h = t & 1;
+#pragma unroll
+    for (auto tile = 0; tile < 3; ++tile) {
+#pragma unroll
+        for (auto i = 0; i < 32; ++i) {
+            acc[tile][i] = 0.f;
+        }
+#pragma unroll 1
+        for (auto r = 0; r < 8; ++r) {
+            float x[8];
+            halves8(*reinterpret_cast<const uint4 *>(a + tile * TILE_BYTES + k_major_offset(blk, 8 * r)), x);
+            float T[8]; // T[v] = sum_c X[r][c] C[v][c]
+#pragma unroll
+            for (auto v = 0; v < 8; ++v) {
+                auto s = 0.f;
+#pragma unroll
+                for (auto c = 0; c < 8; ++c) {
+                    s = fmaf(x[c], DCT_C[v][c], s);
+                }
+                T[v] = s;
+            }
+#pragma unroll
+            for (auto uu = 0; uu < 4; ++uu) {
+                const auto cu = DCT_C[4 * h + uu][r];
+#pragma unroll
+                for (auto v = 0; v < 8; ++v) {
+                    acc[tile][8 * uu + v] = fmaf(cu, T[v], acc[tile][8 * uu + v]);
+                }
+            }
+        }
+    }
+}
+#endif // HJPG_DEVICE_CODE
+#endif
+
 constexpr int P_THREADS = 160;
 constexpr int P_STAGES = 2;
 constexpr int P_A_OFFSET = P_STAGES * STAGING_BYTES;     // 48 KB
@@ -165,6 +210,9 @@ extern "C" __global__ void __launch_bounds__(P_THREADS, 2)
     const auto ux_n = (((width + 15) >> 4) + 31) >> 5;
     const auto uy_n = (height + 15) >> 4;
     const auto units = ux_n * uy_n * batch;
+#if 2 == HJPG_ENC_TRANSFORM_CUDA_CORES
+    __shared__ float s_step[2][64]; // the ablation: quantization steps by row-major position (luma, chroma), from B
+#endif
 
     if (0 == t) {
         for (auto i = 0; i < 2 * P_STAGES; ++i) {
@@ -178,6 +226,19 @@ extern "C" __global__ void __launch_bounds__(P_THREADS, 2)
         }
         fence_proxy_async(); // generic stores, read by wgmma
     }
+#if 2 == HJPG_ENC_TRANSFORM_CUDA_CORES
+    __syncthreads();
+    if (128 > t) { // B[0][z] = C[u][0] C[v][0] / s_z (operand row n = z, element k = 0)
+        const auto tb = t >> 6;
+        const auto z = t & 63;
+        const auto uv = int(ZZ_NAT[z]);
+        const auto off = k_major_offset(z, 0);
+        const auto *bb = b + tb * 2 * TILE_BYTES;
+        const auto b0 = __half2float(*reinterpret_cast<const __half *>(bb + off)) +
+                        __half2float(*reinterpret_cast<const __half *>(bb + TILE_BYTES + off));
+        s_step[tb][uv] = rintf(DCT_C[uv >> 3][0] * DCT_C[uv & 7][0] / b0);
+    }
+#endif
     __syncthreads(); // the last CTA-wide barrier
 
     if (128 <= t) {
@@ -235,6 +296,26 @@ extern "C" __global__ void __launch_bounds__(P_THREADS, 2)
         unit_dcs(a, dc, t, 128, q0_luma, q0_chroma); // the integer DCs
         HJPG_MARK(3)
         float d[3][32];
+#if 2 == HJPG_ENC_TRANSFORM_CUDA_CORES
+        separable_tiles(d, a, t);
+        named_bar(1, 128); // every read of A done, dc[] complete
+        HJPG_MARK(4)
+        {
+            auto *q16 = reinterpret_cast<uint16_t *>(q);
+#pragma unroll
+            for (auto tile = 0; tile < 3; ++tile) {
+                const auto row = (tile << 6) + (t >> 1);
+                const auto *st = s_step[2 > tile ? 0 : 1];
+#pragma unroll
+                for (auto i = 0; i < 32; ++i) {
+                    const auto nat = ((4 * (t & 1) + (i >> 3)) << 3) + (i & 7);
+                    const auto z = int(NAT_ZZ[nat]);
+                    const auto v = 0 == z ? int(dc[row]) : round_away(d[tile][i] / st[nat]);
+                    q16[2 * q_word<true>(row, z >> 1) + (z & 1)] = uint16_t(int16_t(v));
+                }
+            }
+        }
+#else
 #pragma unroll
         for (auto tile = 0; tile < 3; ++tile) {
             const auto bt = 2 > tile ? 0 : 2 * TILE_BYTES; // luma or chroma B
@@ -253,6 +334,7 @@ extern "C" __global__ void __launch_bounds__(P_THREADS, 2)
                 q[q_word<true>(row, col >> 1)] = uint32_t(uint16_t(int16_t(lo))) | (uint32_t(uint16_t(int16_t(hi))) << 16);
             }
         }
+#endif // 2 == HJPG_ENC_TRANSFORM_CUDA_CORES
         fence_proxy_async(); // Q: generic stores, read by the TMA store
         named_bar(1, 128);
         if (0 == t) {

@@ -1,0 +1,151 @@
+node: gpu04, CPUs: 2 (SLURM_CPUS_PER_TASK=1), INTEL(R) XEON(R) PLATINUM 8570
+NVIDIA H100 80GB HBM3, 580.196.07, 81559 MiB
+ldd (Ubuntu GLIBC 2.39-0ubuntu8.13) 2.39
+	not a dynamic executable
+--- ./abl_1216-1601.sh
+=== correctness, CUDA-core build
+PASS   : UnitTests::initTestCase()
+assembly,width,height,quality,restart_per_row,files,bad_files,bytes,overflow_ok
+PASS   : UnitTests::encoderEnd()
+PASS   : UnitTests::cleanupTestCase()
+Totals: 3 passed, 0 failed, 0 skipped, 0 blacklisted, 4061ms
+PASS   : DecoderTests::initTestCase()
+decode_end_total,files,168,samples,283200960,differ,726,max_diff,1,rgb_bad,0,d3_ms,2.96413,tiles,69652
+PASS   : DecoderTests::decoderEnd()
+PASS   : DecoderTests::cleanupTestCase()
+Totals: 3 passed, 0 failed, 0 skipped, 0 blacklisted, 46597ms
+=== encoder tc
+=== hjpg build configuration (CMake options) ===
+  build                         Release, asserts off, sm_90a-real
+  USE_NVTX                      OFF
+================================================
+Total CUDA devices: 1, using device 0: NVIDIA H100 80GB HBM3 (9.0)
+SMs: 132, L2: 50 MB, shared memory per SM: 228 KB, per block (opt-in): 227 KB
+Clock: 1980 MHz, memory clock: 2619 MHz, bus width: 5120 bit, peak DRAM: 3352 GB/s
+CUDA runtime 13010, driver 13000
+occupancy,fused,1
+occupancy,step2,2
+occupancy,step2_simple,2
+occupancy,step3,6
+occupancy,step3_full,3
+occupancy,scan_bits,2
+occupancy,count,16
+occupancy,scan_bytes,2
+occupancy,write,2
+best,step2,1920,1080,64,75,ms,0.5421,images_per_s,118049.8,rgb_gb_per_s,734.36,bytes_per_image,0,speedup_vs_nvjpeg,-,gpix_per_s,244.788
+best,unfused,1920,1080,64,75,ms,1.6323,images_per_s,39209.2,rgb_gb_per_s,243.91,bytes_per_image,257892,speedup_vs_nvjpeg,-,gpix_per_s,81.304
+best,step2,1920,1080,64,95,ms,0.5256,images_per_s,121761.9,rgb_gb_per_s,757.46,bytes_per_image,0,speedup_vs_nvjpeg,-,gpix_per_s,252.485
+best,unfused,1920,1080,64,95,ms,1.9019,images_per_s,33650.2,rgb_gb_per_s,209.33,bytes_per_image,644636,speedup_vs_nvjpeg,-,gpix_per_s,69.777
+best,step2,3840,2160,64,75,ms,2.5385,images_per_s,25211.8,rgb_gb_per_s,627.35,bytes_per_image,0,speedup_vs_nvjpeg,-,gpix_per_s,209.117
+best,unfused,3840,2160,64,75,ms,6.5739,images_per_s,9735.4,rgb_gb_per_s,242.25,bytes_per_image,1001084,speedup_vs_nvjpeg,-,gpix_per_s,80.750
+best,step2,3840,2160,64,95,ms,2.5470,images_per_s,25127.4,rgb_gb_per_s,625.25,bytes_per_image,0,speedup_vs_nvjpeg,-,gpix_per_s,208.416
+best,unfused,3840,2160,64,95,ms,7.5664,images_per_s,8458.5,rgb_gb_per_s,210.47,bytes_per_image,2497191,speedup_vs_nvjpeg,-,gpix_per_s,70.158
+best,step2,7680,4320,64,75,ms,4.6978,images_per_s,13623.3,rgb_gb_per_s,1355.96,bytes_per_image,0,speedup_vs_nvjpeg,-,gpix_per_s,451.988
+best,unfused,7680,4320,64,75,ms,20.3628,images_per_s,3143.0,rgb_gb_per_s,312.83,bytes_per_image,3957475,speedup_vs_nvjpeg,-,gpix_per_s,104.277
+best,step2,7680,4320,64,95,ms,4.7001,images_per_s,13616.8,rgb_gb_per_s,1355.32,bytes_per_image,0,speedup_vs_nvjpeg,-,gpix_per_s,451.774
+best,unfused,7680,4320,64,95,ms,24.2102,images_per_s,2643.5,rgb_gb_per_s,263.12,bytes_per_image,9855900,speedup_vs_nvjpeg,-,gpix_per_s,87.705
+best,step2,512,512,64,75,ms,0.0522,images_per_s,1226241.6,rgb_gb_per_s,964.36,bytes_per_image,0,speedup_vs_nvjpeg,-,gpix_per_s,321.452
+best,unfused,512,512,64,75,ms,0.2196,images_per_s,291417.8,rgb_gb_per_s,229.18,bytes_per_image,36242,speedup_vs_nvjpeg,-,gpix_per_s,76.393
+best,step2,512,512,64,95,ms,0.0520,images_per_s,1230769.2,rgb_gb_per_s,967.92,bytes_per_image,0,speedup_vs_nvjpeg,-,gpix_per_s,322.639
+best,unfused,512,512,64,95,ms,0.2447,images_per_s,261557.6,rgb_gb_per_s,205.70,bytes_per_image,90057,speedup_vs_nvjpeg,-,gpix_per_s,68.566
+=== decoder tc
+=== hjpg build configuration (CMake options) ===
+  build                         Release, asserts off, sm_90a-real
+  USE_NVTX                      OFF
+================================================
+Total CUDA devices: 1, using device 0: NVIDIA H100 80GB HBM3 (9.0)
+SMs: 132, L2: 50 MB, shared memory per SM: 228 KB, per block (opt-in): 227 KB
+Clock: 1980 MHz, memory clock: 2619 MHz, bus width: 5120 bit, peak DRAM: 3352 GB/s
+CUDA runtime 13010, driver 13000
+best,d3,1920,1080,64,75,ms,0.8099,images_per_s,79018.6,jpeg_mb_per_s,20378.7,bytes_per_image,257897,speedup_vs_hardware,-,gpix_per_s,163.853
+best,hjpg,1920,1080,64,75,ms,2.6696,images_per_s,23973.3,jpeg_mb_per_s,6182.7,bytes_per_image,257897,speedup_vs_hardware,-,gpix_per_s,49.711
+best,hjpg_e2e,1920,1080,64,75,ms,4.5884,images_per_s,13948.4,jpeg_mb_per_s,3597.2,bytes_per_image,257897,speedup_vs_hardware,-,gpix_per_s,28.923
+best,d3,1920,1080,64,95,ms,0.8104,images_per_s,78968.7,jpeg_mb_per_s,50874.6,bytes_per_image,644238,speedup_vs_hardware,-,gpix_per_s,163.749
+best,hjpg,1920,1080,64,95,ms,4.5216,images_per_s,14154.2,jpeg_mb_per_s,9118.7,bytes_per_image,644238,speedup_vs_hardware,-,gpix_per_s,29.350
+best,hjpg_e2e,1920,1080,64,95,ms,7.9353,images_per_s,8065.2,jpeg_mb_per_s,5195.9,bytes_per_image,644238,speedup_vs_hardware,-,gpix_per_s,16.724
+best,d3,3840,2160,64,75,ms,3.1832,images_per_s,20105.3,jpeg_mb_per_s,20123.5,bytes_per_image,1000909,speedup_vs_hardware,-,gpix_per_s,166.761
+best,hjpg,3840,2160,64,75,ms,8.9599,images_per_s,7142.9,jpeg_mb_per_s,7149.4,bytes_per_image,1000909,speedup_vs_hardware,-,gpix_per_s,59.246
+best,hjpg_e2e,3840,2160,64,75,ms,15.1534,images_per_s,4223.5,jpeg_mb_per_s,4227.3,bytes_per_image,1000909,speedup_vs_hardware,-,gpix_per_s,35.031
+best,d3,3840,2160,64,95,ms,3.1831,images_per_s,20106.4,jpeg_mb_per_s,50185.8,bytes_per_image,2496017,speedup_vs_hardware,-,gpix_per_s,166.770
+best,hjpg,3840,2160,64,95,ms,16.9501,images_per_s,3775.8,jpeg_mb_per_s,9424.4,bytes_per_image,2496017,speedup_vs_hardware,-,gpix_per_s,31.318
+best,hjpg_e2e,3840,2160,64,95,ms,30.0733,images_per_s,2128.1,jpeg_mb_per_s,5311.9,bytes_per_image,2496017,speedup_vs_hardware,-,gpix_per_s,17.652
+best,d3,7680,4320,64,75,ms,12.9040,images_per_s,4959.7,jpeg_mb_per_s,19626.3,bytes_per_image,3957143,speedup_vs_hardware,-,gpix_per_s,164.551
+best,hjpg,7680,4320,64,75,ms,41.5736,images_per_s,1539.4,jpeg_mb_per_s,6091.8,bytes_per_image,3957143,speedup_vs_hardware,-,gpix_per_s,51.075
+best,hjpg_e2e,7680,4320,64,75,ms,78.4207,images_per_s,816.1,jpeg_mb_per_s,3229.5,bytes_per_image,3957143,speedup_vs_hardware,-,gpix_per_s,27.077
+best,d3,7680,4320,64,95,ms,12.9061,images_per_s,4958.9,jpeg_mb_per_s,48853.5,bytes_per_image,9851656,speedup_vs_hardware,-,gpix_per_s,164.525
+best,hjpg,7680,4320,64,95,ms,72.5728,images_per_s,881.9,jpeg_mb_per_s,8687.9,bytes_per_image,9851656,speedup_vs_hardware,-,gpix_per_s,29.258
+best,hjpg_e2e,7680,4320,64,95,ms,169.4495,images_per_s,377.7,jpeg_mb_per_s,3720.9,bytes_per_image,9851656,speedup_vs_hardware,-,gpix_per_s,12.531
+best,d3,512,512,64,75,ms,0.1153,images_per_s,554862.0,jpeg_mb_per_s,20105.1,bytes_per_image,36234,speedup_vs_hardware,-,gpix_per_s,145.454
+best,hjpg,512,512,64,75,ms,0.8325,images_per_s,76878.7,jpeg_mb_per_s,2785.7,bytes_per_image,36234,speedup_vs_hardware,-,gpix_per_s,20.153
+best,hjpg_e2e,512,512,64,75,ms,1.4270,images_per_s,44848.6,jpeg_mb_per_s,1625.1,bytes_per_image,36234,speedup_vs_hardware,-,gpix_per_s,11.757
+best,d3,512,512,64,95,ms,0.1150,images_per_s,556560.5,jpeg_mb_per_s,50098.2,bytes_per_image,90014,speedup_vs_hardware,-,gpix_per_s,145.899
+best,hjpg,512,512,64,95,ms,1.0212,images_per_s,62674.3,jpeg_mb_per_s,5641.6,bytes_per_image,90014,speedup_vs_hardware,-,gpix_per_s,16.430
+best,hjpg_e2e,512,512,64,95,ms,1.9186,images_per_s,33357.0,jpeg_mb_per_s,3002.6,bytes_per_image,90014,speedup_vs_hardware,-,gpix_per_s,8.744
+=== encoder cc
+=== hjpg build configuration (CMake options) ===
+  build                         Release, asserts off, sm_90a-real
+  USE_NVTX                      OFF
+================================================
+Total CUDA devices: 1, using device 0: NVIDIA H100 80GB HBM3 (9.0)
+SMs: 132, L2: 50 MB, shared memory per SM: 228 KB, per block (opt-in): 227 KB
+Clock: 1980 MHz, memory clock: 2619 MHz, bus width: 5120 bit, peak DRAM: 3352 GB/s
+CUDA runtime 13010, driver 13000
+occupancy,fused,1
+occupancy,step2,2
+occupancy,step2_simple,2
+occupancy,step3,6
+occupancy,step3_full,3
+occupancy,scan_bits,2
+occupancy,count,16
+occupancy,scan_bytes,2
+occupancy,write,2
+best,step2,1920,1080,64,75,ms,2.2015,images_per_s,29071.7,rgb_gb_per_s,180.85,bytes_per_image,0,speedup_vs_nvjpeg,-,gpix_per_s,60.283
+best,unfused,1920,1080,64,75,ms,3.2861,images_per_s,19475.8,rgb_gb_per_s,121.16,bytes_per_image,257921,speedup_vs_nvjpeg,-,gpix_per_s,40.385
+best,step2,1920,1080,64,95,ms,2.1958,images_per_s,29147.1,rgb_gb_per_s,181.32,bytes_per_image,0,speedup_vs_nvjpeg,-,gpix_per_s,60.439
+best,unfused,1920,1080,64,95,ms,3.5569,images_per_s,17993.3,rgb_gb_per_s,111.93,bytes_per_image,644609,speedup_vs_nvjpeg,-,gpix_per_s,37.311
+best,step2,3840,2160,64,75,ms,8.9702,images_per_s,7134.7,rgb_gb_per_s,177.53,bytes_per_image,0,speedup_vs_nvjpeg,-,gpix_per_s,59.178
+best,unfused,3840,2160,64,75,ms,13.2247,images_per_s,4839.4,rgb_gb_per_s,120.42,bytes_per_image,1001050,speedup_vs_nvjpeg,-,gpix_per_s,40.140
+best,step2,3840,2160,64,95,ms,8.9813,images_per_s,7125.9,rgb_gb_per_s,177.32,bytes_per_image,0,speedup_vs_nvjpeg,-,gpix_per_s,59.105
+best,unfused,3840,2160,64,95,ms,14.1989,images_per_s,4507.4,rgb_gb_per_s,112.16,bytes_per_image,2497128,speedup_vs_nvjpeg,-,gpix_per_s,37.386
+best,step2,7680,4320,64,75,ms,29.9564,images_per_s,2136.4,rgb_gb_per_s,212.65,bytes_per_image,0,speedup_vs_nvjpeg,-,gpix_per_s,70.882
+best,unfused,7680,4320,64,75,ms,45.9148,images_per_s,1393.9,rgb_gb_per_s,138.74,bytes_per_image,3957407,speedup_vs_nvjpeg,-,gpix_per_s,46.246
+best,step2,7680,4320,64,95,ms,29.9514,images_per_s,2136.8,rgb_gb_per_s,212.68,bytes_per_image,0,speedup_vs_nvjpeg,-,gpix_per_s,70.894
+best,unfused,7680,4320,64,95,ms,49.7239,images_per_s,1287.1,rgb_gb_per_s,128.11,bytes_per_image,9855778,speedup_vs_nvjpeg,-,gpix_per_s,42.703
+best,step2,512,512,64,75,ms,0.2527,images_per_s,253292.8,rgb_gb_per_s,199.20,bytes_per_image,0,speedup_vs_nvjpeg,-,gpix_per_s,66.399
+best,unfused,512,512,64,75,ms,0.4221,images_per_s,151630.0,rgb_gb_per_s,119.25,bytes_per_image,36246,speedup_vs_nvjpeg,-,gpix_per_s,39.749
+best,step2,512,512,64,95,ms,0.2532,images_per_s,252764.6,rgb_gb_per_s,198.78,bytes_per_image,0,speedup_vs_nvjpeg,-,gpix_per_s,66.261
+best,unfused,512,512,64,95,ms,0.4489,images_per_s,142572.0,rgb_gb_per_s,112.12,bytes_per_image,90052,speedup_vs_nvjpeg,-,gpix_per_s,37.374
+=== decoder cc
+=== hjpg build configuration (CMake options) ===
+  build                         Release, asserts off, sm_90a-real
+  USE_NVTX                      OFF
+================================================
+Total CUDA devices: 1, using device 0: NVIDIA H100 80GB HBM3 (9.0)
+SMs: 132, L2: 50 MB, shared memory per SM: 228 KB, per block (opt-in): 227 KB
+Clock: 1980 MHz, memory clock: 2619 MHz, bus width: 5120 bit, peak DRAM: 3352 GB/s
+CUDA runtime 13010, driver 13000
+best,d3,1920,1080,64,75,ms,2.1285,images_per_s,30067.7,jpeg_mb_per_s,7754.4,bytes_per_image,257897,speedup_vs_hardware,-,gpix_per_s,62.348
+best,hjpg,1920,1080,64,75,ms,3.9894,images_per_s,16042.6,jpeg_mb_per_s,4137.3,bytes_per_image,257897,speedup_vs_hardware,-,gpix_per_s,33.266
+best,hjpg_e2e,1920,1080,64,75,ms,5.9150,images_per_s,10819.9,jpeg_mb_per_s,2790.4,bytes_per_image,257897,speedup_vs_hardware,-,gpix_per_s,22.436
+best,d3,1920,1080,64,95,ms,2.1279,images_per_s,30076.1,jpeg_mb_per_s,19376.2,bytes_per_image,644238,speedup_vs_hardware,-,gpix_per_s,62.366
+best,hjpg,1920,1080,64,95,ms,5.8359,images_per_s,10966.7,jpeg_mb_per_s,7065.1,bytes_per_image,644238,speedup_vs_hardware,-,gpix_per_s,22.740
+best,hjpg_e2e,1920,1080,64,95,ms,9.2601,images_per_s,6911.4,jpeg_mb_per_s,4452.6,bytes_per_image,644238,speedup_vs_hardware,-,gpix_per_s,14.331
+best,d3,3840,2160,64,75,ms,8.4142,images_per_s,7606.2,jpeg_mb_per_s,7613.1,bytes_per_image,1000909,speedup_vs_hardware,-,gpix_per_s,63.089
+best,hjpg,3840,2160,64,75,ms,14.1960,images_per_s,4508.3,jpeg_mb_per_s,4512.4,bytes_per_image,1000909,speedup_vs_hardware,-,gpix_per_s,37.394
+best,hjpg_e2e,3840,2160,64,75,ms,20.4304,images_per_s,3132.6,jpeg_mb_per_s,3135.4,bytes_per_image,1000909,speedup_vs_hardware,-,gpix_per_s,25.983
+best,d3,3840,2160,64,95,ms,8.4145,images_per_s,7605.9,jpeg_mb_per_s,18984.5,bytes_per_image,2496017,speedup_vs_hardware,-,gpix_per_s,63.087
+best,hjpg,3840,2160,64,95,ms,22.2225,images_per_s,2880.0,jpeg_mb_per_s,7188.4,bytes_per_image,2496017,speedup_vs_hardware,-,gpix_per_s,23.888
+best,hjpg_e2e,3840,2160,64,95,ms,36.0784,images_per_s,1773.9,jpeg_mb_per_s,4427.7,bytes_per_image,2496017,speedup_vs_hardware,-,gpix_per_s,14.714
+best,d3,7680,4320,64,75,ms,33.8204,images_per_s,1892.3,jpeg_mb_per_s,7488.3,bytes_per_image,3957143,speedup_vs_hardware,-,gpix_per_s,62.784
+best,hjpg,7680,4320,64,75,ms,62.5004,images_per_s,1024.0,jpeg_mb_per_s,4052.1,bytes_per_image,3957143,speedup_vs_hardware,-,gpix_per_s,33.974
+best,hjpg_e2e,7680,4320,64,75,ms,98.6969,images_per_s,648.4,jpeg_mb_per_s,2566.0,bytes_per_image,3957143,speedup_vs_hardware,-,gpix_per_s,21.514
+best,d3,7680,4320,64,95,ms,33.8213,images_per_s,1892.3,jpeg_mb_per_s,18642.3,bytes_per_image,9851656,speedup_vs_hardware,-,gpix_per_s,62.782
+best,hjpg,7680,4320,64,95,ms,93.4614,images_per_s,684.8,jpeg_mb_per_s,6746.2,bytes_per_image,9851656,speedup_vs_hardware,-,gpix_per_s,22.719
+best,hjpg_e2e,7680,4320,64,95,ms,191.4417,images_per_s,334.3,jpeg_mb_per_s,3293.5,bytes_per_image,9851656,speedup_vs_hardware,-,gpix_per_s,11.091
+best,d3,512,512,64,75,ms,0.2813,images_per_s,227479.5,jpeg_mb_per_s,8242.6,bytes_per_image,36234,speedup_vs_hardware,-,gpix_per_s,59.632
+best,hjpg,512,512,64,75,ms,1.0031,images_per_s,63802.0,jpeg_mb_per_s,2311.8,bytes_per_image,36234,speedup_vs_hardware,-,gpix_per_s,16.725
+best,hjpg_e2e,512,512,64,75,ms,1.5936,images_per_s,40161.0,jpeg_mb_per_s,1455.2,bytes_per_image,36234,speedup_vs_hardware,-,gpix_per_s,10.528
+best,d3,512,512,64,95,ms,0.2817,images_per_s,227156.6,jpeg_mb_per_s,20447.3,bytes_per_image,90014,speedup_vs_hardware,-,gpix_per_s,59.548
+best,hjpg,512,512,64,95,ms,1.1919,images_per_s,53694.9,jpeg_mb_per_s,4833.3,bytes_per_image,90014,speedup_vs_hardware,-,gpix_per_s,14.076
+best,hjpg_e2e,512,512,64,95,ms,2.0919,images_per_s,30594.1,jpeg_mb_per_s,2753.9,bytes_per_image,90014,speedup_vs_hardware,-,gpix_per_s,8.020
+--- exit code 0

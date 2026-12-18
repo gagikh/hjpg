@@ -3,7 +3,7 @@
 \paragraph{Fusing the encoder.} The obvious design keeps a unit's coefficients on chip: one persistent
 warp-specialized kernel with a TMA producer, a transform warpgroup and an entropy warpgroup, double-buffered
 through mbarriers, its protocol checked by a simulator over 300 interleavings with 13 mutations caught. It was
-byte-identical and $1.5\times$ slower than the three-kernel path (22.0 against 13.9\,ms for 64 4K images at the time):
+byte-identical, but the three-kernel path was $1.6\times$ as fast (13.9 against 22.0\,ms for 64 4K images at the time):
 with 195\,KB of shared memory per CTA, one entropy warpgroup per SM had to keep up with the transform, while the
 separate entropy kernel ran three CTAs per SM. A second design with three entropy warpgroups and capped warp
 buffers (204\,KB, 544 threads) brought the fused kernel to 7.54\,ms in the final measurements, still behind

@@ -6,7 +6,8 @@ Reads the 'best,<op>,<width>,<height>,<batch>,<quality>,ms,...' and 'parse,...' 
 op, size, batch and quality, with nvJPEG hardware's time beside each, jpeggpu's beside hjpg_planes (both stop at
 the Y / Cb / Cr planes) and the host parse time of the batch) and
 draws, one panel per batch, as PNG and SVG:
-    decoder_sweep_throughput   Gpixel/s by image size: hjpg (D2 + D3, files in device memory), hjpg + the files'
+    decoder_sweep_throughput   Gpixel/s by image size: hjpg end to end (decoder_t: host files -> device RGB, the
+                               host parse included, as nvJPEG's calls), hjpg (D2 + D3, files in device memory), hjpg + the files'
                                copy from host memory, nvJPEG hardware (NVJPG engines), nvJPEG on CUDA (the best of
                                its batched, gpu and hybrid paths), jpeggpu (tst/jpeggpu: Y / Cb / Cr planes, no
                                upsampling or colour); q75 solid, q95 dashed
@@ -28,7 +29,8 @@ from matplotlib.lines import Line2D  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # validated categorical slots (blue, aqua, orange, violet, magenta), each with its own marker; one line style per quality
-OPS = [("hjpg", "hjpg (D2 + D3)", "#257de0", "o"),
+OPS = [("hjpg_e2e", "hjpg end to end (host files -> RGB, one CPU thread)", "#1b3a8a", "P"),
+       ("hjpg", "hjpg (D2 + D3)", "#257de0", "o"),
        ("hjpg_h2d", "hjpg + copy of the files to the GPU", "#00b894", "s"),
        ("hardware", "nvJPEG hardware (NVJPG)", "#f47230", "^"),
        ("nvjpeg_cuda", "nvJPEG CUDA (best of batched, gpu, hybrid)", "#6a4ce2", "D"),

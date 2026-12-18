@@ -5,21 +5,27 @@
 
 reads   data/h100/size_sweep.csv     (py/plots.py: test_benchmark and gpujpeg_bench logs of the full rerun)
         data/h100/decoder_sweep.csv  (py/plots_decoder.py: test_decoder_bench and jpeggpu_bench logs)
-        data/h100/hjpg_442539.log    (test_decoder_bench --ops=d2, S = 512 .. 2048; the job hit its time limit at 4096)
-        data/h100/hjpg_442546.log    (the same at S = 8192; that build also had a register bit buffer, no change)
-        both before the decoder state moved to registers and the tables to shared memory
+        data/h100/hjpg_456440.log    (test_decoder_bench --ops=d2, S = 512 .. 8192, the current build)
 writes  paper/generated/encoder.tex  (Table tab:encoder)
         paper/generated/subseq.tex   (Table tab:subseq)
         paper/generated/decoder.tex  (Table tab:decoder)
+        paper/generated/decoder_planes.tex  (Table tab:decoder-planes)
+        paper/generated/decoder_single.tex  (Table tab:decoder-single)
+        paper/generated/ablation.tex (Table tab:ablation; data/h100/hjpg_452479.log, hjpg_452527.log)
+        paper/generated/decoder_real.tex (Table tab:decoder-real; data/h100/hjpg_<REAL jobs>.log)
 The job numbers are those of the logs the CSVs were made from (JOBS below); keep them in step with the CSVs.
 """
 import csv
 import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-COMMIT = "full rerun of 11-12 December"
-JOBS = {"encoder": "443340-443347 (hjpg, nvJPEG), 443465 (hjpg 8K x 64), 443357-443358 (GPUJPEG)",
-        "decoder": "443349-443356, 443368 (hjpg, nvJPEG), 443359-443360 (jpeggpu), 443435-443442 (planes, colour, nvJPEG YUV)"}
+COMMIT = "full rerun of 11-12 December, ours and nvJPEG of 18 December"
+COMMIT_DECODER = COMMIT + "; ours and hardware of 18 December"
+JOBS = {"encoder": "460154 (hjpg, nvJPEG one thread and four threads: 100 distinct synthetic pictures), "
+                   "443357-443358 (GPUJPEG, 4 pictures)",
+        "decoder": "460155-460157 (hjpg end to end, hjpg, nvJPEG hardware; 100 distinct pictures; the best of the three "
+                   "jobs: hjpg_syn100_best.log), 443349-443356, 443368 (nvJPEG CUDA), 443359-443360 (jpeggpu), "
+                   "443435-443442 (planes, colour, nvJPEG YUV; 4 pictures)"}
 SIZES = [(256, 256), (512, 512), (1024, 768), (1280, 720), (1920, 1080), (2560, 1440), (3840, 2160), (7680, 4320)]
 
 
@@ -56,51 +62,128 @@ def write(name, header, lines, source, commit=COMMIT):
     print("wrote", path)
 
 
+# repeated runs (variance; nvJPEG's encoder on four host threads), one job per node, four CPU cores each
+REPEAT = ["456487", "456488", "456514", "456515", "456516"]
+
+
+def best_over(jobs, ops=None):
+    """{(op, w, h, batch, q): [ms per job]} from the best lines of the jobs' logs"""
+    t = {}
+    for job in jobs:
+        with open(os.path.join(ROOT, "data", "h100", f"hjpg_{job}.log")) as f:
+            for line in f:
+                c = line.strip().split(",")
+                if "best" == c[0] and (ops is None or c[1] in ops):
+                    t.setdefault((c[1], int(c[2]), int(c[3]), int(c[4]), int(c[5])), []).append(float(c[7]))
+    return t
+
+
 def encoder():
     t = rows("size_sweep.csv", "encoder")
-    header = ("\\setlength{\\tabcolsep}{3pt}\n\\begin{tabular}{@{}lrrrrrrrrr@{}}\n\\toprule\n"
-              " & \\multicolumn{2}{c}{batch 1, q75} & \\multicolumn{4}{c}{batch 64, q75} & \\multicolumn{3}{c}{batch 64, q95} \\\\\n"
-              "\\cmidrule(lr){2-3}\\cmidrule(lr){4-7}\\cmidrule(lr){8-10}\n"
-              "size & ours & \\nvjpeg & ours & \\nvjpeg & GPUJPEG & $\\times$ & ours & \\nvjpeg & $\\times$ \\\\\n\\midrule\n")
+    header = ("\\small\n\\setlength{\\tabcolsep}{2.4pt}\n\\begin{tabular}{@{}lrrrrrrrrrrrrr@{}}\n\\toprule\n"
+              " & \\multicolumn{2}{c}{batch 1, q75} & \\multicolumn{6}{c}{batch 64, q75} & \\multicolumn{5}{c}{batch 64, q95} \\\\\n"
+              "\\cmidrule(lr){2-3}\\cmidrule(lr){4-9}\\cmidrule(lr){10-14}\n"
+              "size & ours & \\nvjpeg & ours & \\nvjpeg & 4T & GPUJPEG & $\\times$ & $\\times$4T & ours & \\nvjpeg & 4T"
+              " & $\\times$ & $\\times$4T \\\\\n\\midrule\n")
     lines = []
     for s in SIZES:
         lines.append(" & ".join([label(s), ms(t, "unfused", s, 1, 75), ms(t, "nvjpeg", s, 1, 75),
-                                 ms(t, "unfused", s, 64, 75), ms(t, "nvjpeg", s, 64, 75), ms(t, "gpujpeg", s, 64, 75),
-                                 ratio(t, "unfused", "nvjpeg", s, 64, 75), ms(t, "unfused", s, 64, 95),
-                                 ms(t, "nvjpeg", s, 64, 95), ratio(t, "unfused", "nvjpeg", s, 64, 95)]) + " \\\\")
+                                 ms(t, "unfused", s, 64, 75), ms(t, "nvjpeg", s, 64, 75),
+                                 ms(t, "nvjpeg_threads", s, 64, 75), ms(t, "gpujpeg", s, 64, 75),
+                                 ratio(t, "unfused", "nvjpeg", s, 64, 75), ratio(t, "unfused", "nvjpeg_threads", s, 64, 75),
+                                 ms(t, "unfused", s, 64, 95), ms(t, "nvjpeg", s, 64, 95),
+                                 ms(t, "nvjpeg_threads", s, 64, 95), ratio(t, "unfused", "nvjpeg", s, 64, 95),
+                                 ratio(t, "unfused", "nvjpeg_threads", s, 64, 95)]) + " \\\\")
     write("encoder.tex", header, lines, "jobs " + JOBS["encoder"])
 
 
 def decoder():
+    """to RGB, batch 64, quality 75 and 95 side by side: ours end to end, our GPU part, the others, HW / ours"""
     t = rows("decoder_sweep.csv", "decoder")
-    header = ("\\setlength{\\tabcolsep}{3pt}\n\\begin{tabular}{@{}lrrrrrrrrrr@{}}\n\\toprule\n"
-              " & \\multicolumn{5}{c}{to RGB} & \\multicolumn{5}{c}{to Y/Cb/Cr planes} \\\\\n"
-              "\\cmidrule(lr){2-6}\\cmidrule(lr){7-11}\n"
-              "size & ours & HW & CUDA & jpeggpu$^\\dagger$ & $\\times$ & ours & HW & CUDA & jpeggpu & $\\times$ \\\\\n\\midrule\n")
+    header = ("\\setlength{\\tabcolsep}{2.5pt}\n\\begin{tabular}{@{}lrrrrrrrrrrrr@{}}\n\\toprule\n"
+              " & \\multicolumn{6}{c}{quality 75} & \\multicolumn{6}{c}{quality 95} \\\\\n"
+              "\\cmidrule(lr){2-7}\\cmidrule(lr){8-13}\n"
+              "size" + " & ours & GPU & HW & CUDA & jpeggpu$^\\dagger$ & $\\times$" * 2 + " \\\\\n\\midrule\n")
     lines = []
     for s in SIZES:
-        lines.append(" & ".join([label(s), ms(t, "hjpg", s, 64, 75), ms(t, "hardware", s, 64, 75),
-                                 ms(t, "nvjpeg_cuda", s, 64, 75), ms(t, "jpeggpu_colour", s, 64, 75),
-                                 ratio(t, "hjpg", "hardware", s, 64, 75),
-                                 ms(t, "hjpg_planes", s, 64, 75), ms(t, "hardware_yuv", s, 64, 75),
-                                 ms(t, "batched_yuv", s, 64, 75), ms(t, "jpeggpu", s, 64, 75),
-                                 ratio(t, "hjpg_planes", "hardware_yuv", s, 64, 75)]) + " \\\\")
-    write("decoder.tex", header, lines, "jobs " + JOBS["decoder"])
+        cells = [label(s)]
+        for q in (75, 95):
+            cells += [ms(t, "hjpg_e2e", s, 64, q), ms(t, "hjpg", s, 64, q), ms(t, "hardware", s, 64, q),
+                      ms(t, "nvjpeg_cuda", s, 64, q), ms(t, "jpeggpu_colour", s, 64, q),
+                      ratio(t, "hjpg_e2e", "hardware", s, 64, q)]
+        lines.append(" & ".join(cells) + " \\\\")
+    write("decoder.tex", header, lines, "jobs " + JOBS["decoder"], COMMIT_DECODER)
+
+
+def decoder_planes():
+    """to the Y / Cb / Cr planes, batch 64: our GPU part (no end-to-end variant was measured), nvJPEG, jpeggpu"""
+    t = rows("decoder_sweep.csv", "decoder")
+    header = ("\\setlength{\\tabcolsep}{3pt}\n\\begin{tabular}{@{}lrrrrrrrr@{}}\n\\toprule\n"
+              " & \\multicolumn{4}{c}{quality 75} & \\multicolumn{4}{c}{quality 95} \\\\\n"
+              "\\cmidrule(lr){2-5}\\cmidrule(lr){6-9}\n"
+              "size" + " & GPU & HW & CUDA & jpeggpu" * 2 + " \\\\\n\\midrule\n")
+    lines = []
+    for s in SIZES:
+        cells = [label(s)]
+        for q in (75, 95):
+            cells += [ms(t, "hjpg_planes", s, 64, q), ms(t, "hardware_yuv", s, 64, q), ms(t, "batched_yuv", s, 64, q),
+                      ms(t, "jpeggpu", s, 64, q)]
+        lines.append(" & ".join(cells) + " \\\\")
+    write("decoder_planes.tex", header, lines, "jobs 443349-443356, 443359-443360, 443435-443442")
 
 
 def decoder_single():
     t = rows("decoder_sweep.csv", "decoder")
-    header = ("\\setlength{\\tabcolsep}{4pt}\n\\begin{tabular}{@{}lrrrr@{}}\n\\toprule\n"
-              "size & ours & HW & jpeggpu$^\\dagger$ & $\\times$ \\\\\n\\midrule\n")
-    lines = [" & ".join([label(s), ms(t, "hjpg", s, 1, 75), ms(t, "hardware", s, 1, 75),
-                         ms(t, "jpeggpu_colour", s, 1, 75), ratio(t, "hjpg", "hardware", s, 1, 75)]) + " \\\\"
+    header = ("\\setlength{\\tabcolsep}{1.6pt}\n\\begin{tabular}{@{}lrrrrrrrr@{}}\n\\toprule\n"
+              " & \\multicolumn{5}{c}{quality 75} & \\multicolumn{3}{c}{quality 95} \\\\\n"
+              "\\cmidrule(lr){2-6}\\cmidrule(lr){7-9}\n"
+              "size & ours & GPU & HW & jpeggpu$^\\dagger$ & $\\times$ & ours & HW & $\\times$ \\\\\n\\midrule\n")
+    lines = [" & ".join([label(s), ms(t, "hjpg_e2e", s, 1, 75), ms(t, "hjpg", s, 1, 75), ms(t, "hardware", s, 1, 75),
+                         ms(t, "jpeggpu_colour", s, 1, 75), ratio(t, "hjpg_e2e", "hardware", s, 1, 75),
+                         ms(t, "hjpg_e2e", s, 1, 95), ms(t, "hardware", s, 1, 95),
+                         ratio(t, "hjpg_e2e", "hardware", s, 1, 95)]) + " \\\\"
              for s in SIZES]
-    write("decoder_single.tex", header, lines, "jobs " + JOBS["decoder"])
+    write("decoder_single.tex", header, lines, "jobs " + JOBS["decoder"], COMMIT_DECODER)
+
+
+def ablation():
+    """the transform without tensor cores: separable C X C^T and the dense product on the CUDA cores (builds with
+    HJPG_TRANSFORM_CUDA_CORES = 2 / 1), each against the tensor-core build of the same job, batch 64, quality 75"""
+    def parse(job):
+        t, v = {}, None
+        with open(os.path.join(ROOT, "data", "h100", f"hjpg_{job}.log")) as f:
+            for line in f:
+                if line.startswith("=== encoder") or line.startswith("=== decoder"):
+                    v = line.split()[2]
+                    continue
+                c = line.strip().split(",")
+                if "best" == c[0]:
+                    t[(v, c[1], int(c[2]), int(c[5]))] = float(c[7])
+        return t
+    dense, sep = parse("452479"), parse("452527")  # variants tc / cc and tc2 / sep
+    header = ("\\setlength{\\tabcolsep}{3pt}\n\\begin{tabular}{@{}lrrrrrrrrr@{}}\n\\toprule\n"
+              " & \\multicolumn{3}{c}{encoder (steps 2--4)} & \\multicolumn{3}{c}{decoder D3 (transform, colour)}"
+              " & \\multicolumn{3}{c}{decoder end to end} \\\\\n"
+              "\\cmidrule(lr){2-4}\\cmidrule(lr){5-7}\\cmidrule(lr){8-10}\n"
+              "size" + " & TC & separable & dense" * 3 + " \\\\\n\\midrule\n")
+    lines = []
+    for s in [(512, 512), (1920, 1080), (3840, 2160), (7680, 4320)]:
+        cells = [label(s)]
+        for op in ("unfused", "d3", "hjpg_e2e"):
+            tc = sep[("tc2", op, s[0], 75)]
+            a = sep[("sep", op, s[0], 75)]
+            b = dense[("cc", op, s[0], 75)]
+            ref = dense[("tc", op, s[0], 75)]
+            fmt = lambda v: f"{v:.3f}" if v < 1 else f"{v:.2f}" if v < 100 else f"{v:.0f}"
+            cells += [fmt(tc), f"{fmt(a)} ({a / tc:.2f})", f"{fmt(b)} ({b / ref:.2f})"]
+        lines.append(" & ".join(cells) + " \\\\")
+    write("ablation.tex", header, lines, "jobs 452479 (dense) and 452527 (separable), each with its own tensor-core runs",
+          "builds of 16 December")
 
 
 def subseq():
     t, S = {}, None
-    for job, keep in (("442539", (512, 1024, 2048)), ("442546", (8192,))):
+    for job, keep in (("456440", (512, 1024, 2048, 4096, 8192)),):
         with open(os.path.join(ROOT, "data", "h100", f"hjpg_{job}.log")) as f:
             for line in f:
                 if line.startswith("S="):
@@ -111,7 +194,7 @@ def subseq():
     cases = [(256, 1, "$256^2$, 1"), (256, 64, "$256^2$, 64"), (1920, 1, "1080p, 1"), (1920, 64, "1080p, 64"),
              (7680, 1, "8K, 1"), (7680, 64, "8K, 64")]
     sizes = sorted({k[0] for k in t})
-    header = ("\\setlength{\\tabcolsep}{4pt}\n\\begin{tabular}{@{}l" + "r" * len(sizes) + "@{}}\n\\toprule\n"
+    header = ("\\small\n\\setlength{\\tabcolsep}{2.5pt}\n\\begin{tabular}{@{}l" + "r" * len(sizes) + "@{}}\n\\toprule\n"
               "size, batch & " + " & ".join(f"$S={x}$" for x in sizes) + " \\\\\n\\midrule\n")
     lines = []
     for w, b, name in cases:
@@ -119,11 +202,145 @@ def subseq():
         best = min(v for v in vals if v is not None)
         lines.append(name + " & " + " & ".join("--" if v is None else (f"\\textbf{{{v:.2f}}}" if v == best else f"{v:.2f}")
                                                for v in vals) + " \\\\")
-    write("subseq.tex", header, lines, "jobs 442539 and 442546, D2 only, q75", "builds of 11 December, before the register state")
+    write("subseq.tex", header, lines, "job 456440, D2 only, q75", "build of 17 December")
+
+
+# real pictures (four CPUs per job, our parse on one thread); synthetic: the same protocol in one job. nvJPEG's
+# hardware decoder ran in separate processes (it hangs on some batches of mixed real pictures): real_hw.sh (three
+# rounds) and real_hw2.sh (one round per process, the best of up to three that finished)
+REAL = {"synthetic": (["syn100_best"], ["syn100_best"]),  # 100 distinct pictures, best of three jobs
+        "DIV2K": (["452954", "458886"], ["452968", "453051", "453052"]),  # ours: the better of 17 and 18 December
+        "CLIC": (["452955", "458887"], ["452969", "453040"]),
+        "Kodak": (["452953", "458885"], ["452967", "453039"])}
+
+
+def real_logs(ours, hw):
+    """{(op, w, h, batch, q): ms} and {(w, h, batch, q): bytes per image}; hardware: the least median over the jobs"""
+    t, size = {}, {}
+    for job in ours + hw:
+        with open(os.path.join(ROOT, "data", "h100", f"hjpg_{job}.log")) as f:
+            for line in f:
+                c = line.strip().split(",")
+                if c[0] not in ("best", "bench") or len(c) < 8 or c[1] not in ("hjpg_e2e", "hjpg", "hardware"):
+                    continue
+                if ("hardware" == c[1] and job not in hw) or ("hardware" != c[1] and job not in ours) \
+                        or ("bench" == c[0] and "hardware" != c[1]):
+                    continue
+                k = (c[1], int(c[2]), int(c[3]), int(c[4]), int(c[5]))
+                t[k] = min(float(c[7]), t.get(k, 1e30))
+                if "best" == c[0] and "hjpg_e2e" == c[1]:
+                    size[k[1:]] = int(c[c.index("bytes_per_image") + 1])
+    return t, size
+
+
+def decoder_real():
+    """to RGB, batch 64: ours end to end and the hardware engines on synthetic, DIV2K and CLIC pictures"""
+    sets = ["synthetic", "DIV2K", "CLIC"]
+    data = {k: real_logs(*REAL[k]) for k in sets}
+    header = ("\\setlength{\\tabcolsep}{2.5pt}\n\\begin{tabular}{@{}llrrrrrrrrrrrr@{}}\n\\toprule\n"
+              " & & \\multicolumn{4}{c}{synthetic} & \\multicolumn{4}{c}{DIV2K} & \\multicolumn{4}{c}{CLIC} \\\\\n"
+              "\\cmidrule(lr){3-6}\\cmidrule(lr){7-10}\\cmidrule(lr){11-14}\n"
+              "q & size" + " & KB & ours & HW & $\\times$" * 3 + " \\\\\n\\midrule\n")
+    lines = []
+    for q in (75, 95):
+        if 95 == q:
+            lines.append("\\midrule")
+        for s in [(512, 512), (1280, 720), (1920, 1080), (3840, 2160), (7680, 4320)]:
+            cells = [str(q) if s == (512, 512) else "", label(s)]
+            for k in sets:
+                t, size = data[k]
+                kb = size.get((s[0], s[1], 64, q))
+                cells.append("--" if kb is None else f"{kb / 1024:.0f}")
+                cells.append(ms(t, "hjpg_e2e", s, 64, q))
+                cells.append(ms(t, "hardware", s, 64, q))
+                cells.append(ratio(t, "hjpg_e2e", "hardware", s, 64, q))
+            lines.append(" & ".join(cells) + " \\\\")
+    write("decoder_real.tex", header, lines,
+          "jobs " + ", ".join(f"{k} {'/'.join(o)} + {'/'.join(h)}" for k, (o, h) in REAL.items() if k in sets),
+          "builds of 16 December, four CPUs per job")
+
+
+# the decoder with the two-part upload overlap from 128 MB (decoder_t default): the table's job (one core), 3 repeats
+DECODER_SPLIT = ["458884", "458888", "458889", "458890"]
+
+
+def repeat():
+    """spread over jobs: the evening of 17 December (5 jobs, a loaded cluster, our decoder in one part) and the morning
+    of 18 December (4 jobs, the two-part decoder); min / median / max of each job's best median, ms"""
+    eve, morn = best_over(REPEAT), best_over(DECODER_SPLIT)
+    rows_ = [("encoder, ours", "unfused", (1920, 1080), 64), ("encoder, ours", "unfused", (3840, 2160), 64),
+             ("encoder, \\nvjpeg", "nvjpeg", (3840, 2160), 64), ("encoder, \\nvjpeg 4T", "nvjpeg_threads", (3840, 2160), 64),
+             ("decoder, GPU part", "hjpg", (3840, 2160), 64), ("decoder, ours", "hjpg_e2e", (256, 256), 1),
+             ("decoder, ours", "hjpg_e2e", (1920, 1080), 64), ("decoder, ours", "hjpg_e2e", (3840, 2160), 64),
+             ("decoder, ours", "hjpg_e2e", (7680, 4320), 64), ("decoder, HW", "hardware", (3840, 2160), 64)]
+    fmt = lambda v: f"{v:.3f}" if v < 1 else f"{v:.2f}" if v < 100 else f"{v:.0f}"
+    header = ("\\setlength{\\tabcolsep}{3pt}\n\\begin{tabular}{@{}llrrrrrrrr@{}}\n\\toprule\n"
+              " & & \\multicolumn{4}{c}{17 Dec., evening} & \\multicolumn{4}{c}{18 Dec., morning} \\\\\n"
+              "\\cmidrule(lr){3-6}\\cmidrule(lr){7-10}\n"
+              "what & size, batch" + " & min & median & max & spread" * 2 + " \\\\\n\\midrule\n")
+    lines = []
+    for name, op, size, batch in rows_:
+        cells = [name, (f"${size[0]}^2$" if size[0] == size[1] else {1920: "1080p", 3840: "4K", 7680: "8K"}[size[0]])
+                 + f", {batch}"]
+        for t in (eve, morn):
+            v = sorted(t.get((op, size[0], size[1], batch, 75), []))
+            if len(v) < 2:
+                cells += ["--"] * 4
+                continue
+            med = v[len(v) // 2] if len(v) % 2 else 0.5 * (v[len(v) // 2 - 1] + v[len(v) // 2])
+            cells += [fmt(v[0]), fmt(med), fmt(v[-1]), f"{(v[-1] / v[0] - 1) * 100:.0f}\\,\\%"]
+        lines.append(" & ".join(cells) + " \\\\")
+    write("repeat.tex", header, lines, "evening jobs " + ", ".join(REPEAT) + "; morning jobs " + ", ".join(DECODER_SPLIT),
+          "builds of 17 December, quality 75")
+
+
+FORMATS = "460159"  # nvJPEG's encoder with other samplings, restart markers, optimized tables; 100 distinct pictures
+
+
+def decoder_formats():
+    """batch 64 to RGB on other kinds of files: ours end to end and the engines, against 4:2:0 standard (syn100)"""
+    def parse(job, sectioned):
+        t, sec = {}, "4:2:0"
+        with open(os.path.join(ROOT, "data", "h100", f"hjpg_{job}.log")) as f:
+            for line in f:
+                if sectioned and line.startswith("=== --"):
+                    sec = line[6:].strip()
+                    continue
+                c = line.strip().split(",")
+                if "best" == c[0] and c[1] in ("hjpg_e2e", "hardware"):
+                    t[(sec, c[1], int(c[2]), int(c[4]), int(c[5]))] = float(c[7])
+        return t
+    t = parse("syn100_best", False)
+    t.update(parse(FORMATS, True))
+    kinds = [("4:2:0", "4:2:0"), ("sampling=444", "4:4:4"), ("sampling=422", "4:2:2"), ("sampling=gray", "gray"),
+             ("restart=32", "4:2:0, restart every 32 MCUs"), ("optimized=1", "4:2:0, optimized tables")]
+    sizes = [512, 1920, 3840]
+    fmt = lambda v: f"{v:.3f}" if v < 1 else f"{v:.2f}" if v < 100 else f"{v:.0f}"
+    header = ("\\setlength{\\tabcolsep}{3pt}\n\\begin{tabular}{@{}llrrrrrrrrr@{}}\n\\toprule\n"
+              " & & \\multicolumn{3}{c}{$512^2$} & \\multicolumn{3}{c}{1080p} & \\multicolumn{3}{c}{4K} \\\\\n"
+              "\\cmidrule(lr){3-5}\\cmidrule(lr){6-8}\\cmidrule(lr){9-11}\n"
+              "q & files" + " & ours & HW & $\\times$" * 3 + " \\\\\n\\midrule\n")
+    lines = []
+    for q in (75, 95):
+        if 95 == q:
+            lines.append("\\midrule")
+        for i, (key, name) in enumerate(kinds):
+            cells = [str(q) if 0 == i else "", name]
+            for w in sizes:
+                a, b = t.get((key, "hjpg_e2e", w, 64, q)), t.get((key, "hardware", w, 64, q))
+                cells += ["--" if a is None else fmt(a), "--" if b is None else fmt(b),
+                          "--" if a is None or b is None else f"{b / a:.2f}"]
+            lines.append(" & ".join(cells) + " \\\\")
+    write("decoder_formats.tex", header, lines, f"jobs {FORMATS} and syn100_best (4:2:0)", "build of 18 December")
 
 
 if __name__ == "__main__":
     subseq()
     encoder()
     decoder()
+    decoder_planes()
+    ablation()
     decoder_single()
+    decoder_real()
+    repeat()
+    decoder_formats()

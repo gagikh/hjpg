@@ -9,7 +9,8 @@ cd paper && latexmk && cp build/main.pdf main.pdf   # build/ (latexmkrc); main.p
 - `main.tex`: article class, two columns (replace with the venue template); authors as in hfft's paper.
 - `sections/*.tex`: abstract, introduction, background, related, design (the transform as one GEMM, the codec),
   kernels (encoder steps 2-4, decoder D2-D3), methodology, results, negative (the measured designs that lost),
-  discussion, conclusion, side note (batch layout), appendix (the constant operands).
+  discussion (with the batch layout and what was not measured), conclusion, appendix (the constant operands);
+  sections/sidenote.tex is no longer included.
 - `generated/*.tex`: table bodies, from `tools/make_tables.py` and the CSVs / logs in `data/h100` (each file names
   its jobs). Never edit them by hand.
 - `figures/`: drawn by `tools/make_figures.py` from `data/h100/size_sweep.csv` and `decoder_sweep.csv`

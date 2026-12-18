@@ -1,16 +1,18 @@
-% written by paper/tools/make_tables.py (jobs 443349-443356, 443368 (hjpg, nvJPEG), 443359-443360 (jpeggpu), 443435-443442 (planes, colour, nvJPEG YUV); full rerun of 11-12 December; ms, best of 3 rounds). Do not edit.
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lrrrr@{}}
+% written by paper/tools/make_tables.py (jobs 460155-460157 (hjpg end to end, hjpg, nvJPEG hardware; 100 distinct pictures; the best of the three jobs: hjpg_syn100_best.log), 443349-443356, 443368 (nvJPEG CUDA), 443359-443360 (jpeggpu), 443435-443442 (planes, colour, nvJPEG YUV; 4 pictures); full rerun of 11-12 December, ours and nvJPEG of 18 December; ours and hardware of 18 December; ms, best of 3 rounds). Do not edit.
+\setlength{\tabcolsep}{1.6pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
 \toprule
-size & ours & HW & jpeggpu$^\dagger$ & $\times$ \\
+ & \multicolumn{5}{c}{quality 75} & \multicolumn{3}{c}{quality 95} \\
+\cmidrule(lr){2-6}\cmidrule(lr){7-9}
+size & ours & GPU & HW & jpeggpu$^\dagger$ & $\times$ & ours & HW & $\times$ \\
 \midrule
-$256\times256$ & 0.455 & 0.070 & 0.832 & 0.15 \\
-$512\times512$ & 0.486 & 0.170 & 0.973 & 0.35 \\
-$1024\times768$ & 0.644 & 0.436 & 1.15 & 0.68 \\
-$1280\times720$ & 0.645 & 0.503 & 1.28 & 0.78 \\
-$1920\times1080$ & 0.724 & 1.08 & 1.29 & 1.49 \\
-$2560\times1440$ & 0.949 & 1.87 & 1.36 & 1.98 \\
-$3840\times2160$ & 1.34 & 4.16 & 1.48 & 3.11 \\
-$7680\times4320$ & 3.53 & 16.52 & 2.74 & 4.68 \\
+$256\times256$ & 0.499 & 0.462 & 0.075 & 0.832 & 0.15 & 0.603 & 0.085 & 0.14 \\
+$512\times512$ & 0.542 & 0.494 & 0.174 & 0.973 & 0.32 & 0.732 & 0.213 & 0.29 \\
+$1024\times768$ & 0.735 & 0.646 & 0.435 & 1.15 & 0.59 & 1.10 & 0.533 & 0.49 \\
+$1280\times720$ & 0.738 & 0.648 & 0.501 & 1.28 & 0.68 & 1.17 & 0.610 & 0.52 \\
+$1920\times1080$ & 0.887 & 0.733 & 1.08 & 1.29 & 1.22 & 1.61 & 1.30 & 0.80 \\
+$2560\times1440$ & 1.23 & 0.963 & 1.87 & 1.36 & 1.52 & 2.54 & 2.24 & 0.88 \\
+$3840\times2160$ & 1.90 & 1.34 & 4.16 & 1.48 & 2.19 & 4.02 & 4.97 & 1.24 \\
+$7680\times4320$ & 5.55 & 3.54 & 16.47 & 2.74 & 2.97 & 12.96 & 19.51 & 1.51 \\
 \bottomrule
 \end{tabular}

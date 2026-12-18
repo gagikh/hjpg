@@ -1,0 +1,111 @@
+node: gpu02, CPUs: 4 (SLURM_CPUS_PER_TASK=4), INTEL(R) XEON(R) PLATINUM 8570
+NVIDIA H100 80GB HBM3, 580.196.07, 81559 MiB
+ldd (Ubuntu GLIBC 2.39-0ubuntu8.12) 2.39
+	not a dynamic executable
+--- ./real_c.sh kodak 512x512,768x512
+=== set kodak sizes 512x512,768x512
+=== encoder
+=== hjpg build configuration (CMake options) ===
+  build                         Release, asserts off, sm_90a-real
+  USE_NVTX                      OFF
+================================================
+Total CUDA devices: 1, using device 0: NVIDIA H100 80GB HBM3 (9.0)
+SMs: 132, L2: 50 MB, shared memory per SM: 228 KB, per block (opt-in): 227 KB
+Clock: 1980 MHz, memory clock: 2619 MHz, bus width: 5120 bit, peak DRAM: 3352 GB/s
+CUDA runtime 13010, driver 13000
+best,nvjpeg,512,512,1,75,ms,0.1018,images_per_s,9819.3,rgb_gb_per_s,7.72,bytes_per_image,62817,speedup_vs_nvjpeg,1.00,gpix_per_s,2.574
+best,unfused,512,512,1,75,ms,0.0588,images_per_s,17016.1,rgb_gb_per_s,13.38,bytes_per_image,62814,speedup_vs_nvjpeg,1.73,gpix_per_s,4.461
+best,nvjpeg,512,512,1,95,ms,0.1211,images_per_s,8260.6,rgb_gb_per_s,6.50,bytes_per_image,146401,speedup_vs_nvjpeg,1.00,gpix_per_s,2.165
+best,unfused,512,512,1,95,ms,0.0670,images_per_s,14920.0,rgb_gb_per_s,11.73,bytes_per_image,146420,speedup_vs_nvjpeg,1.81,gpix_per_s,3.911
+best,nvjpeg,512,512,64,75,ms,6.9300,images_per_s,9235.3,rgb_gb_per_s,7.26,bytes_per_image,46406,speedup_vs_nvjpeg,1.00,gpix_per_s,2.421
+best,unfused,512,512,64,75,ms,0.2265,images_per_s,282565.7,rgb_gb_per_s,222.22,bytes_per_image,46416,speedup_vs_nvjpeg,30.60,gpix_per_s,74.073
+best,nvjpeg,512,512,64,95,ms,7.2209,images_per_s,8863.2,rgb_gb_per_s,6.97,bytes_per_image,113828,speedup_vs_nvjpeg,1.00,gpix_per_s,2.323
+best,unfused,512,512,64,95,ms,0.2579,images_per_s,248139.0,rgb_gb_per_s,195.14,bytes_per_image,113861,speedup_vs_nvjpeg,28.00,gpix_per_s,65.048
+best,nvjpeg,768,512,1,75,ms,0.1159,images_per_s,8629.0,rgb_gb_per_s,10.18,bytes_per_image,92249,speedup_vs_nvjpeg,1.00,gpix_per_s,3.393
+best,unfused,768,512,1,75,ms,0.0646,images_per_s,15470.3,rgb_gb_per_s,18.25,bytes_per_image,92240,speedup_vs_nvjpeg,1.79,gpix_per_s,6.083
+best,nvjpeg,768,512,1,95,ms,0.1213,images_per_s,8244.3,rgb_gb_per_s,9.73,bytes_per_image,215194,speedup_vs_nvjpeg,1.00,gpix_per_s,3.242
+best,unfused,768,512,1,95,ms,0.0712,images_per_s,14041.8,rgb_gb_per_s,16.56,bytes_per_image,215241,speedup_vs_nvjpeg,1.70,gpix_per_s,5.521
+best,nvjpeg,768,512,64,75,ms,7.1860,images_per_s,8906.1,rgb_gb_per_s,10.51,bytes_per_image,67517,speedup_vs_nvjpeg,1.00,gpix_per_s,3.502
+best,unfused,768,512,64,75,ms,0.4540,images_per_s,140984.1,rgb_gb_per_s,166.31,bytes_per_image,67532,speedup_vs_nvjpeg,15.83,gpix_per_s,55.437
+best,nvjpeg,768,512,64,95,ms,7.2523,images_per_s,8824.8,rgb_gb_per_s,10.41,bytes_per_image,166403,speedup_vs_nvjpeg,1.00,gpix_per_s,3.470
+best,unfused,768,512,64,95,ms,0.5045,images_per_s,126863.3,rgb_gb_per_s,149.65,bytes_per_image,166464,speedup_vs_nvjpeg,14.38,gpix_per_s,49.885
+=== decoder ours
+=== hjpg build configuration (CMake options) ===
+  build                         Release, asserts off, sm_90a-real
+  USE_NVTX                      OFF
+================================================
+Total CUDA devices: 1, using device 0: NVIDIA H100 80GB HBM3 (9.0)
+SMs: 132, L2: 50 MB, shared memory per SM: 228 KB, per block (opt-in): 227 KB
+Clock: 1980 MHz, memory clock: 2619 MHz, bus width: 5120 bit, peak DRAM: 3352 GB/s
+CUDA runtime 13010, driver 13000
+check,512,512,1,75,bad_segments,0,against,-,max_diff,-1,psnr_db,0.00,e2e_bad,0
+e2e_host,512,512,1,75,0,parse_ms,0.0069,upload_ms,0.0172,setup_ms,0.0108,wall_median_ms,1.0081,threads,1,subseq_bits,1024
+e2e_host,512,512,1,75,1,parse_ms,0.0065,upload_ms,0.0167,setup_ms,0.0106,wall_median_ms,1.0032,threads,1,subseq_bits,1024
+e2e_host,512,512,1,75,2,parse_ms,0.0067,upload_ms,0.0167,setup_ms,0.0139,wall_median_ms,1.0038,threads,1,subseq_bits,1024
+best,hjpg,512,512,1,75,ms,0.9393,images_per_s,1064.6,jpeg_mb_per_s,66.9,bytes_per_image,62817,speedup_vs_hardware,-,gpix_per_s,0.279
+best,hjpg_e2e,512,512,1,75,ms,1.0060,images_per_s,994.0,jpeg_mb_per_s,62.4,bytes_per_image,62817,speedup_vs_hardware,-,gpix_per_s,0.261
+check,512,512,1,95,bad_segments,0,against,-,max_diff,-1,psnr_db,0.00,e2e_bad,0
+e2e_host,512,512,1,95,0,parse_ms,0.0062,upload_ms,0.0234,setup_ms,0.0109,wall_median_ms,1.1528,threads,1,subseq_bits,1024
+e2e_host,512,512,1,95,1,parse_ms,0.0066,upload_ms,0.0233,setup_ms,0.0108,wall_median_ms,1.1529,threads,1,subseq_bits,1024
+e2e_host,512,512,1,95,2,parse_ms,0.0066,upload_ms,0.0233,setup_ms,0.0108,wall_median_ms,1.1522,threads,1,subseq_bits,1024
+best,hjpg,512,512,1,95,ms,1.0492,images_per_s,953.2,jpeg_mb_per_s,139.5,bytes_per_image,146401,speedup_vs_hardware,-,gpix_per_s,0.250
+best,hjpg_e2e,512,512,1,95,ms,1.1547,images_per_s,866.0,jpeg_mb_per_s,126.8,bytes_per_image,146401,speedup_vs_hardware,-,gpix_per_s,0.227
+check,512,512,64,75,bad_segments,0,against,-,max_diff,-1,psnr_db,0.00,e2e_bad,0
+e2e_host,512,512,64,75,0,parse_ms,0.3501,upload_ms,0.3642,setup_ms,0.1390,wall_median_ms,2.2355,threads,1,subseq_bits,2048
+e2e_host,512,512,64,75,1,parse_ms,0.3399,upload_ms,0.3628,setup_ms,0.1376,wall_median_ms,2.2280,threads,1,subseq_bits,2048
+e2e_host,512,512,64,75,2,parse_ms,0.3345,upload_ms,0.3623,setup_ms,0.1390,wall_median_ms,2.2297,threads,1,subseq_bits,2048
+best,hjpg,512,512,64,75,ms,1.3343,images_per_s,47965.7,jpeg_mb_per_s,2225.9,bytes_per_image,46406,speedup_vs_hardware,-,gpix_per_s,12.574
+best,hjpg_e2e,512,512,64,75,ms,2.2317,images_per_s,28677.7,jpeg_mb_per_s,1330.8,bytes_per_image,46406,speedup_vs_hardware,-,gpix_per_s,7.518
+check,512,512,64,95,bad_segments,0,against,-,max_diff,-1,psnr_db,0.00,e2e_bad,0
+e2e_host,512,512,64,95,0,parse_ms,0.3568,upload_ms,0.7647,setup_ms,0.1354,wall_median_ms,2.8380,threads,1,subseq_bits,2048
+e2e_host,512,512,64,95,1,parse_ms,0.3587,upload_ms,0.7706,setup_ms,0.1356,wall_median_ms,2.8317,threads,1,subseq_bits,2048
+e2e_host,512,512,64,95,2,parse_ms,0.3462,upload_ms,0.7675,setup_ms,0.1359,wall_median_ms,2.8262,threads,1,subseq_bits,2048
+best,hjpg,512,512,64,95,ms,1.4907,images_per_s,42934.1,jpeg_mb_per_s,4887.1,bytes_per_image,113828,speedup_vs_hardware,-,gpix_per_s,11.255
+best,hjpg_e2e,512,512,64,95,ms,2.8381,images_per_s,22550.3,jpeg_mb_per_s,2566.9,bytes_per_image,113828,speedup_vs_hardware,-,gpix_per_s,5.911
+check,768,512,1,75,bad_segments,0,against,-,max_diff,-1,psnr_db,0.00,e2e_bad,0
+e2e_host,768,512,1,75,0,parse_ms,0.0067,upload_ms,0.0232,setup_ms,0.0117,wall_median_ms,1.2927,threads,1,subseq_bits,1024
+e2e_host,768,512,1,75,1,parse_ms,0.0066,upload_ms,0.0210,setup_ms,0.0117,wall_median_ms,1.2872,threads,1,subseq_bits,1024
+e2e_host,768,512,1,75,2,parse_ms,0.0067,upload_ms,0.0210,setup_ms,0.0118,wall_median_ms,1.2861,threads,1,subseq_bits,1024
+best,hjpg,768,512,1,75,ms,1.2045,images_per_s,830.2,jpeg_mb_per_s,76.6,bytes_per_image,92249,speedup_vs_hardware,-,gpix_per_s,0.326
+best,hjpg_e2e,768,512,1,75,ms,1.2924,images_per_s,773.7,jpeg_mb_per_s,71.4,bytes_per_image,92249,speedup_vs_hardware,-,gpix_per_s,0.304
+check,768,512,1,95,bad_segments,0,against,-,max_diff,-1,psnr_db,0.00,e2e_bad,0
+e2e_host,768,512,1,95,0,parse_ms,0.0069,upload_ms,0.0278,setup_ms,0.0118,wall_median_ms,1.2346,threads,1,subseq_bits,1024
+e2e_host,768,512,1,95,1,parse_ms,0.0067,upload_ms,0.0273,setup_ms,0.0118,wall_median_ms,1.2348,threads,1,subseq_bits,1024
+e2e_host,768,512,1,95,2,parse_ms,0.0063,upload_ms,0.0281,setup_ms,0.0118,wall_median_ms,1.2327,threads,1,subseq_bits,1024
+best,hjpg,768,512,1,95,ms,1.0970,images_per_s,911.5,jpeg_mb_per_s,196.2,bytes_per_image,215194,speedup_vs_hardware,-,gpix_per_s,0.358
+best,hjpg_e2e,768,512,1,95,ms,1.2376,images_per_s,808.0,jpeg_mb_per_s,173.9,bytes_per_image,215194,speedup_vs_hardware,-,gpix_per_s,0.318
+check,768,512,64,75,bad_segments,0,against,-,max_diff,-1,psnr_db,0.00,e2e_bad,0
+e2e_host,768,512,64,75,0,parse_ms,0.3485,upload_ms,0.4970,setup_ms,0.1867,wall_median_ms,2.7739,threads,1,subseq_bits,2048
+e2e_host,768,512,64,75,1,parse_ms,0.3507,upload_ms,0.5005,setup_ms,0.1819,wall_median_ms,2.7556,threads,1,subseq_bits,2048
+e2e_host,768,512,64,75,2,parse_ms,0.5564,upload_ms,0.5080,setup_ms,0.2126,wall_median_ms,2.7560,threads,1,subseq_bits,2048
+best,hjpg,768,512,64,75,ms,1.6581,images_per_s,38599.2,jpeg_mb_per_s,2606.1,bytes_per_image,67517,speedup_vs_hardware,-,gpix_per_s,15.178
+best,hjpg_e2e,768,512,64,75,ms,2.7565,images_per_s,23217.6,jpeg_mb_per_s,1567.6,bytes_per_image,67517,speedup_vs_hardware,-,gpix_per_s,9.130
+check,768,512,64,95,bad_segments,0,against,-,max_diff,-1,psnr_db,0.00,e2e_bad,0
+e2e_host,768,512,64,95,0,parse_ms,0.3565,upload_ms,0.9773,setup_ms,0.1868,wall_median_ms,3.5178,threads,1,subseq_bits,2048
+e2e_host,768,512,64,95,1,parse_ms,0.3460,upload_ms,0.9834,setup_ms,0.1871,wall_median_ms,3.5021,threads,1,subseq_bits,2048
+e2e_host,768,512,64,95,2,parse_ms,0.3409,upload_ms,0.9838,setup_ms,0.1830,wall_median_ms,3.4860,threads,1,subseq_bits,2048
+best,hjpg,768,512,64,95,ms,1.8688,images_per_s,34247.2,jpeg_mb_per_s,5698.8,bytes_per_image,166403,speedup_vs_hardware,-,gpix_per_s,13.467
+best,hjpg_e2e,768,512,64,95,ms,3.5121,images_per_s,18222.8,jpeg_mb_per_s,3032.3,bytes_per_image,166403,speedup_vs_hardware,-,gpix_per_s,7.166
+=== decoder hardware
+=== hjpg build configuration (CMake options) ===
+  build                         Release, asserts off, sm_90a-real
+  USE_NVTX                      OFF
+================================================
+Total CUDA devices: 1, using device 0: NVIDIA H100 80GB HBM3 (9.0)
+SMs: 132, L2: 50 MB, shared memory per SM: 228 KB, per block (opt-in): 227 KB
+Clock: 1980 MHz, memory clock: 2619 MHz, bus width: 5120 bit, peak DRAM: 3352 GB/s
+CUDA runtime 13010, driver 13000
+check,512,512,1,75,bad_segments,0,against,hardware,max_diff,13,psnr_db,49.38,e2e_bad,-
+best,hardware,512,512,1,75,ms,0.1946,images_per_s,5139.8,jpeg_mb_per_s,322.9,bytes_per_image,62817,speedup_vs_hardware,1.00,gpix_per_s,1.347
+check,512,512,1,95,bad_segments,0,against,hardware,max_diff,12,psnr_db,48.70,e2e_bad,-
+best,hardware,512,512,1,95,ms,0.3082,images_per_s,3245.1,jpeg_mb_per_s,475.1,bytes_per_image,146401,speedup_vs_hardware,1.00,gpix_per_s,0.851
+check,512,512,64,75,bad_segments,0,against,hardware,max_diff,50,psnr_db,46.49,e2e_bad,-
+best,hardware,512,512,64,75,ms,1.6808,images_per_s,38077.5,jpeg_mb_per_s,1767.0,bytes_per_image,46406,speedup_vs_hardware,1.00,gpix_per_s,9.982
+check,512,512,64,95,bad_segments,0,against,hardware,max_diff,43,psnr_db,45.81,e2e_bad,-
+best,hardware,512,512,64,95,ms,2.4937,images_per_s,25664.6,jpeg_mb_per_s,2921.3,bytes_per_image,113828,speedup_vs_hardware,1.00,gpix_per_s,6.728
+check,768,512,1,75,bad_segments,0,against,hardware,max_diff,14,psnr_db,48.87,e2e_bad,-
+best,hardware,768,512,1,75,ms,0.2660,images_per_s,3760.1,jpeg_mb_per_s,346.9,bytes_per_image,92249,speedup_vs_hardware,1.00,gpix_per_s,1.479
+check,768,512,1,95,bad_segments,0,against,hardware,max_diff,12,psnr_db,48.23,e2e_bad,-
+best,hardware,768,512,1,95,ms,0.4268,images_per_s,2342.8,jpeg_mb_per_s,504.1,bytes_per_image,215194,speedup_vs_hardware,1.00,gpix_per_s,0.921
+check,768,512,64,75,bad_segments,0,against,hardware,max_diff,50,psnr_db,46.96,e2e_bad,-
+[2026-12-16T11:02:50.682] error: *** JOB 452953 ON gpu02 CANCELLED AT 2026-12-16T11:02:50 DUE to SIGNAL Terminated ***

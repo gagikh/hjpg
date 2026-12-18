@@ -15,7 +15,7 @@ export QT_QPA_PLATFORM=offscreen   # no display on the compute nodes
 # cuFFT / NPP and Qt5 from conda envs (CONDA_LIBS), as in ~/.bashrc, so the
 # job does not depend on the environment it was submitted from
 export LD_LIBRARY_PATH=$SLURM_SUBMIT_DIR/lib-cu13:${CONDA_LIBS:?set CONDA_LIBS to the lib folders of the conda envs with cuFFT/NPP and Qt5}${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
-echo "node: $(hostname)"
+echo "node: $(hostname), CPUs: $(nproc) (SLURM_CPUS_PER_TASK=${SLURM_CPUS_PER_TASK:-unset}), $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2 | xargs)"
 nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv,noheader
 ldd --version | head -1
 missing=$(ldd ./"$1" | grep "not found")

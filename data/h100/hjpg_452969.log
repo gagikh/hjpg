@@ -1,0 +1,50 @@
+node: gpu02, CPUs: 4 (SLURM_CPUS_PER_TASK=4), INTEL(R) XEON(R) PLATINUM 8570
+NVIDIA H100 80GB HBM3, 580.196.07, 81559 MiB
+ldd (Ubuntu GLIBC 2.39-0ubuntu8.12) 2.39
+	not a dynamic executable
+--- ./real_hw.sh clic 512x512,1280x720,1920x1080,3840x2160,7680x4320
+=== hardware, set clic sizes 512x512,1280x720,1920x1080,3840x2160,7680x4320
+check,512,512,1,75,bad_segments,0,against,hardware,max_diff,32,psnr_db,46.23,e2e_bad,-
+best,hardware,512,512,1,75,ms,0.1755,images_per_s,5696.8,jpeg_mb_per_s,180.8,bytes_per_image,31735,speedup_vs_hardware,1.00,gpix_per_s,1.493
+check,512,512,1,95,bad_segments,0,against,hardware,max_diff,35,psnr_db,44.91,e2e_bad,-
+best,hardware,512,512,1,95,ms,0.2142,images_per_s,4668.0,jpeg_mb_per_s,409.5,bytes_per_image,87731,speedup_vs_hardware,1.00,gpix_per_s,1.224
+check,512,512,64,75,bad_segments,0,against,hardware,max_diff,54,psnr_db,46.24,e2e_bad,-
+best,hardware,512,512,64,75,ms,1.7080,images_per_s,37470.0,jpeg_mb_per_s,1616.7,bytes_per_image,43147,speedup_vs_hardware,1.00,gpix_per_s,9.823
+check,512,512,64,95,bad_segments,0,against,hardware,max_diff,60,psnr_db,44.43,e2e_bad,-
+best,hardware,512,512,64,95,ms,2.6318,images_per_s,24317.6,jpeg_mb_per_s,2623.6,bytes_per_image,107889,speedup_vs_hardware,1.00,gpix_per_s,6.375
+check,1280,720,1,75,bad_segments,0,against,hardware,max_diff,38,psnr_db,48.81,e2e_bad,-
+best,hardware,1280,720,1,75,ms,0.5011,images_per_s,1995.5,jpeg_mb_per_s,189.6,bytes_per_image,95014,speedup_vs_hardware,1.00,gpix_per_s,1.839
+check,1280,720,1,95,bad_segments,0,against,hardware,max_diff,39,psnr_db,46.89,e2e_bad,-
+best,hardware,1280,720,1,95,ms,0.6007,images_per_s,1664.8,jpeg_mb_per_s,459.0,bytes_per_image,275741,speedup_vs_hardware,1.00,gpix_per_s,1.534
+check,1280,720,64,75,bad_segments,0,against,hardware,max_diff,51,psnr_db,46.29,e2e_bad,-
+best,hardware,1280,720,64,75,ms,4.9256,images_per_s,12993.3,jpeg_mb_per_s,1698.3,bytes_per_image,130703,speedup_vs_hardware,1.00,gpix_per_s,11.975
+check,1280,720,64,95,bad_segments,0,against,hardware,max_diff,52,psnr_db,44.50,e2e_bad,-
+best,hardware,1280,720,64,95,ms,8.1831,images_per_s,7821.0,jpeg_mb_per_s,2671.8,bytes_per_image,341620,speedup_vs_hardware,1.00,gpix_per_s,7.208
+check,1920,1080,1,75,bad_segments,0,against,hardware,max_diff,37,psnr_db,49.70,e2e_bad,-
+best,hardware,1920,1080,1,75,ms,1.0740,images_per_s,931.1,jpeg_mb_per_s,183.3,bytes_per_image,196831,speedup_vs_hardware,1.00,gpix_per_s,1.931
+check,1920,1080,1,95,bad_segments,0,against,hardware,max_diff,39,psnr_db,47.72,e2e_bad,-
+best,hardware,1920,1080,1,95,ms,1.2570,images_per_s,795.5,jpeg_mb_per_s,468.3,bytes_per_image,588652,speedup_vs_hardware,1.00,gpix_per_s,1.650
+check,1920,1080,64,75,bad_segments,0,against,hardware,max_diff,54,psnr_db,46.59,e2e_bad,-
+best,hardware,1920,1080,64,75,ms,10.5768,images_per_s,6051.0,jpeg_mb_per_s,1588.0,bytes_per_image,262431,speedup_vs_hardware,1.00,gpix_per_s,12.547
+hang,1920x1080,64,95,try,1,rc,124
+hang,1920x1080,64,95,try,2,rc,124
+hang,1920x1080,64,95,try,3,rc,124
+hang,1920x1080,64,95,try,4,rc,124
+hang,1920x1080,64,95,try,5,rc,124
+check,3840,2160,1,75,bad_segments,0,against,hardware,max_diff,55,psnr_db,43.90,e2e_bad,-
+best,hardware,3840,2160,1,75,ms,4.3354,images_per_s,230.7,jpeg_mb_per_s,271.7,bytes_per_image,1177901,speedup_vs_hardware,1.00,gpix_per_s,1.913
+check,3840,2160,1,95,bad_segments,0,against,hardware,max_diff,50,psnr_db,43.00,e2e_bad,-
+best,hardware,3840,2160,1,95,ms,5.7858,images_per_s,172.8,jpeg_mb_per_s,518.4,bytes_per_image,2999359,speedup_vs_hardware,1.00,gpix_per_s,1.434
+check,3840,2160,64,75,bad_segments,0,against,hardware,max_diff,55,psnr_db,46.72,e2e_bad,-
+best,hardware,3840,2160,64,75,ms,41.7908,images_per_s,1531.4,jpeg_mb_per_s,1548.2,bytes_per_image,1010929,speedup_vs_hardware,1.00,gpix_per_s,12.702
+check,3840,2160,64,95,bad_segments,0,against,hardware,max_diff,53,psnr_db,45.12,e2e_bad,-
+best,hardware,3840,2160,64,95,ms,55.3302,images_per_s,1156.7,jpeg_mb_per_s,3164.3,bytes_per_image,2735624,speedup_vs_hardware,1.00,gpix_per_s,9.594
+check,7680,4320,1,75,bad_segments,0,against,hardware,max_diff,56,psnr_db,46.21,e2e_bad,-
+best,hardware,7680,4320,1,75,ms,16.9312,images_per_s,59.1,jpeg_mb_per_s,243.8,bytes_per_image,4127209,speedup_vs_hardware,1.00,gpix_per_s,1.960
+check,7680,4320,1,95,bad_segments,0,against,hardware,max_diff,62,psnr_db,44.88,e2e_bad,-
+best,hardware,7680,4320,1,95,ms,22.5922,images_per_s,44.3,jpeg_mb_per_s,491.2,bytes_per_image,11097632,speedup_vs_hardware,1.00,gpix_per_s,1.469
+check,7680,4320,64,75,bad_segments,0,against,hardware,max_diff,56,psnr_db,46.21,e2e_bad,-
+best,hardware,7680,4320,64,75,ms,165.5778,images_per_s,386.5,jpeg_mb_per_s,1595.3,bytes_per_image,4127209,speedup_vs_hardware,1.00,gpix_per_s,12.824
+check,7680,4320,64,95,bad_segments,0,against,hardware,max_diff,62,psnr_db,44.88,e2e_bad,-
+best,hardware,7680,4320,64,95,ms,219.5621,images_per_s,291.5,jpeg_mb_per_s,3234.8,bytes_per_image,11097632,speedup_vs_hardware,1.00,gpix_per_s,9.671
+--- exit code 0

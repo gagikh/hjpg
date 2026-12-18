@@ -1,0 +1,33 @@
+node: gpu02, CPUs: 4 (SLURM_CPUS_PER_TASK=4), INTEL(R) XEON(R) PLATINUM 8570
+NVIDIA H100 80GB HBM3, 580.196.07, 81559 MiB
+ldd (Ubuntu GLIBC 2.39-0ubuntu8.12) 2.39
+	not a dynamic executable
+--- ./real_hw.sh div2k 512x512,1280x720,1920x1080,3840x2160,7680x4320
+=== hardware, set div2k sizes 512x512,1280x720,1920x1080,3840x2160,7680x4320
+check,512,512,1,75,bad_segments,0,against,hardware,max_diff,11,psnr_db,53.51,e2e_bad,-
+best,hardware,512,512,1,75,ms,0.1706,images_per_s,5860.3,jpeg_mb_per_s,185.3,bytes_per_image,31620,speedup_vs_hardware,1.00,gpix_per_s,1.536
+check,512,512,1,95,bad_segments,0,against,hardware,max_diff,11,psnr_db,52.97,e2e_bad,-
+best,hardware,512,512,1,95,ms,0.1911,images_per_s,5233.6,jpeg_mb_per_s,409.4,bytes_per_image,78217,speedup_vs_hardware,1.00,gpix_per_s,1.372
+hang,512x512,64,75,try,1,rc,124
+hang,512x512,64,75,try,2,rc,124
+check,512,512,64,75,bad_segments,0,against,hardware,max_diff,66,psnr_db,43.44,e2e_bad,-
+best,hardware,512,512,64,75,ms,1.7081,images_per_s,37467.6,jpeg_mb_per_s,1890.2,bytes_per_image,50448,speedup_vs_hardware,1.00,gpix_per_s,9.822
+hang,512x512,64,95,try,1,rc,124
+hang,512x512,64,95,try,2,rc,124
+hang,512x512,64,95,try,3,rc,124
+hang,512x512,64,95,try,4,rc,124
+hang,512x512,64,95,try,5,rc,124
+check,1280,720,1,75,bad_segments,0,against,hardware,max_diff,16,psnr_db,51.29,e2e_bad,-
+best,hardware,1280,720,1,75,ms,0.5061,images_per_s,1975.8,jpeg_mb_per_s,277.2,bytes_per_image,140299,speedup_vs_hardware,1.00,gpix_per_s,1.821
+check,1280,720,1,95,bad_segments,0,against,hardware,max_diff,23,psnr_db,49.43,e2e_bad,-
+best,hardware,1280,720,1,95,ms,0.6498,images_per_s,1539.0,jpeg_mb_per_s,520.3,bytes_per_image,338075,speedup_vs_hardware,1.00,gpix_per_s,1.418
+hang,1280x720,64,75,try,1,rc,124
+hang,1280x720,64,75,try,2,rc,124
+hang,1280x720,64,75,try,3,rc,124
+hang,1280x720,64,75,try,4,rc,124
+hang,1280x720,64,75,try,5,rc,124
+hang,1280x720,64,95,try,1,rc,124
+hang,1280x720,64,95,try,2,rc,124
+hang,1280x720,64,95,try,3,rc,124
+hang,1280x720,64,95,try,4,rc,124
+[2026-12-16T11:30:21.133] error: *** JOB 452968 ON gpu02 CANCELLED AT 2026-12-16T11:30:21 DUE to SIGNAL Terminated ***

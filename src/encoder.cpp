@@ -22,6 +22,11 @@ encoder_t::encoder_t(int width, int height, size_t pitch, int batch, int quality
     if (0 >= width || 0 >= height || 0 >= batch) {
         HJPG_ERROR("width, height and batch must be positive");
     }
+#if HJPG_ENC_TRANSFORM_CUDA_CORES
+    if (fused) {
+        HJPG_ERROR("the fused encoder needs the tensor-core transform (build with HJPG_ENC_TRANSFORM_CUDA_CORES=0)");
+    }
+#endif
     static unsigned char host_b[B_LAYOUT_BYTES];
     unsigned host_huff[HUFF_WORDS];
     transform_b_layout(quality, host_b);

@@ -28,6 +28,10 @@ data/h100/*
 !data/h100/size_sweep.csv
 !data/h100/size_sweep_*.png
 !data/h100/size_sweep_*.svg
+!data/h100/decoder_sweep.csv
+!data/h100/decoder_sweep_*.png
+!data/h100/decoder_sweep_*.svg
+!data/h100/hjpg_*.log
 
 # hjpg
 __pycache__/

@@ -1,0 +1,18 @@
+% written by paper/tools/make_tables.py (jobs 443349-443356, 443359-443360, 443435-443442; full rerun of 11-12 December, ours and nvJPEG of 18 December; ms, best of 3 rounds). Do not edit.
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+ & \multicolumn{4}{c}{quality 75} & \multicolumn{4}{c}{quality 95} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+size & GPU & HW & CUDA & jpeggpu & GPU & HW & CUDA & jpeggpu \\
+\midrule
+$256\times256$ & 0.591 & 1.17 & 8.72 & 54.05 & 0.646 & 1.25 & 15.95 & 53.52 \\
+$512\times512$ & 0.753 & 1.60 & 30.16 & 62.39 & 0.953 & 1.93 & 56.35 & 69.47 \\
+$1024\times768$ & 1.15 & 4.14 & 89.22 & 70.52 & 1.90 & 5.00 & 164 & 89.44 \\
+$1280\times720$ & 1.26 & 4.80 & 104 & 75.49 & 2.19 & 5.77 & 190 & 89.39 \\
+$1920\times1080$ & 2.16 & 10.49 & 232 & 80.70 & 3.99 & 12.49 & 424 & 110 \\
+$2560\times1440$ & 3.60 & 18.28 & 406 & 86.30 & 6.28 & 21.68 & 743 & 132 \\
+$3840\times2160$ & 6.97 & 40.74 & 899 & 88.43 & 14.79 & 48.05 & 1653 & 137 \\
+$7680\times4320$ & 33.63 & 162 & 3538 & 118 & 64.20 & 190 & 6683 & 207 \\
+\bottomrule
+\end{tabular}

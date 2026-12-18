@@ -1,29 +1,74 @@
 \section{Discussion and limitations}
 \label{sec:discussion}
 \paragraph{Where the time goes.} Once the transform is a GEMM, neither the tensor cores nor memory bandwidth limit
-the codec. The encoder moves 1.6\,GB of RGB for 64 4K images in 6.6\,ms, less than a tenth of what HBM3 could carry, and
-its largest step is the entropy coder at about 280 warp instructions per block. The decoder's large batches are
-bounded by its Huffman passes and its colour kernel, its small ones by the latency of a serial decode of a
-subsequence. Further gains need a different entropy scheme rather than tuning: optimised tables would shorten the
+the codec. The ablation (Table~\ref{tab:ablation}) shows where the tensor cores matter: in the encoder, whose CUDA
+cores also convert colours and code Huffman, the tensor cores give a speedup of $1.4\times$ over a separable transform on the CUDA cores; in the
+decoder, whose time is in the Huffman passes, the colour kernel and the host, only 1.02--$1.08\times$. The encoder moves 1.6\,GB of RGB for 64 4K images in 6.6\,ms, less than a tenth of what HBM3 could carry, and
+its largest step is the entropy coder at about 280 warp instructions per block. On the GPU the decoder's large
+batches are bounded by its Huffman passes and its colour kernel, its small ones by the latency of a serial decode of
+a subsequence. End to end, the host's part is small once it reads only the headers: for 64 4K files at quality 75,
+0.2\,ms of parsing and 3.4\,ms of upload before the GPU starts, against 9.0\,ms on the GPU (D3's descriptors are
+built while D2 runs). A first version
+that found the entropy segments on the host, stepping through every byte for markers, spent 16.5\,ms there and was
+slower than the hardware engines at quality 95. Further gains need a different entropy scheme rather than tuning: optimised tables would shorten the
 streams but need a counting pass; for the decoder, gap arrays written by our own encoder~\cite{yamamoto2020} or
 restart markers would remove the sync passes for files we produce.
 
 \paragraph{Small images.} The hardware engines decode one small file in 70\,$\mu$s; our decoder needs at least
-three serial passes over 1024 bits plus launches and a host round trip, about 0.45\,ms. For single small images the
+three serial passes over 1024 bits plus launches and a host round trip, about 0.45\,ms. A single large file is
+limited by the marker scan, one CTA per file; splitting a file's scan over several CTAs would remove that, but we
+have not built it. For single small images the
 engines remain the better choice, and an application can route by size.
 
-\paragraph{Scope.} The encoder handles same-size batches of 4:2:0 baseline JPEG with the standard tables and one
+\paragraph{Scope.} hjpg is built for batches: a data loader that decodes or encodes tens of images at once for
+training or inference on the same GPU. For one image at a time, at the lowest latency, \nvjpeg's hardware engines
+remain the better choice below about 1080p (Table~\ref{tab:decoder-single}), and nothing here changes that. The
+codec needs an H100-class GPU (\texttt{sm\_90a}: \wgmma and TMA). Where the transform runs is a build option, separately for the encoder and the decoder
+(\texttt{HJPG\_ENC\_TRANSFORM\_CUDA\_CORES}, \texttt{HJPG\_DEC\_TRANSFORM\_CUDA\_CORES}): by default both use the
+tensor cores, and a user whose tensor cores are busy with a model running beside the codec can move either to the
+CUDA cores (the separable $CXC^\top$ of Table~\ref{tab:ablation}). The tensor cores' speedup that this gives up
+differs by direction: $1.4\times$ for the encoder, but only 1.02--$1.08\times$ for the decoder end to end
+($1.25\times$ in D3), so moving the decoder's transform costs little. The
+encoder handles same-size batches of 4:2:0 baseline JPEG with the standard tables and one
 quality per batch; 4:4:4, optimised tables and mixed sizes are not implemented. The decoder accepts any baseline
-file and mixed batches by design, but our measurements use same-size batches of 4:2:0 files without restart
-markers; progressive and arithmetic-coded JPEG are out of scope. The decoder's header parse runs on the host and is
-not timed (19\,ms for 64 1080p files, more than the decode itself). TODO(Gagik): decide whether to move the parse
-to the GPU or state it as a limitation only.
+file and mixed batches; we measured 4:2:0, 4:2:2, 4:4:4 and gray files, restart markers, optimized tables and a
+batch of mixed sizes (Table~\ref{tab:decoder-formats}), but not files with several scans; progressive and
+arithmetic-coded JPEG are out of scope. The decoder's header parse runs on the host, on one
+thread in our measurements, the setting of one CPU core per GPU; files with several scans (non-interleaved) are still
+stepped through on the host for their markers.
 
-\paragraph{Accuracy.} Our encoder rounds as a float64 transform does, which matches libjpeg's float DCT path rather
-than its default integer DCT; files differ from libjpeg's in single coefficients but have the same PSNR and size.
+\paragraph{Batch layout and what we did not measure.} The encoder takes a batch of equal-size images, interleaved RGB
+with a common pitch that is a multiple of 16 bytes, as consecutive images in one buffer; the batch is the third
+dimension of the TMA tensor map, and each image's file is written into its own slot. Different sizes would need one
+tensor map per size class and a scan over the images' unit counts; the entropy and assembly steps already work per
+unit and per image. The decoder takes a list of files of any sizes and samplings and writes each image's RGB at its
+own offset. Its correctness was tested on such a mixed batch (Section~\ref{sec:methodology}), and
+Table~\ref{tab:decoder-formats} times other samplings, restart markers, optimized tables and a batch of mixed
+sizes; the other tables are of same-size batches of 4:2:0 files with the standard tables and no restart markers.
+Files with several scans are decoded, not measured.
+
+\paragraph{Accuracy.} Our encoder's coefficients are those of a float64 transform rounded half away from zero.
+libjpeg's default path uses an integer DCT and its float path rounds halves upward, so files differ from libjpeg's
+in single coefficients; against Pillow (libjpeg) the PSNR is the same within 0.02\,dB and the files are 0.1--0.6\,\%
+smaller.
 The decoder's colours follow libjpeg's integer conversion and fancy upsampling exactly, given the planes; \nvjpeg
 upsamples differently.
 
 \paragraph{Measurement.} The clock is not locked; the protocol and best-of-three rounds reduce, but do not remove,
-the effect of boost clocks. All 21 jobs of the full rerun ran on one node. TODO(data): repeated rounds on other
-nodes and days, as for hfft.
+the effect of boost clocks. Across jobs (Table~\ref{tab:repeat}) everything that runs on the GPU alone is stable:
+our encoder, our decoder's GPU part and the hardware engines vary by at most a few per cent between nodes and days.
+Our decoder end to end is not: at batch 64 its spread was 26--48\,\% on the quieter morning and up to $3.1\times$
+(4K: 14.9 to 46.7\,ms) on the busy evening, when the upload of 64 4K files from pageable memory took 3.3\,ms on one
+node and 18--39\,ms on a node that ran two of our jobs and others. The copy from pageable memory is host work and
+competes for the host's memory bandwidth; the engines, whose own copies overlap their decode, kept 40.7--41.4\,ms.
+Neither our own pinned staging nor pinning the caller's buffers in place (\texttt{cudaHostRegister}) avoided the
+slowdown in our tests. Decoding a large batch in two parts, so that the second part's upload overlaps the first
+part's decode, gained 1.1--$1.4\times$ from 4K up on a busy node, but on a quieter one only above about 100\,MB
+(1.01--$1.10\times$) and lost up to 9\,\% below, hence the 128\,MB threshold. Our end-to-end times are therefore
+those of a host with memory bandwidth to spare, and the tables give the best job; a deployment that shares the host
+should expect the median or worse. \nvjpeg's encoder, host-bound, varied by 4--8\,\% at 4K. All nodes are of one type (H100 SXM 80\,GB, Intel Xeon
+Platinum 8570, the same driver), so the differences between jobs come from load, not from the hardware. The photographs
+(Table~\ref{tab:decoder-real}) show that the synthetic pictures flatter our decoder at quality 75, by up to a third, because their files are smaller and our decode time follows the bits; at quality 95
+they do not. The engines' times on photographs come from separate processes and, where they stalled, from single
+rounds; the stall itself is a limitation of \nvjpeg's batched hardware path that a user of that path would meet
+too.

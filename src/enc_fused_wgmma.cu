@@ -261,8 +261,14 @@ int enc_fused_t::ctas_per_sm()
 
 bool enc_fused_t::available(std::string &why)
 {
+#if HJPG_ENC_TRANSFORM_CUDA_CORES
+    // the fused kernel's transform warpgroup is built around the wgmma fragment layout
+    why = "the fused encoder needs the tensor-core transform (HJPG_ENC_TRANSFORM_CUDA_CORES = 0)";
+    return false;
+#else
     // the same requirements as step 2's kernel, which lives in the same library
     return enc_unit_t::available(why);
+#endif
 }
 
 int enc_fused_t::grid_size(int width, int height, int batch)

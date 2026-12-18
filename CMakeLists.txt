@@ -62,6 +62,14 @@ option(PRODUCTION_CODE "Build for production (no debug symbols)" OFF)
 option(USE_NVTX "Enable NVIDIA Tools Extension (NVTX) for profiling" OFF)
 # OFF: the kernels without their register handover (setmaxnreg), for tests
 option(HJPG_SETMAXNREG "wgmma kernels: producer / consumer register handover (setmaxnreg)" ON)
+# Where the 8x8 transform runs, for the encoder and the decoder separately: 0 the tensor cores (wgmma, the default),
+# 2 the CUDA cores as a separable C X C^T in fp32 (frees the tensor cores for other work, e.g. a model running beside
+# the codec), 1 the dense product on the CUDA cores (the paper's ablation only). The tensor cores' measured speedup over 2: 1.4x
+# for the encoder, 1.25x for the decoder's D3 and 1.02-1.08x for the decoder end to end.
+set(HJPG_ENC_TRANSFORM_CUDA_CORES 0 CACHE STRING "encoder's 8x8 transform: 0 tensor cores, 2 CUDA cores (separable), 1 CUDA cores (dense)")
+set_property(CACHE HJPG_ENC_TRANSFORM_CUDA_CORES PROPERTY STRINGS 0 1 2)
+set(HJPG_DEC_TRANSFORM_CUDA_CORES 0 CACHE STRING "decoder's 8x8 transform: 0 tensor cores, 2 CUDA cores (separable), 1 CUDA cores (dense)")
+set_property(CACHE HJPG_DEC_TRANSFORM_CUDA_CORES PROPERTY STRINGS 0 1 2)
 option(HJPG_BUILD_TESTS "Build the tests and benchmarks (needs Qt5 Core and Test)" ON)
 option(HJPG_BUILD_EXAMPLES "Build examples/ (needs cuFFT, part of the CUDA toolkit)" ON)
 # VkFFT as a second baseline in the tests (vkfftCompare): fetched from GitHub at a fixed commit, or
@@ -99,6 +107,8 @@ message(STATUS "Build Type: ${CMAKE_BUILD_TYPE}")
 message(STATUS "Production Code: ${PRODUCTION_CODE}")
 message(STATUS "  USE_NVTX: ${USE_NVTX}")
 message(STATUS "  HJPG_SETMAXNREG: ${HJPG_SETMAXNREG}")
+message(STATUS "  HJPG_ENC_TRANSFORM_CUDA_CORES: ${HJPG_ENC_TRANSFORM_CUDA_CORES}")
+message(STATUS "  HJPG_DEC_TRANSFORM_CUDA_CORES: ${HJPG_DEC_TRANSFORM_CUDA_CORES}")
 if(WIN32)
     message(STATUS "  Platform: Windows (MSVC)")
 else()
@@ -148,7 +158,7 @@ elseif(CMAKE_BUILD_TYPE STREQUAL "Debug")
     endif()
 endif()
 
-find_package(Threads)
+find_package(Threads REQUIRED)
 find_package(CUDAToolkit REQUIRED)
 
 include_directories(${CUDAToolkit_INCLUDE_DIRS})
@@ -168,7 +178,8 @@ include_directories(${CMAKE_CURRENT_SOURCE_DIR}/src)
 
 # The library needs only the CUDA runtime (the tensor maps reach the driver through
 # cudaGetDriverEntryPoint, so no -lcuda)
-set(TARGET_LIBRARIES CUDA::cudart_static)
+# Threads: the decoder's host parser (src/dec_plan.cpp) parses the files of a batch in parallel
+set(TARGET_LIBRARIES CUDA::cudart_static Threads::Threads)
 
 set(SRC_INCLUDE_DIR src)
 file(GLOB CPP_SOURCES CONFIGURE_DEPENDS # new files in src/ re-run CMake
@@ -221,6 +232,8 @@ target_compile_definitions(${TARGET_NAME} ${HJPG_SCOPE}
     $<$<NOT:$<BOOL:${USE_NVTX}>>:USE_NVTX=0>
     $<$<BOOL:${PRODUCTION_CODE}>:PRODUCTION_CODE=1>
     $<$<NOT:$<BOOL:${PRODUCTION_CODE}>>:PRODUCTION_CODE=0>
+    HJPG_ENC_TRANSFORM_CUDA_CORES=${HJPG_ENC_TRANSFORM_CUDA_CORES}
+    HJPG_DEC_TRANSFORM_CUDA_CORES=${HJPG_DEC_TRANSFORM_CUDA_CORES}
     # print_build_config() (include/common.hpp): stringified there, so no quotes here
     HJPG_BUILD_CONFIG=$<CONFIG>
     HJPG_CUDA_ARCH=${HJPG_CUDA_ARCH_TEXT}

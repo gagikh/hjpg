@@ -1,0 +1,34 @@
+node: gpu02, CPUs: 4 (SLURM_CPUS_PER_TASK=4), INTEL(R) XEON(R) PLATINUM 8570
+NVIDIA H100 80GB HBM3, 580.196.07, 81559 MiB
+ldd (Ubuntu GLIBC 2.39-0ubuntu8.12) 2.39
+	not a dynamic executable
+--- ./real_hw.sh kodak 512x512,768x512
+=== hardware, set kodak sizes 512x512,768x512
+check,512,512,1,75,bad_segments,0,against,hardware,max_diff,13,psnr_db,49.38,e2e_bad,-
+best,hardware,512,512,1,75,ms,0.1967,images_per_s,5083.4,jpeg_mb_per_s,319.3,bytes_per_image,62817,speedup_vs_hardware,1.00,gpix_per_s,1.333
+check,512,512,1,95,bad_segments,0,against,hardware,max_diff,12,psnr_db,48.70,e2e_bad,-
+best,hardware,512,512,1,95,ms,0.3086,images_per_s,3240.2,jpeg_mb_per_s,474.4,bytes_per_image,146401,speedup_vs_hardware,1.00,gpix_per_s,0.849
+hang,512x512,64,75,try,1,rc,124
+hang,512x512,64,75,try,2,rc,124
+check,512,512,64,75,bad_segments,0,against,hardware,max_diff,50,psnr_db,46.49,e2e_bad,-
+best,hardware,512,512,64,75,ms,1.7143,images_per_s,37332.6,jpeg_mb_per_s,1732.5,bytes_per_image,46406,speedup_vs_hardware,1.00,gpix_per_s,9.787
+hang,512x512,64,95,try,1,rc,124
+hang,512x512,64,95,try,2,rc,124
+hang,512x512,64,95,try,3,rc,124
+check,512,512,64,95,bad_segments,0,against,hardware,max_diff,43,psnr_db,45.81,e2e_bad,-
+best,hardware,512,512,64,95,ms,2.4943,images_per_s,25658.6,jpeg_mb_per_s,2920.7,bytes_per_image,113828,speedup_vs_hardware,1.00,gpix_per_s,6.726
+check,768,512,1,75,bad_segments,0,against,hardware,max_diff,14,psnr_db,48.87,e2e_bad,-
+best,hardware,768,512,1,75,ms,0.2657,images_per_s,3763.7,jpeg_mb_per_s,347.2,bytes_per_image,92249,speedup_vs_hardware,1.00,gpix_per_s,1.480
+check,768,512,1,95,bad_segments,0,against,hardware,max_diff,12,psnr_db,48.23,e2e_bad,-
+best,hardware,768,512,1,95,ms,0.4256,images_per_s,2349.6,jpeg_mb_per_s,505.6,bytes_per_image,215194,speedup_vs_hardware,1.00,gpix_per_s,0.924
+hang,768x512,64,75,try,1,rc,124
+hang,768x512,64,75,try,2,rc,124
+hang,768x512,64,75,try,3,rc,124
+hang,768x512,64,75,try,4,rc,124
+hang,768x512,64,75,try,5,rc,124
+hang,768x512,64,95,try,1,rc,124
+hang,768x512,64,95,try,2,rc,124
+hang,768x512,64,95,try,3,rc,124
+hang,768x512,64,95,try,4,rc,124
+hang,768x512,64,95,try,5,rc,124
+--- exit code 0

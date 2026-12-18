@@ -20,326 +20,7 @@
 
 namespace HJPG {
 
-// ============================================================================================ host: parse and plan
-namespace {
-
-int u16(const uint8_t *q)
-{
-    return (int(q[0]) << 8) | q[1];
-}
-
-struct table_src_t
-{
-    std::array<int, 16> bits{};
-    std::vector<int> vals;
-    bool present = false;
-};
-
-/// BITS / HUFFVAL -> the device table; throws on a table that is not a prefix code
-dec_huffman_t device_table(const table_src_t &t)
-{
-    if (!t.present) {
-        HJPG_ERROR("scan uses a Huffman table that was not defined");
-    }
-    dec_huffman_t d{};
-    std::fill(std::begin(d.maxcode), std::end(d.maxcode), -1);
-    auto code = 0, k = 0;
-    for (auto L = 1; 16 >= L; ++L) {
-        const auto n = t.bits[L - 1];
-        if (n) {
-            d.valoff[L] = k - code;
-            for (auto j = 0; j < n; ++j, ++code, ++k) {
-                if (code >= (1 << L)) {
-                    HJPG_ERROR("Huffman table: too many codes of length " + std::to_string(L));
-                }
-                d.vals[k] = uint8_t(t.vals.at(k));
-                if (dec_huffman_t::LUT_BITS >= L) {
-                    const auto sh = dec_huffman_t::LUT_BITS - L;
-                    for (auto x = code << sh; x < ((code + 1) << sh); ++x) {
-                        d.lut[x] = uint16_t((L << 8) | t.vals.at(k));
-                    }
-                }
-            }
-            d.maxcode[L] = code - 1;
-        }
-        code <<= 1;
-    }
-    return d;
-}
-
-} // namespace
-
-dec_plan_t dec_plan_t::build(const std::vector<std::vector<uint8_t>> &inputs, int subseq_bits)
-{
-    if (0 == subseq_bits) { // automatic (jobs 442539, 442657..9): short subsequences for little data (latency), long
-                            // ones for a lot (fewer sync passes over many subsequences)
-        auto bytes = size_t(0);
-        for (const auto &f : inputs) {
-            bytes += f.size();
-        }
-        subseq_bits = bytes < (size_t(1) << 20) ? 1024 : bytes < (size_t(32) << 20) ? 2048 : 8192;
-    }
-    if (256 > subseq_bits || 0 != subseq_bits % (8 * dec_entropy_t::CHECKPOINTS)) {
-        HJPG_ERROR("subsequence bits: a multiple of " + std::to_string(8 * dec_entropy_t::CHECKPOINTS) + ", >= 256");
-    }
-    dec_plan_t plan;
-    plan.subseq_bits = subseq_bits;
-    std::map<std::string, int> unique; // table bytes -> index
-    for (const auto &in : inputs) {
-        plan.data.resize((plan.data.size() + 15) & ~size_t(15));
-        dec_file_t f;
-        f.offset = plan.data.size();
-        f.bytes = in.size();
-        plan.data.insert(plan.data.end(), in.begin(), in.end());
-        plan.files.push_back(f);
-    }
-    plan.data.resize(((plan.data.size() + 15) & ~size_t(15)) + 16, 0);
-
-    for (size_t fi = 0; fi < inputs.size(); ++fi) {
-        auto &f = plan.files[fi];
-        const auto *d = plan.data.data() + f.offset;
-        const auto n = f.bytes;
-        const auto fail = [&](const std::string &why) { HJPG_ERROR("file " + std::to_string(fi) + ": " + why); };
-        if (2 > n || 0xFF != d[0] || 0xD8 != d[1]) {
-            fail("no SOI");
-        }
-        std::array<table_src_t, 4> dc, ac;
-        auto dri = 0;
-        auto have_frame = false;
-        size_t i = 2;
-        while (n > i + 1) {
-            if (0xFF != d[i]) {
-                fail("marker expected at " + std::to_string(i));
-            }
-            const auto m = d[i + 1];
-            if (0xFF == m) {
-                ++i;
-                continue;
-            }
-            if (0xD9 == m) {
-                break;
-            }
-            if (n < i + 4) {
-                fail("truncated");
-            }
-            const auto len = size_t(u16(d + i + 2));
-            const auto *seg = d + i + 4;
-            if (n < i + 2 + len || 2 > len) {
-                fail("segment past the end");
-            }
-            if (0xC0 == m || 0xC1 == m) {
-                if (8 != seg[0]) {
-                    fail("not 8-bit");
-                }
-                f.height = u16(seg + 1);
-                f.width = u16(seg + 3);
-                const auto nc = int(seg[5]);
-                if (1 != nc && 3 != nc) {
-                    fail(std::to_string(nc) + " components");
-                }
-                if (0 == f.width || 0 == f.height) {
-                    fail("no size (DNL not supported)");
-                }
-                for (auto c = 0; c < nc; ++c) {
-                    dec_component_t comp;
-                    comp.id = seg[6 + 3 * c];
-                    comp.h = seg[7 + 3 * c] >> 4;
-                    comp.v = seg[7 + 3 * c] & 15;
-                    comp.tq = seg[8 + 3 * c] & 3;
-                    if (1 > comp.h || 4 < comp.h || 1 > comp.v || 4 < comp.v) {
-                        fail("sampling factors");
-                    }
-                    f.hmax = std::max(f.hmax, comp.h);
-                    f.vmax = std::max(f.vmax, comp.v);
-                    f.comps.push_back(comp);
-                }
-                const auto mx = (f.width + 8 * f.hmax - 1) / (8 * f.hmax);
-                const auto my = (f.height + 8 * f.vmax - 1) / (8 * f.vmax);
-                for (auto &c : f.comps) {
-                    c.blocks_x = mx * c.h;
-                    c.blocks_y = my * c.v;
-                    c.width = (f.width * c.h + f.hmax - 1) / f.hmax;
-                    c.height = (f.height * c.v + f.vmax - 1) / f.vmax;
-                }
-                have_frame = true;
-            } else if (0xC2 <= m && 0xCF >= m && 0xC4 != m && 0xC8 != m && 0xCC != m) {
-                fail("SOF" + std::to_string(m - 0xC0) + " (only baseline / extended sequential Huffman)");
-            } else if (0xCC == m) {
-                fail("arithmetic coding");
-            } else if (0xDB == m) {
-                for (size_t q = 0; len - 2 > q;) {
-                    const auto pq = seg[q] >> 4;
-                    const auto tq = seg[q] & 3;
-                    ++q;
-                    for (auto k = 0; k < 64; ++k) {
-                        f.qt[tq][ZIGZAG[k]] = pq ? u16(seg + q + 2 * k) : seg[q + k];
-                    }
-                    q += pq ? 128 : 64;
-                }
-            } else if (0xC4 == m) {
-                for (size_t q = 0; len - 2 > q;) {
-                    const auto tc = seg[q] >> 4;
-                    const auto th = seg[q] & 3;
-                    auto &t = (0 == tc ? dc : ac)[th];
-                    auto cnt = 0;
-                    for (auto l = 0; l < 16; ++l) {
-                        t.bits[l] = seg[q + 1 + l];
-                        cnt += t.bits[l];
-                    }
-                    if (256 < cnt) {
-                        fail("Huffman table with more than 256 symbols");
-                    }
-                    t.vals.assign(seg + q + 17, seg + q + 17 + cnt);
-                    if (0 == tc && std::any_of(t.vals.begin(), t.vals.end(), [](int v) { return 11 < v; })) {
-                        fail("DC Huffman table with a category above 11");
-                    }
-                    t.present = true;
-                    q += 17 + cnt;
-                }
-            } else if (0xDD == m) {
-                dri = u16(seg);
-            } else if (0xDA == m) {
-                if (!have_frame) {
-                    fail("scan before the frame");
-                }
-                const auto ns = int(seg[0]);
-                if (1 > ns || 4 < ns) {
-                    fail("components in scan");
-                }
-                if (0 != seg[1 + 2 * ns] || 63 != seg[2 + 2 * ns] || 0 != seg[3 + 2 * ns]) {
-                    fail("spectral selection / successive approximation");
-                }
-                dec_scan_t sc;
-                std::array<int, 4> td{}, ta{};
-                for (auto s = 0; s < ns; ++s) {
-                    auto ci = -1;
-                    for (size_t c = 0; c < f.comps.size(); ++c) {
-                        if (f.comps[c].id == seg[1 + 2 * s]) {
-                            ci = int(c);
-                        }
-                    }
-                    if (0 > ci) {
-                        fail("scan component not in the frame");
-                    }
-                    sc.comps.push_back(ci);
-                    td[s] = seg[2 + 2 * s] >> 4 & 3;
-                    ta[s] = seg[2 + 2 * s] & 3;
-                }
-                dec_segment_t proto{};
-                std::map<std::pair<int, int>, int> made;
-                const auto table = [&](int tc, int th) {
-                    const auto key = std::make_pair(tc, th);
-                    const auto it = made.find(key);
-                    if (made.end() != it) {
-                        return it->second;
-                    }
-                    // the same table in another file or scan (standard tables): one copy
-                    const auto t = device_table((0 == tc ? dc : ac)[th]);
-                    const std::string bytes(reinterpret_cast<const char *>(&t), sizeof(t));
-                    auto u = unique.find(bytes);
-                    if (unique.end() == u) {
-                        if (65535 <= plan.tables.size()) {
-                            HJPG_ERROR("more than 65535 distinct Huffman tables in a batch");
-                        }
-                        plan.tables.push_back(t);
-                        u = unique.emplace(bytes, int(plan.tables.size()) - 1).first;
-                    }
-                    made[key] = u->second;
-                    return made[key];
-                };
-                if (1 == ns) {
-                    const auto &c = f.comps[sc.comps[0]];
-                    sc.mcus_x = (c.width + 7) / 8;
-                    sc.mcus_y = (c.height + 7) / 8;
-                    sc.nbl = 1;
-                    proto.dc[0] = uint16_t(table(0, td[0]));
-                    proto.ac[0] = uint16_t(table(1, ta[0]));
-                    proto.comp[0] = uint8_t(sc.comps[0]);
-                } else {
-                    sc.mcus_x = f.comps[0].blocks_x / f.comps[0].h;
-                    sc.mcus_y = f.comps[0].blocks_y / f.comps[0].v;
-                    for (auto s = 0; s < ns; ++s) {
-                        const auto &c = f.comps[sc.comps[s]];
-                        for (auto b = 0; b < c.h * c.v; ++b) {
-                            if (dec_segment_t::MAX_BLOCKS <= sc.nbl) {
-                                fail("more than 10 blocks per MCU");
-                            }
-                            proto.dc[sc.nbl] = uint16_t(table(0, td[s]));
-                            proto.ac[sc.nbl] = uint16_t(table(1, ta[s]));
-                            proto.comp[sc.nbl] = uint8_t(sc.comps[s]);
-                            ++sc.nbl;
-                        }
-                    }
-                }
-                proto.nbl = uint8_t(sc.nbl);
-                sc.restart_interval = dri;
-                sc.block_base = plan.blocks;
-                const auto mcus = (long long)sc.mcus_x * sc.mcus_y;
-                plan.blocks += (unsigned long long)mcus * sc.nbl;
-                sc.first_segment = int(plan.segments.size());
-                // entropy data: from here to the first marker that is neither stuffing nor RSTn
-                auto j = i + 2 + len;
-                auto seg_begin = j;
-                long long m0 = 0;
-                const auto per_seg = dri ? (long long)dri : mcus;
-                const auto add_segment = [&](size_t b, size_t e) {
-                    if (m0 >= mcus) {
-                        fail("more restart segments than MCUs");
-                    }
-                    auto s = proto;
-                    s.begin = f.offset + b;
-                    s.stuffed_bytes = uint32_t(e - b);
-                    s.block_base = sc.block_base + (unsigned long long)m0 * sc.nbl;
-                    s.blocks = uint32_t(std::min(per_seg, mcus - m0) * sc.nbl);
-                    s.sub_base = plan.subs;
-                    s.subs = uint32_t(std::max<size_t>(1, (size_t(8) * s.stuffed_bytes + subseq_bits - 1) /
-                                                              size_t(subseq_bits)));
-                    plan.subs += s.subs;
-                    plan.segments.push_back(s);
-                    m0 += per_seg;
-                };
-                while (true) {
-                    if (n <= j + 1) {
-                        fail("scan runs past the end");
-                    }
-                    if (0xFF != d[j]) {
-                        ++j;
-                        continue;
-                    }
-                    const auto nx = d[j + 1];
-                    if (0x00 == nx) {
-                        j += 2;
-                        continue;
-                    }
-                    if (0xD0 <= nx && 0xD7 >= nx) {
-                        add_segment(seg_begin, j);
-                        j += 2;
-                        seg_begin = j;
-                        continue;
-                    }
-                    if (0xFF == nx) { // fill bytes before a marker
-                        ++j;
-                        continue;
-                    }
-                    break;
-                }
-                add_segment(seg_begin, j);
-                if (m0 < mcus) {
-                    fail("fewer restart segments than MCUs need");
-                }
-                sc.segments = int(plan.segments.size()) - sc.first_segment;
-                f.scans.push_back(sc);
-                i = j;
-                continue;
-            }
-            i += 2 + len;
-        }
-        if (f.scans.empty()) {
-            fail("no scan");
-        }
-    }
-    return plan;
-}
+// The host parser and plan (dec_plan_t): src/dec_plan.cpp
 
 // ============================================================================================ device
 namespace {
@@ -584,13 +265,140 @@ __global__ void __launch_bounds__(SCAN_THREADS) unstuff_kernel(const uint8_t *fi
     }
 }
 
+// -------------------------------------------------------------------------------------------- GPU segments
+/// One CTA per region (a file's only scan, not read on the host): finds its restart markers (FF D0..D7) and its end
+/// (the first FF followed by neither 00, D0..D7 nor FF, as the host's byte scan: fill bytes FF FF stay in the
+/// segment), sets the begin and stuffed length of the region's segments; a count of restart markers that does not
+/// give the region's segments marks them STATUS_LAYOUT (empty). No end marker before the file's end: the file's end.
+__global__ void __launch_bounds__(SCAN_THREADS) markers_kernel(const uint8_t *files, const dec_region_t *regions,
+                                                               dec_segment_t *segments, unsigned long long *seg_end,
+                                                               int *status)
+{
+    constexpr int PER = 16; // bytes per thread and step
+    using scan_t = cub::BlockScan<int, SCAN_THREADS>;
+    __shared__ typename scan_t::TempStorage tmp;
+    __shared__ unsigned long long stop; // the end marker (the file's end until found)
+    __shared__ int carry;               // restart markers so far
+    const auto r = regions[blockIdx.x];
+    if (0 == threadIdx.x) {
+        stop = r.end;
+        carry = 0;
+        segments[r.first_segment].begin = r.begin;
+    }
+    __syncthreads();
+    for (auto c0 = r.begin; c0 < stop; c0 += SCAN_THREADS * PER) {
+        const auto p0 = c0 + threadIdx.x * PER;
+        auto mine = ~0ull;
+        unsigned rst = 0; // bit j: a restart marker at p0 + j
+        for (auto j = 0; j < PER; ++j) {
+            const auto p = p0 + j;
+            if (p + 1 < r.end && 0xFF == files[p]) {
+                const auto nx = files[p + 1];
+                if (0xD0 <= nx && 0xD7 >= nx) {
+                    rst |= 1u << j;
+                } else if (0x00 != nx && 0xFF != nx && ~0ull == mine) {
+                    mine = p;
+                }
+            }
+        }
+        if (~0ull != mine) {
+            atomicMin(&stop, mine);
+        }
+        __syncthreads();
+        const auto end = stop;
+        for (auto j = 0; j < PER; ++j) { // markers at or after the end marker are not the scan's
+            if (p0 + j >= end) {
+                rst &= ~(1u << j);
+            }
+        }
+        int off = 0, total = 0;
+        scan_t(tmp).ExclusiveSum(__popc(rst), off, total);
+        off += carry;
+        for (auto m = rst; m; m &= m - 1) {
+            const auto p = p0 + __ffs(m) - 1;
+            if (uint32_t(off) + 1 < r.segments) { // segment off ends at p, the next begins after FF Dn
+                seg_end[r.first_segment + off] = p;
+                segments[r.first_segment + off + 1].begin = p + 2;
+            }
+            ++off;
+        }
+        __syncthreads();
+        if (0 == threadIdx.x) {
+            carry += total;
+        }
+        __syncthreads();
+    }
+    const auto found = uint32_t(carry) + 1; // segments found
+    const auto bad = found != r.segments;
+    if (0 == threadIdx.x && !bad) {
+        seg_end[r.first_segment + r.segments - 1] = stop;
+    }
+    __syncthreads();
+    for (auto k = threadIdx.x; k < r.segments; k += SCAN_THREADS) {
+        auto &g = segments[r.first_segment + k];
+        if (bad) {
+            g.begin = r.begin;
+            g.stuffed_bytes = 0;
+            status[r.first_segment + k] = dec_entropy_t::STATUS_LAYOUT;
+        } else {
+            g.stuffed_bytes = uint32_t(seg_end[r.first_segment + k] - g.begin);
+        }
+    }
+}
+
+/// One CTA: every segment's subsequences (max(1, ceil(8 stuffed / S)), as the host's plan) and first subsequence
+/// (an exclusive scan in segment order), and the batch's count
+__global__ void __launch_bounds__(SCAN_THREADS) count_subs_kernel(dec_segment_t *segments, uint32_t nseg, uint32_t S,
+                                                                  uint32_t *subs_count)
+{
+    using scan_t = cub::BlockScan<uint32_t, SCAN_THREADS>;
+    __shared__ typename scan_t::TempStorage tmp;
+    __shared__ uint32_t carry;
+    if (0 == threadIdx.x) {
+        carry = 0;
+    }
+    __syncthreads();
+    for (uint32_t t0 = 0; t0 < nseg; t0 += SCAN_THREADS) {
+        const auto k = t0 + threadIdx.x;
+        auto v = 0u;
+        if (k < nseg) {
+            const auto bits = 8ull * segments[k].stuffed_bytes;
+            v = uint32_t(max(1ull, (bits + S - 1) / S));
+        }
+        uint32_t off = 0, total = 0;
+        scan_t(tmp).ExclusiveSum(v, off, total);
+        if (k < nseg) {
+            segments[k].sub_base = carry + off;
+            segments[k].subs = v;
+        }
+        __syncthreads();
+        if (0 == threadIdx.x) {
+            carry += total;
+        }
+        __syncthreads();
+    }
+    if (0 == threadIdx.x) {
+        *subs_count = carry;
+    }
+}
+
+/// One CTA per segment: the segment of each of its subsequences
+__global__ void __launch_bounds__(SCAN_THREADS) sub_seg_kernel(const dec_segment_t *segments, uint32_t *sub_seg)
+{
+    const auto &g = segments[blockIdx.x];
+    for (auto j = threadIdx.x; j < g.subs; j += SCAN_THREADS) {
+        sub_seg[g.sub_base + j] = blockIdx.x;
+    }
+}
+
 // -------------------------------------------------------------------------------------------- pass 1
 __global__ void __launch_bounds__(THREADS)
     pass1_kernel(const uint8_t *unstuffed, const dec_segment_t *segments, const dec_huffman_t *tables, int ntables,
-                 const uint32_t *seg_bits, const uint32_t *sub_seg, uint32_t subs, uint32_t S, state_t *cps,
-                 state_t *entry, state_t *exits)
+                 const uint32_t *seg_bits, const uint32_t *sub_seg, const uint32_t *subs_count, uint32_t S,
+                 state_t *cps, state_t *entry, state_t *exits)
 {
     tables = stage_tables(tables, ntables);
+    const auto subs = *subs_count;
     const auto i = blockIdx.x * THREADS + threadIdx.x;
     if (i >= subs) {
         return;
@@ -613,10 +421,12 @@ constexpr int SYNC_GROUP = 4; ///< sync passes enqueued per host check
 // -------------------------------------------------------------------------------------------- sync pass
 __global__ void __launch_bounds__(THREADS)
     sync_kernel(const uint8_t *unstuffed, const dec_segment_t *segments, const dec_huffman_t *tables, int ntables,
-                const uint32_t *seg_bits, const uint32_t *sub_seg, uint32_t subs, uint32_t S, state_t *cps,
-                state_t *entry, const state_t *exit_in, state_t *exit_out, int *changed, const int *prev_changed)
+                const uint32_t *seg_bits, const uint32_t *sub_seg, const uint32_t *subs_count, uint32_t S,
+                state_t *cps, state_t *entry, const state_t *exit_in, state_t *exit_out, int *changed,
+                const int *prev_changed)
 {
     tables = stage_tables(tables, ntables);
+    const auto subs = *subs_count;
     const auto i = blockIdx.x * THREADS + threadIdx.x;
     if (i >= subs) {
         return;
@@ -725,10 +535,11 @@ __global__ void __launch_bounds__(SCAN_THREADS) scan_kernel(const dec_segment_t 
 // -------------------------------------------------------------------------------------------- output
 __global__ void __launch_bounds__(THREADS)
     output_kernel(const uint8_t *unstuffed, const dec_segment_t *segments, const dec_huffman_t *tables, int ntables,
-                  const uint32_t *seg_bits, const uint32_t *sub_seg, uint32_t subs, const state_t *exits,
-                  const first_t *first, int16_t *coef, int *status)
+                  const uint32_t *seg_bits, const uint32_t *sub_seg, const uint32_t *subs_count,
+                  const state_t *exits, const first_t *first, int16_t *coef, int *status)
 {
     tables = stage_tables(tables, ntables);
+    const auto subs = *subs_count;
     const auto i = blockIdx.x * THREADS + threadIdx.x;
     if (i >= subs) {
         return;
@@ -769,53 +580,127 @@ __global__ void __launch_bounds__(THREADS)
 } // namespace
 
 // ============================================================================================ host: run
+namespace {
+
+/// Reallocates @p p for @p bytes if its capacity @p cap is smaller (contents not kept)
+template <typename T> void grow(T *&p, size_t &cap, size_t count, size_t elem)
+{
+    count = std::max<size_t>(1, count);
+    if (count > cap) {
+        CUDA_CHECK(cudaFree(p));
+        p = nullptr;
+        void *q = nullptr;
+        CUDA_CHECK(cudaMalloc(&q, count * elem));
+        p = static_cast<T *>(q);
+        cap = count;
+    }
+}
+
+} // namespace
+
 dec_entropy_t::device_t::device_t(const dec_plan_t &plan)
 {
+    prepare(plan, plan.data.data(), nullptr);
+    CUDA_CHECK(cudaStreamSynchronize(nullptr));
+}
+
+void dec_entropy_t::device_t::prepare(const dec_plan_t &plan, const uint8_t *host_files, cudaStream_t stream)
+{
     segments_n = plan.segments.size();
-    subs_n = plan.subs;
-    CUDA_CHECK(cudaMalloc(&files, plan.data.size()));
-    CUDA_CHECK(cudaMalloc(&unstuffed, plan.data.size()));
-    CUDA_CHECK(cudaMemcpy(files, plan.data.data(), plan.data.size(), cudaMemcpyHostToDevice));
-    CUDA_CHECK(cudaMemset(unstuffed, 0, plan.data.size()));
-    CUDA_CHECK(cudaMalloc(&segments, std::max<size_t>(1, segments_n) * sizeof(dec_segment_t)));
-    CUDA_CHECK(cudaMemcpy(segments, plan.segments.data(), segments_n * sizeof(dec_segment_t),
-                          cudaMemcpyHostToDevice));
-    CUDA_CHECK(cudaMalloc(&tables, std::max<size_t>(1, plan.tables.size()) * sizeof(dec_huffman_t)));
-    CUDA_CHECK(cudaMemcpy(tables, plan.tables.data(), plan.tables.size() * sizeof(dec_huffman_t),
-                          cudaMemcpyHostToDevice));
-    CUDA_CHECK(cudaMalloc(&seg_bits, std::max<size_t>(1, segments_n) * sizeof(uint32_t)));
-    CUDA_CHECK(cudaMalloc(&status, std::max<size_t>(1, segments_n) * sizeof(int)));
-    std::vector<uint32_t> ss(subs_n);
-    for (size_t s = 0; s < segments_n; ++s) {
-        std::fill_n(ss.begin() + plan.segments[s].sub_base, plan.segments[s].subs, uint32_t(s));
+    subs_n = plan.subs; // with regions an upper bound: the buffers and grids are sized by it
+    regions_n = plan.regions.size();
+    const auto bytes = plan.data_bytes;
+    if (bytes > cap_bytes) {
+        auto cap = cap_bytes;
+        grow(files, cap, bytes, 1);
+        cap = cap_bytes;
+        grow(unstuffed, cap, bytes, 1);
+        cap_bytes = cap;
     }
-    const auto n = std::max<size_t>(1, subs_n);
-    CUDA_CHECK(cudaMalloc(&sub_seg, n * sizeof(uint32_t)));
-    CUDA_CHECK(cudaMemcpy(sub_seg, ss.data(), subs_n * sizeof(uint32_t), cudaMemcpyHostToDevice));
-    CUDA_CHECK(cudaMalloc(&checkpoints, n * CP * sizeof(state_t)));
-    CUDA_CHECK(cudaMalloc(&entry, n * sizeof(state_t)));
-    CUDA_CHECK(cudaMalloc(&exit_a, n * sizeof(state_t)));
-    CUDA_CHECK(cudaMalloc(&exit_b, n * sizeof(state_t)));
-    CUDA_CHECK(cudaMalloc(&first, n * sizeof(first_t)));
-    CUDA_CHECK(cudaMalloc(&changed, 2 * SYNC_GROUP * sizeof(int)));
-    CUDA_CHECK(cudaMalloc(&coef, std::max<unsigned long long>(1, plan.blocks) * 64 * sizeof(int16_t)));
+    if (segments_n > cap_segments || 0 == cap_segments) {
+        auto cap = cap_segments;
+        grow(segments, cap, segments_n, sizeof(dec_segment_t));
+        cap = cap_segments;
+        grow(seg_bits, cap, segments_n, sizeof(uint32_t));
+        cap = cap_segments;
+        grow(status, cap, segments_n, sizeof(int));
+        cap = cap_segments;
+        grow(seg_end, cap, segments_n, sizeof(unsigned long long));
+        cap_segments = cap;
+    }
+    grow(tables, cap_tables, plan.tables.size(), sizeof(dec_huffman_t));
+    grow(regions, cap_regions, regions_n, sizeof(dec_region_t));
+    if (subs_n > cap_subs || 0 == cap_subs) {
+        const auto n = std::max<size_t>(1, subs_n);
+        for (void *p : {(void *)sub_seg, checkpoints, entry, exit_a, exit_b, first}) {
+            CUDA_CHECK(cudaFree(p));
+        }
+        void *q = nullptr;
+        CUDA_CHECK(cudaMalloc(&q, n * sizeof(uint32_t)));
+        sub_seg = static_cast<uint32_t *>(q);
+        CUDA_CHECK(cudaMalloc(&checkpoints, n * CP * sizeof(state_t)));
+        CUDA_CHECK(cudaMalloc(&entry, n * sizeof(state_t)));
+        CUDA_CHECK(cudaMalloc(&exit_a, n * sizeof(state_t)));
+        CUDA_CHECK(cudaMalloc(&exit_b, n * sizeof(state_t)));
+        CUDA_CHECK(cudaMalloc(&first, n * sizeof(first_t)));
+        cap_subs = n;
+    }
+    if (nullptr == changed) {
+        CUDA_CHECK(cudaMalloc(&changed, 2 * SYNC_GROUP * sizeof(int)));
+        void *q = nullptr;
+        CUDA_CHECK(cudaMalloc(&q, sizeof(uint32_t)));
+        subs_count = static_cast<uint32_t *>(q);
+    }
+    if (plan.blocks > cap_blocks || 0 == cap_blocks) {
+        CUDA_CHECK(cudaFree(coef));
+        coef = nullptr;
+        const auto nb = std::max<unsigned long long>(1, plan.blocks);
+        CUDA_CHECK(cudaMalloc(&coef, nb * 64 * sizeof(int16_t)));
+        cap_blocks = nb;
+    }
+    // uploads (the file buffer asynchronous from pinned memory, or the caller's; the descriptors are small)
+    if (bytes) {
+        if (host_files) {
+            CUDA_CHECK(cudaMemcpyAsync(files, host_files, bytes, cudaMemcpyHostToDevice, stream));
+        } else {
+            CUDA_CHECK(cudaMemsetAsync(files, 0, bytes, stream)); // the padding; the caller copies the files in
+        }
+        CUDA_CHECK(cudaMemsetAsync(unstuffed, 0, bytes, stream));
+    }
+    if (segments_n) {
+        CUDA_CHECK(cudaMemcpyAsync(segments, plan.segments.data(), segments_n * sizeof(dec_segment_t),
+                                   cudaMemcpyHostToDevice, stream));
+    }
+    if (regions_n) {
+        CUDA_CHECK(cudaMemcpyAsync(regions, plan.regions.data(), regions_n * sizeof(dec_region_t),
+                                   cudaMemcpyHostToDevice, stream));
+    }
+    if (!plan.tables.empty()) {
+        CUDA_CHECK(cudaMemcpyAsync(tables, plan.tables.data(), plan.tables.size() * sizeof(dec_huffman_t),
+                                   cudaMemcpyHostToDevice, stream));
+    }
 }
 
 dec_entropy_t::device_t::~device_t()
 {
-    for (void *p : {(void *)files, (void *)unstuffed, (void *)segments, (void *)tables, (void *)seg_bits,
+    for (void *p : {(void *)files, (void *)unstuffed, (void *)segments, (void *)tables, (void *)regions,
+                    (void *)seg_end, (void *)subs_count, (void *)seg_bits,
                     (void *)status, (void *)sub_seg, checkpoints, entry, exit_a, exit_b, first, (void *)changed,
                     (void *)coef}) {
         cudaFree(p);
     }
 }
 
-dec_stats_t dec_entropy_t::run(const dec_plan_t &plan, device_t &dev, cudaStream_t stream)
+dec_stats_t dec_entropy_t::run(const dec_plan_t &plan, device_t &dev, cudaStream_t stream,
+                               const std::function<void()> &between)
 {
     dec_stats_t st;
     const auto segs = unsigned(dev.segments_n);
     const auto subs = uint32_t(dev.subs_n);
     if (0 == segs) {
+        if (between) {
+            between();
+        }
         return st;
     }
     const auto S = uint32_t(plan.subseq_bits);
@@ -839,13 +724,24 @@ dec_stats_t dec_entropy_t::run(const dec_plan_t &plan, device_t &dev, cudaStream
     CUDA_CHECK(cudaMemsetAsync(dev.coef, 0, plan.blocks * 64 * sizeof(int16_t), stream));
     CUDA_CHECK(cudaMemsetAsync(dev.status, 0, segs * sizeof(int), stream));
     mark("memset");
+    // the segments the GPU finds (regions), then every segment's subsequences and the subsequence map
+    if (dev.regions_n) {
+        markers_kernel<<<unsigned(dev.regions_n), SCAN_THREADS, 0, stream>>>(dev.files, dev.regions, dev.segments,
+                                                                             dev.seg_end, dev.status);
+        CUDA_CHECK(cudaGetLastError());
+    }
+    count_subs_kernel<<<1, SCAN_THREADS, 0, stream>>>(dev.segments, segs, uint32_t(plan.subseq_bits), dev.subs_count);
+    CUDA_CHECK(cudaGetLastError());
+    sub_seg_kernel<<<segs, SCAN_THREADS, 0, stream>>>(dev.segments, dev.sub_seg);
+    CUDA_CHECK(cudaGetLastError());
+    mark("plan");
     unstuff_kernel<<<segs, SCAN_THREADS, 0, stream>>>(dev.files, dev.unstuffed, dev.segments, dev.seg_bits);
     CUDA_CHECK(cudaGetLastError());
     const auto grid = (subs + THREADS - 1) / THREADS;
     const auto nt = int(plan.tables.size());
     const auto tsmem = nt <= SMEM_TABLES ? nt * sizeof(dec_huffman_t) : size_t(0);
     pass1_kernel<<<grid, THREADS, tsmem, stream>>>(dev.unstuffed, dev.segments, dev.tables, nt, dev.seg_bits, dev.sub_seg,
-                                               subs, S, cps, entry, ea);
+                                               dev.subs_count, S, cps, entry, ea);
     CUDA_CHECK(cudaGetLastError());
     mark("pass1");
     st.passes = 1;
@@ -855,10 +751,13 @@ dec_stats_t dec_entropy_t::run(const dec_plan_t &plan, device_t &dev, cudaStream
         CUDA_CHECK(cudaMemsetAsync(dev.changed, 0, 2 * SYNC_GROUP * sizeof(int), stream));
         for (auto g = 0; g < SYNC_GROUP; ++g) {
             sync_kernel<<<grid, THREADS, tsmem, stream>>>(dev.unstuffed, dev.segments, dev.tables, nt, dev.seg_bits, dev.sub_seg,
-                                                      subs, S, cps, entry, ea, eb, dev.changed + 2 * g,
+                                                      dev.subs_count, S, cps, entry, ea, eb, dev.changed + 2 * g,
                                                       g ? dev.changed + 2 * (g - 1) : nullptr);
             CUDA_CHECK(cudaGetLastError());
             std::swap(ea, eb);
+        }
+        if (0 == pass && between) {
+            between(); // host work while the GPU runs pass 1 and the first sync passes
         }
         int h[2 * SYNC_GROUP] = {};
         CUDA_CHECK(cudaMemcpyAsync(h, dev.changed, sizeof(h), cudaMemcpyDeviceToHost, stream));
@@ -879,7 +778,7 @@ dec_stats_t dec_entropy_t::run(const dec_plan_t &plan, device_t &dev, cudaStream
     CUDA_CHECK(cudaGetLastError());
     mark("scan");
     output_kernel<<<grid, THREADS, tsmem, stream>>>(dev.unstuffed, dev.segments, dev.tables, nt, dev.seg_bits, dev.sub_seg,
-                                                subs, ea, first, dev.coef, dev.status);
+                                                dev.subs_count, ea, first, dev.coef, dev.status);
     CUDA_CHECK(cudaGetLastError());
     mark("output");
     CUDA_CHECK(cudaStreamSynchronize(stream));

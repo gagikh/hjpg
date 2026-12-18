@@ -35,8 +35,14 @@ transform warpgroup and three entropy warpgroups, 204\,KB of shared memory); it 
 the three-kernel path, which is the default (Section~\ref{sec:negative}).
 
 \subsection{Decoder}
-\paragraph{D2: Huffman decoding.} Five kernels: unstuff (a CTA per segment, block scan of the kept bytes), pass 1,
-sync, scan (a CTA per segment) and output, one thread per subsequence for the decode kernels. A thread's decoder
+\paragraph{D2: Huffman decoding.} Three planning kernels, then five decoding kernels. A CTA per file's scan finds its
+restart markers (\texttt{FF D0}--\texttt{D7}) and its end (the first other marker), and with them the bounds of the
+scan's segments, whose number and blocks the host knows from the restart interval; one CTA gives every segment its
+subsequences and first subsequence (a block scan), and a CTA per segment writes the segment of each subsequence. The
+decoding kernels are unstuff (a CTA per segment, block scan of the kept bytes), pass 1, sync, scan (a CTA per segment)
+and output, one thread per subsequence for the decode kernels; they are launched for an upper bound of the
+subsequences (each segment adds at most one to what its bytes give, about 1\,\% over) and read the count from device
+memory. A thread's decoder
 reads its bits with two 32-bit loads per symbol and a 9-bit first-level lookup table per Huffman table, with a
 canonical walk for longer codes; the batch's distinct tables (up to 16) are staged in shared memory. Two details
 mattered for latency. The decoder state (per-block table indices and components of the MCU) must stay in
@@ -44,8 +50,8 @@ registers: indexed as arrays they went to local memory on every symbol, and pack
 fields cut the decode of one $256^2$ image from 0.66 to 0.45\,ms. And the host checks for convergence only
 after every four sync passes, which are enqueued at once; a pass after one that changed nothing only copies the
 exit states. The subsequence length $S$ is chosen from the batch's JPEG bytes: 1024 bits below 1\,MB, 2048 below
-32\,MB and 8192 above. Short subsequences give small batches enough threads; long ones keep large batches at one
-or two sync passes (Table~\ref{tab:subseq}).
+32\,MB and 8192 above. Short subsequences give small batches enough threads; long ones keep large batches at few
+sync passes (Table~\ref{tab:subseq}; with the current kernels 2048 would do above 32\,MB as well).
 
 \paragraph{D3: transform and colour.} One warpgroup per 64 blocks: it copies the 16\,KB split $B'$ of the block's
 table into shared memory in the swizzled layout, converts the int16 coefficients to fp16 operand tiles, runs eight

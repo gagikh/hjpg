@@ -2,11 +2,12 @@
 """Figures of the paper: throughput against image size, from the measured CSVs.
     python paper/tools/make_figures.py   ->  paper/figures/sweep_{encoder,decoder_rgb,decoder_planes}.pdf
 (a) encoder.pdf          ours (steps 2-4), ours fused, nvJPEG (CUDA encoder), GPUJPEG (data/h100/size_sweep.csv)
-(b) decoder_rgb.pdf      to interleaved RGB: ours, nvJPEG hardware (NVJPG engines), nvJPEG on CUDA (best of batched /
+(b) decoder_rgb.pdf      to interleaved RGB: ours end to end (host files in, one CPU thread: parse, upload, D2, D3),
+                         ours' GPU part (files already in device memory), nvJPEG hardware (NVJPG engines), nvJPEG on CUDA (best of batched /
                          gpu / hybrid), jpeggpu followed by our colour kernel (data/h100/decoder_sweep.csv)
-(c) decoder_planes.pdf   to the Y/Cb/Cr planes (no upsampling or colour): ours, nvJPEG hardware and batched CUDA with
+(c) decoder_planes.pdf   to the Y/Cb/Cr planes (no upsampling or colour): ours (GPU part, files in device memory), nvJPEG hardware and batched CUDA with
                          NVJPEG_OUTPUT_YUV, jpeggpu
-Gpixel/s against megapixels per image, 2 x 2 panels (batch 1 / 64, quality 75 / 95); one full-width figure each.
+Gpixel/s against the image size (ticks at the named sizes; 1024x768 and 2560x1440 are points between them), 2 x 2 panels (batch 1 / 64, quality 75 / 95); one full-width figure each.
 Colours: the categorical slots of py/plots.py and py/plots_decoder.py, each series with its own marker.
 """
 import csv
@@ -24,11 +25,15 @@ OUT = os.path.join(ROOT, "paper", "figures")
 # ours strong blue (drawn on top), nvJPEG orange / dark red, GPUJPEG and jpeggpu violet; the fused encoder (slower)
 # is left out here and given in the paper's negative results
 ENC = [("unfused", "ours", "#1f6fd1", "o"), ("nvjpeg", "nvJPEG (CUDA)", "#f47230", "^"),
-       ("gpujpeg", "GPUJPEG", "#6a4ce2", "D")]
-RGB = [("hjpg", "ours", "#1f6fd1", "o"), ("hardware", "nvJPEG hardware", "#f47230", "^"),
+       ("nvjpeg_threads", "nvJPEG, 4 host threads", "#8c1c13", "s"), ("gpujpeg", "GPUJPEG", "#6a4ce2", "D")]
+RGB = [("hjpg_e2e", "ours, end to end", "#1f6fd1", "o"), ("hjpg", "ours, GPU part", "#7fb2ee", "P"),
+       ("hardware", "nvJPEG hardware", "#f47230", "^"),
        ("nvjpeg_cuda", "nvJPEG CUDA", "#8c1c13", "s"), ("jpeggpu_colour", "jpeggpu + our colour", "#6a4ce2", "D")]
 PLANES = [("hjpg_planes", "ours", "#1f6fd1", "o"), ("hardware_yuv", "nvJPEG hardware", "#f47230", "^"),
           ("batched_yuv", "nvJPEG CUDA (batched)", "#8c1c13", "s"), ("jpeggpu", "jpeggpu", "#6a4ce2", "D")]
+# the measured sizes, by pixels per image (megapixels) and name
+SIZE_TICKS = [(256 * 256 / 1e6, "256$^2$"), (512 * 512 / 1e6, "512$^2$"),
+              (1920 * 1080 / 1e6, "1080p"), (3840 * 2160 / 1e6, "4K"), (7680 * 4320 / 1e6, "8K")]
 plt.rcParams.update({"font.size": 10, "axes.titlesize": 10, "axes.labelsize": 10, "xtick.labelsize": 9,
                      "ytick.labelsize": 9, "legend.fontsize": 9})
 
@@ -44,7 +49,7 @@ def load(name, key):
 def figure(name, key, series, path):
     """2 x 2 panels: rows batch 1 / 64, columns quality 75 / 95; four series per panel, one colour and marker each"""
     data = load(name, key)
-    fig, axes = plt.subplots(2, 2, figsize=(7.0, 5.4), sharex=True)
+    fig, axes = plt.subplots(2, 2, figsize=(7.0, 5.9), sharex=True)
     # rows batch 1 / 64, columns quality 75 / 95
     handles = []
     for row, batch in enumerate((1, 64)):
@@ -63,13 +68,18 @@ def figure(name, key, series, path):
             ax.set_xscale("log")
             ax.set_yscale("log")
             ax.set_title(f"batch {batch}, quality {q}")
+            # the x axis is the image size: ticks at the measured sizes, named, on every panel
+            ax.set_xticks([mp for mp, _ in SIZE_TICKS])
+            ax.set_xticklabels([name for _, name in SIZE_TICKS])
+            ax.minorticks_off()
+            ax.tick_params(axis="x", labelbottom=True)
             ax.grid(True, which="major", color="#dddddd", linewidth=0.5)
-            if 1 == row:
-                ax.set_xlabel("megapixels per image")
+            ax.set_xlabel("image size (log scale)")
             if 0 == col:
-                ax.set_ylabel("Gpixel/s")
-    fig.legend(handles=handles, loc="upper center", ncol=len(handles), frameon=False, bbox_to_anchor=(0.5, 1.0))
-    fig.tight_layout(rect=(0.01, 0, 1, 0.95))
+                ax.set_ylabel("Gpixel/s (higher is better)")
+    fig.legend(handles=handles, loc="upper center", ncol=min(len(handles), 3 if len(handles) > 4 else 4), frameon=False,
+               bbox_to_anchor=(0.5, 1.0))
+    fig.tight_layout(rect=(0.01, 0, 1, 0.93 if len(handles) > 4 else 0.95))
     fig.savefig(path, bbox_inches="tight", pad_inches=0.02)
     print("wrote", path)
 

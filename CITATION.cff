@@ -13,21 +13,21 @@ authors:
     email: sevak.sargsyan@rau.am
     affiliation: "Russian-Armenian University, Institute of Mathematics, Physics and High Technologies"
     orcid: "https://orcid.org/0000-0002-8831-4965"
-  - family-names: Sargsyan
-    given-names: Vahe
-    email: vahesargsyan@ysu.am
-    affiliation: "Yerevan State University; Institute for Informatics and Automation Problems"
-    orcid: "https://orcid.org/0000-0001-7861-983X"
   - family-names: Saroyan
     given-names: Erik
     email: erik.saroyan@edu.ysu.am
     affiliation: Yerevan State University
     orcid: "https://orcid.org/0009-0009-7028-9595"
+  - family-names: Sargsyan
+    given-names: Vahe
+    email: vahesargsyan@ysu.am
+    affiliation: "Yerevan State University; Institute for Informatics and Automation Problems"
+    orcid: "https://orcid.org/0000-0001-7861-983X"
 doi: "10.5281/zenodo.25134447"
 repository-code: "https://github.com/gagikh/hjpg"
 license: MIT
-version: "1.0.0"
-date-released: "2026-12-12"
+version: "1.2.0"
+date-released: "2026-12-18"
 abstract: >-
   Batched baseline JPEG encoder and decoder for NVIDIA Hopper (H100). The 8x8 block DCT, quantization
   and zigzag order (and their inverses) run as one wgmma GEMM per 64 blocks with a constant operand split
