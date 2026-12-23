@@ -5,15 +5,15 @@ per job, driver 580.105.08, CUDA runtime 13.1 and \nvjpeg 13.0.2. The code was b
 \texttt{sm\_90a}. The GPU clock is not locked on these nodes (up to 1980\,MHz); we therefore follow the cool-down
 protocol of our earlier work~\cite{hfft2026}: before each series an operation idles for one second, then runs two
 untimed calls and at least 200\,ms of untimed calls, then a timed series (20 calls for the encoder, 10 for the
-decoder) whose median is the round's time. Operations alternate, three rounds each, and we report the best
-round. The full rerun behind the tables and figures used one build of the code and 21 jobs, all of which ran on the same
-node, plus one repeated job for a configuration that hit the time limit. Our encoder and \nvjpeg's encoder (Table~\ref{tab:encoder}, Figure~\ref{fig:encoder}) come from one later
-job, and our decoder end to end, its GPU part and \nvjpeg's hardware engines (Tables~\ref{tab:decoder}
-and~\ref{tab:decoder-single}, Figure~\ref{fig:decoder-rgb}) from three later jobs, all on 18 December with four
-cores of an Intel Xeon Platinum 8570 each and 100 different pictures per batch (below); each decoder configuration's
-time is the best of the three jobs, and our host work runs on one thread. \gpujpeg, \jpeggpu, \nvjpeg's CUDA decode
-paths, the planes (Table~\ref{tab:decoder-planes}) and the repeated runs below are from the earlier jobs, whose
-batches cycled through four pictures.
+decoder) whose median is the round's time. Operations alternate, three rounds each. The main tables give medians: our encoder and \nvjpeg's
+(Table~\ref{tab:encoder}, Figure~\ref{fig:encoder}), and our decoder end to end, its GPU part and \nvjpeg's hardware
+engines (Tables~\ref{tab:decoder} and~\ref{tab:decoder-single}, Figure~\ref{fig:decoder-rgb}), come from three jobs each
+on 22 December, with four cores of an Intel Xeon Platinum 8570 per job and 100 different pictures per batch (below),
+and each time is the median of the nine rounds of a configuration; our host work runs on one thread. \gpujpeg,
+\jpeggpu, \nvjpeg's CUDA decode paths and the planes (Table~\ref{tab:decoder-planes}) come from the full rerun of 11
+and 12 December (one build, 21 jobs on one node, batches cycling through four pictures), as the medians of their three
+rounds. The figures show the same medians. Tables~\ref{tab:decoder-real} and~\ref{tab:decoder-formats} give the best
+round instead, the least disturbed by the host and the clock, as their captions say.
 
 \paragraph{Repeated runs.} To see how much a job's node and time matter, we ran the encoder and decoder benchmarks in
 five more jobs on four nodes on the evening of 17 December, with the cluster busy (two of the jobs shared a node),
@@ -22,7 +22,8 @@ configurations, the least, median and largest of the jobs' times and the spread 
 
 \paragraph{Images and operations.} The pictures are synthetic: smooth gradients, sinusoids and Gaussian noise
 (the picture of index $i$ from seed $7+i$; a batch cycles through 100 such pictures, so the 64 images of a
-batch all differ and their files do not fit in the L2 cache together from $1024\times768$ up), in eight sizes from $256\times256$ to $7680\times4320$, batches of
+batch all differ; from $1024\times768$ up the RGB images of a batch of 64, 151\,MB and more, do not fit in the
+50\,MB L2 cache together, while its files at quality 75 do up to 1080p, 16\,MB, and not from 4K, 62\,MB), in eight sizes from $256\times256$ to $7680\times4320$, batches of
 1, 16 and 64 equal-size images, qualities 75 and 95. The encoder's input is interleaved RGB in device memory and
 its output is complete JFIF files in device memory, 4:2:0, standard Huffman tables; \nvjpeg's CUDA encoder
 (\texttt{nvjpegEncodeImage} per image, the same settings) and \gpujpeg 0.28 (one image per call) encode the same
@@ -46,9 +47,14 @@ photographs: the 24 Kodak pictures~\cite{kodak} ($768\times512$ and a centre cro
 validation pictures~\cite{div2k} and the 41 CLIC 2020 professional validation pictures~\cite{clic2020}, the latter
 two as centre crops of $512^2$, $1280\times720$ and $1920\times1080$ (of the pictures large enough), and at
 $3840\times2160$ and $7680\times4320$ as mosaics of $2\times2$ and $4\times4$ consecutive 1080p crops, since few
-of them are that large (a mosaic has seams, but its blocks are a photograph's). A batch cycles through the pictures of
-its size, so a batch of 64 holds 64 different pictures at $512^2$ to 1080p but only 24 (DIV2K) or 6 (CLIC) different
-4K mosaics. These runs (batches 1 and 64, qualities 75 and 95) and a repeat of the synthetic decoder runs used jobs with
+of them are that large (a mosaic has seams, but its blocks are a photograph's). To have natural photographs at
+those sizes too, we took 64 photographs for each from the Unsplash Lite dataset~\cite{unsplash}, the first in the
+order of their identifiers that are at least $3840\times2160$ (originals from $3872\times2581$ to $7360\times4912$) or
+$7680\times4320$ ($7728\times5152$ to $12247\times8165$), different photographs for the two sizes, at full resolution
+and centre-cropped (Table~\ref{tab:natural}). A batch cycles through the pictures of
+its size, so a batch of 64 repeats pictures where a set has fewer: Kodak has 24 pictures at each size; DIV2K 100 at
+$512^2$ and 720p, 98 at 1080p, 24 4K and 6 8K mosaics; CLIC 39, 35 and 27 pictures at $512^2$, 720p and 1080p, 6 4K
+and one 8K mosaic. Only at DIV2K's three smaller sizes are all 64 images of a batch different. These runs (batches 1 and 64, qualities 75 and 95) and a repeat of the synthetic decoder runs used jobs with
 four CPU cores, with our parse still on one thread, because \nvjpeg's hardware decoder stalled on one core. It also
 stalls, with one or four cores, on some batches of mixed photographs: \texttt{nvjpegDecodeBatched} waits in
 \texttt{cuEventSynchronize} for good, with the GPU and the engines idle. The stall depends on which files are in the
@@ -61,8 +67,11 @@ none finished. Our decoder ran in its own processes, with the same protocol as f
 
 \paragraph{Correctness.} Every timed configuration is checked once. The encoder's files are compared byte for
 byte with a serial encoder (Python and C++) in the unit tests, which cover qualities 50, 75, 95 and 100 with and
-without restart markers, partial MCUs and padded pitches; compared with Pillow on a $1920\times1080$ photograph the
-files have the same PSNR within 0.02\,dB and are 0.1--0.6\,\% smaller. The decoder's planes are compared with a
+without restart markers, partial MCUs and padded pitches; Table~\ref{tab:files} compares the files of
+our encoder and of \nvjpeg's with libjpeg's (Pillow, the same quality, 4:2:0, the standard tables, no
+optimization) on 195 photographs at qualities 50, 75 and 95: every photograph of Kodak, of CLIC at 1080p and of the
+Unsplash 4K set, 64 DIV2K crops at 1080p and 16 of the Unsplash 8K photographs, each decoded by Pillow and compared
+with the original (PSNR over RGB). The decoder's planes are compared with a
 float64 inverse transform on 168 files of three sizes, four samplings and both Huffman table kinds, with and
 without restart markers, decoded as one mixed batch (283 million 8-bit Y, Cb and Cr values: 724 differ by one
 level, all at exact ties), its RGB

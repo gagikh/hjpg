@@ -1,0 +1,147 @@
+node: gpu04
+NVIDIA H100 80GB HBM3, 580.196.07, 81559 MiB
+ldd (Ubuntu GLIBC 2.39-0ubuntu8.13) 2.39
+--- ./dec_yuv --sizes=1024x768 --batches=1,16,64 --qualities=75,95 --ops=hjpg,hjpg_planes,colour,hardware_yuv,batched_yuv --rounds=3
+=== hjpg build configuration (CMake options) ===
+  build                         Release, asserts off, sm_90a-real
+  USE_NVTX                      OFF
+================================================
+Total CUDA devices: 1, using device 0: NVIDIA H100 80GB HBM3 (9.0)
+SMs: 132, L2: 50 MB, shared memory per SM: 228 KB, per block (opt-in): 227 KB
+Clock: 1980 MHz, memory clock: 2619 MHz, bus width: 5120 bit, peak DRAM: 3352 GB/s
+CUDA runtime 13010, driver 13000
+nvJPEG 13.0.2
+bench,op,width,height,batch,quality,round,ms_median,images_per_s,mpix_per_s,jpeg_mb_per_s,bytes_per_image,mhz_cool,mhz_hot
+parse,1024,768,1,75,ms,0.0808,segments,1,subsequences,788,blocks,18432
+check,1024,768,1,75,bad_segments,0,against,-,max_diff,-1,psnr_db,0.00
+bench,hjpg,1024,768,1,75,0,0.6437,1553.6,1221.8,157.5,101370,1980,1980
+bench,hjpg_planes,1024,768,1,75,0,0.6378,1567.8,1233.0,158.9,101370,1980,1980
+bench,colour,1024,768,1,75,0,0.0094,106837.6,84020.5,10830.1,101370,1980,1980
+bench,hardware_yuv,1024,768,1,75,0,0.4408,2268.5,1784.0,230.0,101370,1980,1980
+bench,batched_yuv,1024,768,1,75,0,1.2897,775.4,609.8,78.6,101370,1980,1980
+bench,hjpg,1024,768,1,75,1,0.6440,1552.8,1221.2,157.4,101370,1980,1980
+bench,hjpg_planes,1024,768,1,75,1,0.6374,1568.8,1233.8,159.0,101370,1980,1980
+bench,colour,1024,768,1,75,1,0.0094,105932.2,83308.5,10738.3,101370,1980,1980
+bench,hardware_yuv,1024,768,1,75,1,0.4405,2270.2,1785.3,230.1,101370,1980,1980
+bench,batched_yuv,1024,768,1,75,1,1.3026,767.7,603.7,77.8,101370,1980,1980
+bench,hjpg,1024,768,1,75,2,0.6441,1552.5,1221.0,157.4,101370,1980,1980
+bench,hjpg_planes,1024,768,1,75,2,0.6377,1568.2,1233.3,159.0,101370,1980,1980
+bench,colour,1024,768,1,75,2,0.0094,106837.6,84020.5,10830.1,101370,1980,1980
+bench,hardware_yuv,1024,768,1,75,2,0.4406,2269.8,1785.0,230.1,101370,1980,1980
+bench,batched_yuv,1024,768,1,75,2,1.2968,771.1,606.4,78.2,101370,1980,1980
+best,batched_yuv,1024,768,1,75,ms,1.2897,images_per_s,775.4,jpeg_mb_per_s,78.6,bytes_per_image,101370,speedup_vs_hardware,-,gpix_per_s,0.610
+best,colour,1024,768,1,75,ms,0.0094,images_per_s,106837.6,jpeg_mb_per_s,10830.1,bytes_per_image,101370,speedup_vs_hardware,-,gpix_per_s,84.021
+best,hardware_yuv,1024,768,1,75,ms,0.4405,images_per_s,2270.2,jpeg_mb_per_s,230.1,bytes_per_image,101370,speedup_vs_hardware,-,gpix_per_s,1.785
+best,hjpg,1024,768,1,75,ms,0.6437,images_per_s,1553.6,jpeg_mb_per_s,157.5,bytes_per_image,101370,speedup_vs_hardware,-,gpix_per_s,1.222
+best,hjpg_planes,1024,768,1,75,ms,0.6374,images_per_s,1568.8,jpeg_mb_per_s,159.0,bytes_per_image,101370,speedup_vs_hardware,-,gpix_per_s,1.234
+parse,1024,768,1,95,ms,0.1783,segments,1,subsequences,1971,blocks,18432
+check,1024,768,1,95,bad_segments,0,against,-,max_diff,-1,psnr_db,0.00
+bench,hjpg,1024,768,1,95,0,0.9333,1071.4,842.6,270.9,252800,1980,1980
+bench,hjpg_planes,1024,768,1,95,0,0.9276,1078.1,847.8,272.5,252800,1980,1980
+bench,colour,1024,768,1,95,0,0.0094,106473.6,83734.2,26916.5,252800,1980,1980
+bench,hardware_yuv,1024,768,1,95,0,0.5364,1864.2,1466.0,471.3,252800,1980,1980
+bench,batched_yuv,1024,768,1,95,0,2.4534,407.6,320.5,103.0,252800,1980,1980
+bench,hjpg,1024,768,1,95,1,0.9304,1074.9,845.3,271.7,252800,1980,1980
+bench,hjpg_planes,1024,768,1,95,1,0.9208,1086.0,854.1,274.6,252800,1980,1980
+bench,colour,1024,768,1,95,1,0.0094,106112.1,83449.9,26825.1,252800,1980,1980
+bench,hardware_yuv,1024,768,1,95,1,0.5365,1863.9,1465.9,471.2,252800,1980,1980
+bench,batched_yuv,1024,768,1,95,1,2.4495,408.2,321.1,103.2,252800,1980,1980
+bench,hjpg,1024,768,1,95,2,0.9343,1070.4,841.8,270.6,252800,1980,1980
+bench,hjpg_planes,1024,768,1,95,2,0.9233,1083.1,851.8,273.8,252800,1980,1980
+bench,colour,1024,768,1,95,2,0.0094,106655.3,83877.1,26962.5,252800,1980,1980
+bench,hardware_yuv,1024,768,1,95,2,0.5365,1864.0,1465.9,471.2,252800,1980,1980
+bench,batched_yuv,1024,768,1,95,2,2.4637,405.9,319.2,102.6,252800,1980,1980
+best,batched_yuv,1024,768,1,95,ms,2.4495,images_per_s,408.2,jpeg_mb_per_s,103.2,bytes_per_image,252800,speedup_vs_hardware,-,gpix_per_s,0.321
+best,colour,1024,768,1,95,ms,0.0094,images_per_s,106655.3,jpeg_mb_per_s,26962.5,bytes_per_image,252800,speedup_vs_hardware,-,gpix_per_s,83.877
+best,hardware_yuv,1024,768,1,95,ms,0.5364,images_per_s,1864.2,jpeg_mb_per_s,471.3,bytes_per_image,252800,speedup_vs_hardware,-,gpix_per_s,1.466
+best,hjpg,1024,768,1,95,ms,0.9304,images_per_s,1074.9,jpeg_mb_per_s,271.7,bytes_per_image,252800,speedup_vs_hardware,-,gpix_per_s,0.845
+best,hjpg_planes,1024,768,1,95,ms,0.9208,images_per_s,1086.0,jpeg_mb_per_s,274.6,bytes_per_image,252800,speedup_vs_hardware,-,gpix_per_s,0.854
+parse,1024,768,16,75,ms,1.7743,segments,16,subsequences,6292,blocks,294912
+check,1024,768,16,75,bad_segments,0,against,-,max_diff,-1,psnr_db,0.00
+bench,hjpg,1024,768,16,75,0,0.8879,18020.9,14172.2,1823.0,101161,1980,1980
+bench,hjpg_planes,1024,768,16,75,0,0.8310,19253.7,15141.7,1947.7,101161,1980,1980
+bench,colour,1024,768,16,75,0,0.0532,300661.5,236449.8,30415.2,101161,1980,1980
+bench,hardware_yuv,1024,768,16,75,0,1.2920,12383.7,9739.0,1252.8,101161,1980,1980
+bench,batched_yuv,1024,768,16,75,0,20.9661,763.1,600.2,77.2,101161,1980,1980
+bench,hjpg,1024,768,16,75,1,0.8881,18016.7,14168.9,1822.6,101161,1980,1980
+bench,hjpg_planes,1024,768,16,75,1,0.8342,19179.1,15083.1,1940.2,101161,1980,1980
+bench,colour,1024,768,16,75,1,0.0532,300480.8,236307.7,30396.9,101161,1980,1980
+bench,hardware_yuv,1024,768,16,75,1,1.2922,12381.9,9737.5,1252.6,101161,1980,1980
+bench,batched_yuv,1024,768,16,75,1,20.9399,764.1,600.9,77.3,101161,1980,1980
+bench,hjpg,1024,768,16,75,2,0.8842,18094.6,14230.2,1830.5,101161,1980,1980
+bench,hjpg_planes,1024,768,16,75,2,0.8314,19245.6,15135.3,1946.9,101161,1980,1980
+bench,colour,1024,768,16,75,2,0.0532,301023.5,236734.5,30451.8,101161,1980,1980
+bench,hardware_yuv,1024,768,16,75,2,1.2941,12364.0,9723.4,1250.8,101161,1980,1980
+bench,batched_yuv,1024,768,16,75,2,21.0183,761.2,598.7,77.0,101161,1980,1980
+best,batched_yuv,1024,768,16,75,ms,20.9399,images_per_s,764.1,jpeg_mb_per_s,77.3,bytes_per_image,101161,speedup_vs_hardware,-,gpix_per_s,0.601
+best,colour,1024,768,16,75,ms,0.0532,images_per_s,301023.5,jpeg_mb_per_s,30451.8,bytes_per_image,101161,speedup_vs_hardware,-,gpix_per_s,236.735
+best,hardware_yuv,1024,768,16,75,ms,1.2920,images_per_s,12383.7,jpeg_mb_per_s,1252.8,bytes_per_image,101161,speedup_vs_hardware,-,gpix_per_s,9.739
+best,hjpg,1024,768,16,75,ms,0.8842,images_per_s,18094.6,jpeg_mb_per_s,1830.5,bytes_per_image,101161,speedup_vs_hardware,-,gpix_per_s,14.230
+best,hjpg_planes,1024,768,16,75,ms,0.8310,images_per_s,19253.7,jpeg_mb_per_s,1947.7,bytes_per_image,101161,speedup_vs_hardware,-,gpix_per_s,15.142
+parse,1024,768,16,95,ms,4.2814,segments,16,subsequences,15756,blocks,294912
+check,1024,768,16,95,bad_segments,0,against,-,max_diff,-1,psnr_db,0.00
+bench,hjpg,1024,768,16,95,0,1.1946,13394.1,10533.5,3382.7,252549,1980,1980
+bench,hjpg_planes,1024,768,16,95,0,1.1412,14019.7,11025.6,3540.7,252549,1980,1980
+bench,colour,1024,768,16,95,0,0.0533,300030.0,235953.2,75772.4,252549,1980,1980
+bench,hardware_yuv,1024,768,16,95,0,1.5676,10206.4,8026.6,2577.6,252549,1980,1980
+bench,batched_yuv,1024,768,16,95,0,39.6469,403.6,317.4,101.9,252549,1980,1980
+bench,hjpg,1024,768,16,95,1,1.1952,13386.7,10527.7,3380.8,252549,1980,1980
+bench,hjpg_planes,1024,768,16,95,1,1.1426,14003.2,11012.6,3536.5,252549,1980,1980
+bench,colour,1024,768,16,95,1,0.0533,300120.0,236024.0,75795.1,252549,1980,1980
+bench,hardware_yuv,1024,768,16,95,1,1.5651,10223.1,8039.7,2581.8,252549,1980,1980
+bench,batched_yuv,1024,768,16,95,1,39.6459,403.6,317.4,101.9,252549,1980,1980
+bench,hjpg,1024,768,16,95,2,1.1945,13394.6,10533.9,3382.8,252549,1980,1980
+bench,hjpg_planes,1024,768,16,95,2,1.1424,14005.8,11014.6,3537.2,252549,1980,1980
+bench,colour,1024,768,16,95,2,0.0532,300751.9,236520.9,75954.7,252549,1980,1980
+bench,hardware_yuv,1024,768,16,95,2,1.5676,10206.5,8026.7,2577.6,252549,1980,1980
+bench,batched_yuv,1024,768,16,95,2,39.6929,403.1,317.0,101.8,252549,1980,1980
+best,batched_yuv,1024,768,16,95,ms,39.6459,images_per_s,403.6,jpeg_mb_per_s,101.9,bytes_per_image,252549,speedup_vs_hardware,-,gpix_per_s,0.317
+best,colour,1024,768,16,95,ms,0.0532,images_per_s,300751.9,jpeg_mb_per_s,75954.7,bytes_per_image,252549,speedup_vs_hardware,-,gpix_per_s,236.521
+best,hardware_yuv,1024,768,16,95,ms,1.5651,images_per_s,10223.1,jpeg_mb_per_s,2581.8,bytes_per_image,252549,speedup_vs_hardware,-,gpix_per_s,8.040
+best,hjpg,1024,768,16,95,ms,1.1945,images_per_s,13394.6,jpeg_mb_per_s,3382.8,bytes_per_image,252549,speedup_vs_hardware,-,gpix_per_s,10.534
+best,hjpg_planes,1024,768,16,95,ms,1.1412,images_per_s,14019.7,jpeg_mb_per_s,3540.7,bytes_per_image,252549,speedup_vs_hardware,-,gpix_per_s,11.026
+parse,1024,768,64,75,ms,7.2627,segments,64,subsequences,25168,blocks,1179648
+check,1024,768,64,75,bad_segments,0,against,-,max_diff,-1,psnr_db,0.00
+bench,hjpg,1024,768,64,75,0,1.3344,47962.2,37719.0,4851.9,101161,1980,1995
+bench,hjpg_planes,1024,768,64,75,0,1.1453,55879.2,43945.2,5652.8,101161,1995,1995
+bench,colour,1024,768,64,75,0,0.1878,340773.6,267995.2,34473.0,101161,1995,1995
+bench,hardware_yuv,1024,768,64,75,0,4.1518,15415.0,12122.9,1559.4,101161,1995,1995
+bench,batched_yuv,1024,768,64,75,0,89.4525,715.5,562.7,72.4,101161,1995,1995
+bench,hjpg,1024,768,64,75,1,1.3329,48015.7,37761.1,4857.3,101161,1995,1994
+bench,hjpg_planes,1024,768,64,75,1,1.1477,55763.1,43853.9,5641.1,101161,1995,1995
+bench,colour,1024,768,64,75,1,0.1878,340773.6,267995.2,34473.0,101161,1995,1995
+bench,hardware_yuv,1024,768,64,75,1,4.1489,15425.8,12131.4,1560.5,101161,1995,1995
+bench,batched_yuv,1024,768,64,75,1,89.4324,715.6,562.8,72.4,101161,1995,1995
+bench,hjpg,1024,768,64,75,2,1.3357,47914.5,37681.5,4847.1,101161,1995,1995
+bench,hjpg_planes,1024,768,64,75,2,1.1504,55630.5,43749.6,5627.6,101161,1995,1995
+bench,colour,1024,768,64,75,2,0.1881,340193.9,267539.4,34414.4,101161,1995,1995
+bench,hardware_yuv,1024,768,64,75,2,4.1407,15456.3,12155.3,1563.6,101161,1995,1995
+bench,batched_yuv,1024,768,64,75,2,89.2223,717.3,564.1,72.6,101161,1995,1995
+best,batched_yuv,1024,768,64,75,ms,89.2223,images_per_s,717.3,jpeg_mb_per_s,72.6,bytes_per_image,101161,speedup_vs_hardware,-,gpix_per_s,0.564
+best,colour,1024,768,64,75,ms,0.1878,images_per_s,340773.6,jpeg_mb_per_s,34473.0,bytes_per_image,101161,speedup_vs_hardware,-,gpix_per_s,267.995
+best,hardware_yuv,1024,768,64,75,ms,4.1407,images_per_s,15456.3,jpeg_mb_per_s,1563.6,bytes_per_image,101161,speedup_vs_hardware,-,gpix_per_s,12.155
+best,hjpg,1024,768,64,75,ms,1.3329,images_per_s,48015.7,jpeg_mb_per_s,4857.3,bytes_per_image,101161,speedup_vs_hardware,-,gpix_per_s,37.761
+best,hjpg_planes,1024,768,64,75,ms,1.1453,images_per_s,55879.2,jpeg_mb_per_s,5652.8,bytes_per_image,101161,speedup_vs_hardware,-,gpix_per_s,43.945
+parse,1024,768,64,95,ms,17.6296,segments,64,subsequences,63024,blocks,1179648
+check,1024,768,64,95,bad_segments,0,against,-,max_diff,-1,psnr_db,0.00
+bench,hjpg,1024,768,64,95,0,2.0813,30750.1,24182.8,7765.9,252549,1995,1994
+bench,hjpg_planes,1024,768,64,95,0,1.8983,33713.7,26513.6,8514.4,252549,1995,1993
+bench,colour,1024,768,64,95,0,0.1883,339962.6,267357.5,85857.3,252549,1995,1995
+bench,hardware_yuv,1024,768,64,95,0,4.9968,12808.2,10072.8,3234.7,252549,1995,1995
+bench,batched_yuv,1024,768,64,95,0,163.6443,391.1,307.6,98.8,252549,1995,1995
+bench,hjpg,1024,768,64,95,1,2.0815,30746.8,24180.2,7765.1,252549,1995,1995
+bench,hjpg_planes,1024,768,64,95,1,1.8958,33758.1,26548.5,8525.6,252549,1995,1994
+bench,colour,1024,768,64,95,1,0.1882,340078.2,267448.4,85886.5,252549,1995,1995
+bench,hardware_yuv,1024,768,64,95,1,5.0038,12790.3,10058.7,3230.2,252549,1995,1995
+bench,batched_yuv,1024,768,64,95,1,164.5541,388.9,305.9,98.2,252549,1995,1995
+bench,hjpg,1024,768,64,95,2,2.0859,30681.9,24129.2,7748.7,252549,1995,1995
+bench,hjpg_planes,1024,768,64,95,2,1.8970,33736.8,26531.7,8520.2,252549,1995,1995
+bench,colour,1024,768,64,95,2,0.1880,340512.5,267789.9,85996.2,252549,1995,1995
+bench,hardware_yuv,1024,768,64,95,2,5.0106,12772.8,10045.0,3225.8,252549,1995,1995
+bench,batched_yuv,1024,768,64,95,2,164.2563,389.6,306.4,98.4,252549,1995,1995
+best,batched_yuv,1024,768,64,95,ms,163.6443,images_per_s,391.1,jpeg_mb_per_s,98.8,bytes_per_image,252549,speedup_vs_hardware,-,gpix_per_s,0.308
+best,colour,1024,768,64,95,ms,0.1880,images_per_s,340512.5,jpeg_mb_per_s,85996.2,bytes_per_image,252549,speedup_vs_hardware,-,gpix_per_s,267.790
+best,hardware_yuv,1024,768,64,95,ms,4.9968,images_per_s,12808.2,jpeg_mb_per_s,3234.7,bytes_per_image,252549,speedup_vs_hardware,-,gpix_per_s,10.073
+best,hjpg,1024,768,64,95,ms,2.0813,images_per_s,30750.1,jpeg_mb_per_s,7765.9,bytes_per_image,252549,speedup_vs_hardware,-,gpix_per_s,24.183
+best,hjpg_planes,1024,768,64,95,ms,1.8958,images_per_s,33758.1,jpeg_mb_per_s,8525.6,bytes_per_image,252549,speedup_vs_hardware,-,gpix_per_s,26.548
+--- exit code 0

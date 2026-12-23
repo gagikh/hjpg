@@ -38,6 +38,8 @@
 #include <cuda_runtime.h>
 
 #include <algorithm>
+#include <cstdio>
+#include <fstream>
 #include <functional>
 #include <iomanip>
 #include <iostream>
@@ -61,6 +63,19 @@ std::vector<std::string> split(const std::string &s, char sep)
         }
     }
     return out;
+}
+
+/// --dump: file @p i of a batch as DIR/PREFIX_WxH_qQ_iiii.jpg
+void write_file(const std::string &dir, const char *prefix, int width, int height, int quality, int i, const uint8_t *data,
+                size_t bytes)
+{
+    char name[96];
+    std::snprintf(name, sizeof(name), "/%s_%dx%d_q%d_%04d.jpg", prefix, width, height, quality, i);
+    std::ofstream f(dir + name, std::ios::binary);
+    f.write(reinterpret_cast<const char *>(data), std::streamsize(bytes));
+    if (!f) {
+        HJPG_ERROR("cannot write " + dir + name);
+    }
 }
 
 std::string fmt(double v, int digits = 3)
@@ -92,6 +107,9 @@ int main(int argc, char **argv)
         .add("max-mib", "skip configurations whose buffers exceed this (0: half the free device memory)", 0)
         .add("seed", "picture seed", 7)
         .add("distinct", "synthetic pictures a batch cycles through", 4)
+        .add("dump", "a directory: write every file of the first untimed encode there (ours: hjpg_WxH_qQ_i.jpg; with "
+                     "nvjpeg in --ops also nvjpeg_WxH_qQ_i.jpg), for the quality and size comparison of py/compare_files.py",
+             "")
         .add("pictures", "real pictures instead of the synthetic ones: a directory with WIDTHxHEIGHT/*.ppm "
                          "(py/prepare_pictures.py)", "")
         .add("phases", "1: print the cycles per phase of steps 2 and 3 (builds with -DHJPG_PHASE_STAMPS=1)", 0);
@@ -124,6 +142,7 @@ int main(int argc, char **argv)
             max_bytes = free_bytes / 2;
         }
         const auto seed = unsigned(options.get_int("seed"));
+        const auto dump = options.get_string("dump");
         nvj::synthetic_pictures() = options.get_int("distinct");
         nvj::encoder_t nv(stream);
         nvj::encoder_t nvs(stream); // the same encoder over several worker streams
@@ -203,6 +222,13 @@ int main(int argc, char **argv)
                             total += double(sz[i]);
                         }
                         bytes[op] = total / batch;
+                        if ("unfused" == op && !dump.empty()) {
+                            std::vector<uint8_t> h(capacity);
+                            for (auto i = 0; i < batch; ++i) {
+                                CUDA_CHECK(cudaMemcpy(h.data(), out + size_t(i) * capacity, sz[i], cudaMemcpyDeviceToHost));
+                                write_file(dump, "hjpg", width, height, quality, i, h.data(), sz[i]);
+                            }
+                        }
                     }
                     // nvJPEG only when timed: its 64 encoder states for 8K images need more memory than the rest
                     if (std::find(ops.begin(), ops.end(), "nvjpeg") != ops.end()) {
@@ -210,6 +236,13 @@ int main(int argc, char **argv)
                         nv.encode(rgb, width, height, pitch, image_bytes, batch);
                         bytes["nvjpeg"] = double(nv.retrieve_device(nv_out, nv_len, lengths)) / batch;
                         CUDA_CHECK(cudaStreamSynchronize(stream));
+                        if (!dump.empty()) {
+                            std::vector<uint8_t> h(nv_len);
+                            for (auto i = 0; i < batch; ++i) {
+                                CUDA_CHECK(cudaMemcpy(h.data(), nv_out + size_t(i) * nv_len, lengths[i], cudaMemcpyDeviceToHost));
+                                write_file(dump, "nvjpeg", width, height, quality, i, h.data(), lengths[i]);
+                            }
+                        }
                     }
                     if (std::find(ops.begin(), ops.end(), "nvjpeg_streams") != ops.end()) {
                         std::vector<size_t> lengths;

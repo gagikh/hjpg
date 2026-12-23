@@ -1,0 +1,102 @@
+node: gpu06, CPUs: 4 (SLURM_CPUS_PER_TASK=4), INTEL(R) XEON(R) PLATINUM 8570
+NVIDIA H100 80GB HBM3, 580.196.07, 81559 MiB
+ldd (Ubuntu GLIBC 2.39-0ubuntu8.13) 2.39
+	not a dynamic executable
+--- ./compare.sh
+python: python
+=== hjpg build configuration (CMake options) ===
+  build                         Release, asserts off, sm_90a-real
+  USE_NVTX                      OFF
+  HJPG_ENC_TRANSFORM_CUDA_CORES 0  encoder: tensor cores
+  HJPG_DEC_TRANSFORM_CUDA_CORES 0  decoder: tensor cores
+================================================
+Total CUDA devices: 1, using device 0: NVIDIA H100 80GB HBM3 (9.0)
+SMs: 132, L2: 50 MB, shared memory per SM: 228 KB, per block (opt-in): 227 KB
+Clock: 1980 MHz, memory clock: 2619 MHz, bus width: 5120 bit, peak DRAM: 3352 GB/s
+CUDA runtime 13010, driver 13000
+compare,kodak,768x512,q50,libjpeg,pictures,24,bytes,44509,psnr_db,32.169,bytes_vs_libjpeg_pct,+0.00,psnr_vs_libjpeg_db,+0.000
+compare,kodak,768x512,q50,hjpg,pictures,24,bytes,44394,psnr_db,32.169,bytes_vs_libjpeg_pct,-0.27,psnr_vs_libjpeg_db,-0.000
+compare,kodak,768x512,q50,nvjpeg,pictures,24,bytes,44398,psnr_db,32.162,bytes_vs_libjpeg_pct,-0.26,psnr_vs_libjpeg_db,-0.007
+compare,kodak,768x512,q75,libjpeg,pictures,24,bytes,67248,psnr_db,34.522,bytes_vs_libjpeg_pct,+0.00,psnr_vs_libjpeg_db,+0.000
+compare,kodak,768x512,q75,hjpg,pictures,24,bytes,67029,psnr_db,34.522,bytes_vs_libjpeg_pct,-0.35,psnr_vs_libjpeg_db,-0.000
+compare,kodak,768x512,q75,nvjpeg,pictures,24,bytes,67013,psnr_db,34.513,bytes_vs_libjpeg_pct,-0.38,psnr_vs_libjpeg_db,-0.010
+compare,kodak,768x512,q95,libjpeg,pictures,24,bytes,166760,psnr_db,40.563,bytes_vs_libjpeg_pct,+0.00,psnr_vs_libjpeg_db,+0.000
+compare,kodak,768x512,q95,hjpg,pictures,24,bytes,165674,psnr_db,40.555,bytes_vs_libjpeg_pct,-0.70,psnr_vs_libjpeg_db,-0.009
+compare,kodak,768x512,q95,nvjpeg,pictures,24,bytes,165613,psnr_db,40.534,bytes_vs_libjpeg_pct,-0.74,psnr_vs_libjpeg_db,-0.030
+=== hjpg build configuration (CMake options) ===
+  build                         Release, asserts off, sm_90a-real
+  USE_NVTX                      OFF
+  HJPG_ENC_TRANSFORM_CUDA_CORES 0  encoder: tensor cores
+  HJPG_DEC_TRANSFORM_CUDA_CORES 0  decoder: tensor cores
+================================================
+Total CUDA devices: 1, using device 0: NVIDIA H100 80GB HBM3 (9.0)
+SMs: 132, L2: 50 MB, shared memory per SM: 228 KB, per block (opt-in): 227 KB
+Clock: 1980 MHz, memory clock: 2619 MHz, bus width: 5120 bit, peak DRAM: 3352 GB/s
+CUDA runtime 13010, driver 13000
+compare,div2k,1920x1080,q50,libjpeg,pictures,64,bytes,227146,psnr_db,32.279,bytes_vs_libjpeg_pct,+0.00,psnr_vs_libjpeg_db,+0.000
+compare,div2k,1920x1080,q50,hjpg,pictures,64,bytes,227336,psnr_db,32.278,bytes_vs_libjpeg_pct,+0.06,psnr_vs_libjpeg_db,-0.001
+compare,div2k,1920x1080,q50,nvjpeg,pictures,64,bytes,227345,psnr_db,32.270,bytes_vs_libjpeg_pct,+0.06,psnr_vs_libjpeg_db,-0.009
+compare,div2k,1920x1080,q75,libjpeg,pictures,64,bytes,344142,psnr_db,34.416,bytes_vs_libjpeg_pct,+0.00,psnr_vs_libjpeg_db,+0.000
+compare,div2k,1920x1080,q75,hjpg,pictures,64,bytes,344182,psnr_db,34.414,bytes_vs_libjpeg_pct,-0.02,psnr_vs_libjpeg_db,-0.002
+compare,div2k,1920x1080,q75,nvjpeg,pictures,64,bytes,344060,psnr_db,34.405,bytes_vs_libjpeg_pct,-0.06,psnr_vs_libjpeg_db,-0.012
+compare,div2k,1920x1080,q95,libjpeg,pictures,64,bytes,858952,psnr_db,39.828,bytes_vs_libjpeg_pct,+0.00,psnr_vs_libjpeg_db,+0.000
+compare,div2k,1920x1080,q95,hjpg,pictures,64,bytes,855697,psnr_db,39.812,bytes_vs_libjpeg_pct,-0.44,psnr_vs_libjpeg_db,-0.016
+compare,div2k,1920x1080,q95,nvjpeg,pictures,64,bytes,855319,psnr_db,39.792,bytes_vs_libjpeg_pct,-0.49,psnr_vs_libjpeg_db,-0.036
+=== hjpg build configuration (CMake options) ===
+  build                         Release, asserts off, sm_90a-real
+  USE_NVTX                      OFF
+  HJPG_ENC_TRANSFORM_CUDA_CORES 0  encoder: tensor cores
+  HJPG_DEC_TRANSFORM_CUDA_CORES 0  decoder: tensor cores
+================================================
+Total CUDA devices: 1, using device 0: NVIDIA H100 80GB HBM3 (9.0)
+SMs: 132, L2: 50 MB, shared memory per SM: 228 KB, per block (opt-in): 227 KB
+Clock: 1980 MHz, memory clock: 2619 MHz, bus width: 5120 bit, peak DRAM: 3352 GB/s
+CUDA runtime 13010, driver 13000
+compare,clic,1920x1080,q50,libjpeg,pictures,27,bytes,169378,psnr_db,34.049,bytes_vs_libjpeg_pct,+0.00,psnr_vs_libjpeg_db,+0.000
+compare,clic,1920x1080,q50,hjpg,pictures,27,bytes,169459,psnr_db,34.049,bytes_vs_libjpeg_pct,+0.04,psnr_vs_libjpeg_db,-0.000
+compare,clic,1920x1080,q50,nvjpeg,pictures,27,bytes,169461,psnr_db,34.038,bytes_vs_libjpeg_pct,+0.04,psnr_vs_libjpeg_db,-0.011
+compare,clic,1920x1080,q75,libjpeg,pictures,27,bytes,259290,psnr_db,35.888,bytes_vs_libjpeg_pct,+0.00,psnr_vs_libjpeg_db,+0.000
+compare,clic,1920x1080,q75,hjpg,pictures,27,bytes,259129,psnr_db,35.887,bytes_vs_libjpeg_pct,-0.09,psnr_vs_libjpeg_db,-0.001
+compare,clic,1920x1080,q75,nvjpeg,pictures,27,bytes,259019,psnr_db,35.874,bytes_vs_libjpeg_pct,-0.13,psnr_vs_libjpeg_db,-0.014
+compare,clic,1920x1080,q95,libjpeg,pictures,27,bytes,703555,psnr_db,40.410,bytes_vs_libjpeg_pct,+0.00,psnr_vs_libjpeg_db,+0.000
+compare,clic,1920x1080,q95,hjpg,pictures,27,bytes,699065,psnr_db,40.398,bytes_vs_libjpeg_pct,-0.74,psnr_vs_libjpeg_db,-0.012
+compare,clic,1920x1080,q95,nvjpeg,pictures,27,bytes,698583,psnr_db,40.375,bytes_vs_libjpeg_pct,-0.82,psnr_vs_libjpeg_db,-0.035
+=== hjpg build configuration (CMake options) ===
+  build                         Release, asserts off, sm_90a-real
+  USE_NVTX                      OFF
+  HJPG_ENC_TRANSFORM_CUDA_CORES 0  encoder: tensor cores
+  HJPG_DEC_TRANSFORM_CUDA_CORES 0  decoder: tensor cores
+================================================
+Total CUDA devices: 1, using device 0: NVIDIA H100 80GB HBM3 (9.0)
+SMs: 132, L2: 50 MB, shared memory per SM: 228 KB, per block (opt-in): 227 KB
+Clock: 1980 MHz, memory clock: 2619 MHz, bus width: 5120 bit, peak DRAM: 3352 GB/s
+CUDA runtime 13010, driver 13000
+compare,unsplash,3840x2160,q50,libjpeg,pictures,64,bytes,669399,psnr_db,35.559,bytes_vs_libjpeg_pct,+0.00,psnr_vs_libjpeg_db,+0.000
+compare,unsplash,3840x2160,q50,hjpg,pictures,64,bytes,666903,psnr_db,35.559,bytes_vs_libjpeg_pct,-0.44,psnr_vs_libjpeg_db,-0.000
+compare,unsplash,3840x2160,q50,nvjpeg,pictures,64,bytes,666893,psnr_db,35.547,bytes_vs_libjpeg_pct,-0.44,psnr_vs_libjpeg_db,-0.012
+compare,unsplash,3840x2160,q75,libjpeg,pictures,64,bytes,1065885,psnr_db,37.963,bytes_vs_libjpeg_pct,+0.00,psnr_vs_libjpeg_db,+0.000
+compare,unsplash,3840x2160,q75,hjpg,pictures,64,bytes,1060190,psnr_db,37.963,bytes_vs_libjpeg_pct,-0.68,psnr_vs_libjpeg_db,-0.001
+compare,unsplash,3840x2160,q75,nvjpeg,pictures,64,bytes,1059777,psnr_db,37.946,bytes_vs_libjpeg_pct,-0.73,psnr_vs_libjpeg_db,-0.017
+compare,unsplash,3840x2160,q95,libjpeg,pictures,64,bytes,2651014,psnr_db,46.781,bytes_vs_libjpeg_pct,+0.00,psnr_vs_libjpeg_db,+0.000
+compare,unsplash,3840x2160,q95,hjpg,pictures,64,bytes,2638186,psnr_db,46.778,bytes_vs_libjpeg_pct,-0.59,psnr_vs_libjpeg_db,-0.003
+compare,unsplash,3840x2160,q95,nvjpeg,pictures,64,bytes,2637117,psnr_db,46.718,bytes_vs_libjpeg_pct,-0.66,psnr_vs_libjpeg_db,-0.063
+=== hjpg build configuration (CMake options) ===
+  build                         Release, asserts off, sm_90a-real
+  USE_NVTX                      OFF
+  HJPG_ENC_TRANSFORM_CUDA_CORES 0  encoder: tensor cores
+  HJPG_DEC_TRANSFORM_CUDA_CORES 0  decoder: tensor cores
+================================================
+Total CUDA devices: 1, using device 0: NVIDIA H100 80GB HBM3 (9.0)
+SMs: 132, L2: 50 MB, shared memory per SM: 228 KB, per block (opt-in): 227 KB
+Clock: 1980 MHz, memory clock: 2619 MHz, bus width: 5120 bit, peak DRAM: 3352 GB/s
+CUDA runtime 13010, driver 13000
+compare,unsplash,7680x4320,q50,libjpeg,pictures,16,bytes,2228974,psnr_db,37.084,bytes_vs_libjpeg_pct,+0.00,psnr_vs_libjpeg_db,+0.000
+compare,unsplash,7680x4320,q50,hjpg,pictures,16,bytes,2216872,psnr_db,37.084,bytes_vs_libjpeg_pct,-0.59,psnr_vs_libjpeg_db,-0.000
+compare,unsplash,7680x4320,q50,nvjpeg,pictures,16,bytes,2216987,psnr_db,37.072,bytes_vs_libjpeg_pct,-0.58,psnr_vs_libjpeg_db,-0.012
+compare,unsplash,7680x4320,q75,libjpeg,pictures,16,bytes,3566556,psnr_db,39.569,bytes_vs_libjpeg_pct,+0.00,psnr_vs_libjpeg_db,+0.000
+compare,unsplash,7680x4320,q75,hjpg,pictures,16,bytes,3537493,psnr_db,39.568,bytes_vs_libjpeg_pct,-0.96,psnr_vs_libjpeg_db,-0.000
+compare,unsplash,7680x4320,q75,nvjpeg,pictures,16,bytes,3535404,psnr_db,39.553,bytes_vs_libjpeg_pct,-1.04,psnr_vs_libjpeg_db,-0.015
+compare,unsplash,7680x4320,q95,libjpeg,pictures,16,bytes,9011491,psnr_db,49.560,bytes_vs_libjpeg_pct,+0.00,psnr_vs_libjpeg_db,+0.000
+compare,unsplash,7680x4320,q95,hjpg,pictures,16,bytes,8974887,psnr_db,49.565,bytes_vs_libjpeg_pct,-0.49,psnr_vs_libjpeg_db,+0.005
+compare,unsplash,7680x4320,q95,nvjpeg,pictures,16,bytes,8971904,psnr_db,49.508,bytes_vs_libjpeg_pct,-0.54,psnr_vs_libjpeg_db,-0.053
+--- exit code 0

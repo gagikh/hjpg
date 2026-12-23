@@ -2,9 +2,9 @@
 A JPEG codec on the H100 can run its block transform as a \wgmma GEMM with a constant operand split into two fp16
 halves, exact to the rounding of a float64 transform, at a fraction of the cost of the rest of the codec. Around
 it, a warp-parallel Huffman coder and an on-GPU file assembly encode 64 4K images $2.3\times$ as fast as \nvjpeg's
-CUDA encoder ($1.5\times$ as fast as \nvjpeg on four host threads), and a self-synchronizing Huffman decoder with the same GEMM in reverse decodes them on the GPU in 9.0\,ms,
-$4.5\times$ faster than the H100's hardware JPEG engines, and end to end from host memory with one CPU thread in
-13.6\,ms, $3.0\times$ faster ($1.7\times$ at quality 95), with the host only parsing the headers and uploading the
-files; on photographs, with larger files, the lead at quality 75 is 1.9--$2.8\times$, and on a busy host the upload
+CUDA encoder ($1.5\times$ as fast as \nvjpeg on four host threads), and a self-synchronizing Huffman decoder with the same GEMM in reverse decodes them end to end, from the files in host
+memory with one CPU thread, in 15.0\,ms (median), $2.7\times$ as fast as the H100's hardware JPEG engines ($1.3\times$ at
+quality 95), with the host only parsing the headers and uploading the files (9.0\,ms of the 15.0 are on the GPU); on photographs, with larger files, the lead at quality 75 is about $2\times$ (natural 4K and 8K photographs: 2.0
+and $2.1\times$), and on a busy host the upload
 can take longer than the whole decode. The limits that remain are the entropy coder's instruction count and, for single small images, the latency of serial Huffman decoding: on the tensor cores the transform, once the obvious target, is no longer
 where the time goes: against a separable $CXC^\top$ on the CUDA cores, the tensor cores speed the encoder up $1.4\times$.

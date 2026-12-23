@@ -12,6 +12,7 @@ Colours: the categorical slots of py/plots.py and py/plots_decoder.py, each seri
 """
 import csv
 import os
+import sys
 from collections import defaultdict
 
 import matplotlib
@@ -20,6 +21,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "paper", "figures")
 # ours strong blue (drawn on top), nvJPEG orange / dark red, GPUJPEG and jpeggpu violet; the fused encoder (slower)
@@ -39,10 +41,21 @@ plt.rcParams.update({"font.size": 10, "axes.titlesize": 10, "axes.labelsize": 10
 
 
 def load(name, key):
-    data = defaultdict(list)
+    """Gpixel/s by (op, batch, quality): the medians of make_tables.median_tables() where there are any (the tables'
+    values), else the CSV's best rounds"""
+    import make_tables  # noqa: E402 (same folder)
+    enc, dec = make_tables.median_tables()
+    med = (enc if "encoder" == key else dec) or {}
+    pts = {}
     with open(os.path.join(ROOT, "data", "h100", name)) as f:
         for r in csv.DictReader(f):
-            data[(r[key], int(r["batch"]), int(r["quality"]))].append((float(r["megapixels"]), float(r["gpix_per_s"])))
+            k = (r[key], int(r["width"]), int(r["height"]), int(r["batch"]), int(r["quality"]))
+            pts[k] = float(r["gpix_per_s"])
+    for k, ms in med.items():
+        pts[k] = k[1] * k[2] * k[3] / ms * 1e-6
+    data = defaultdict(list)
+    for (op, w, h, b, q), g in pts.items():
+        data[(op, b, q)].append((w * h / 1e6, g))
     return data
 
 

@@ -31,8 +31,8 @@ differs by direction: $1.4\times$ for the encoder, but only 1.02--$1.08\times$ f
 ($1.25\times$ in D3), so moving the decoder's transform costs little. The
 encoder handles same-size batches of 4:2:0 baseline JPEG with the standard tables and one
 quality per batch; 4:4:4, optimised tables and mixed sizes are not implemented. The decoder accepts any baseline
-file and mixed batches; we measured 4:2:0, 4:2:2, 4:4:4 and gray files, restart markers, optimized tables and a
-batch of mixed sizes (Table~\ref{tab:decoder-formats}), but not files with several scans; progressive and
+file and mixed batches; we measured 4:2:0, 4:2:2, 4:4:4 and gray files, restart markers, optimized tables
+(Table~\ref{tab:decoder-formats}) and a batch of mixed sizes, but not files with several scans; progressive and
 arithmetic-coded JPEG are out of scope. The decoder's header parse runs on the host, on one
 thread in our measurements, the setting of one CPU core per GPU; files with several scans (non-interleaved) are still
 stepped through on the host for their markers.
@@ -43,14 +43,14 @@ dimension of the TMA tensor map, and each image's file is written into its own s
 tensor map per size class and a scan over the images' unit counts; the entropy and assembly steps already work per
 unit and per image. The decoder takes a list of files of any sizes and samplings and writes each image's RGB at its
 own offset. Its correctness was tested on such a mixed batch (Section~\ref{sec:methodology}), and
-Table~\ref{tab:decoder-formats} times other samplings, restart markers, optimized tables and a batch of mixed
-sizes; the other tables are of same-size batches of 4:2:0 files with the standard tables and no restart markers.
+Table~\ref{tab:decoder-formats} times other samplings, restart markers and optimized tables, and
+Section~\ref{sec:results} a batch of mixed sizes; the other tables are of same-size batches of 4:2:0 files with the standard tables and no restart markers.
 Files with several scans are decoded, not measured.
 
 \paragraph{Accuracy.} Our encoder's coefficients are those of a float64 transform rounded half away from zero.
 libjpeg's default path uses an integer DCT and its float path rounds halves upward, so files differ from libjpeg's
-in single coefficients; against Pillow (libjpeg) the PSNR is the same within 0.02\,dB and the files are 0.1--0.6\,\%
-smaller.
+in single coefficients. On 195 photographs (Table~\ref{tab:files}) our files are 1.0\,\% smaller to 0.06\,\%
+larger than libjpeg's at the same PSNR within 0.016\,dB; \nvjpeg's are about as large and 0.01--0.06\,dB lower in PSNR.
 The decoder's colours follow libjpeg's integer conversion and fancy upsampling exactly, given the planes; \nvjpeg
 upsamples differently.
 
@@ -65,8 +65,9 @@ Neither our own pinned staging nor pinning the caller's buffers in place (\textt
 slowdown in our tests. Decoding a large batch in two parts, so that the second part's upload overlaps the first
 part's decode, gained 1.1--$1.4\times$ from 4K up on a busy node, but on a quieter one only above about 100\,MB
 (1.01--$1.10\times$) and lost up to 9\,\% below, hence the 128\,MB threshold. Our end-to-end times are therefore
-those of a host with memory bandwidth to spare, and the tables give the best job; a deployment that shares the host
-should expect the median or worse. \nvjpeg's encoder, host-bound, varied by 4--8\,\% at 4K. All nodes are of one type (H100 SXM 80\,GB, Intel Xeon
+those of a host with memory bandwidth to spare. The main tables give medians over nine rounds in three jobs, which on
+the quieter cluster of 22 December were 6--27\,\% above the best rounds end to end; a deployment whose host is
+busier should expect more. \nvjpeg's encoder, host-bound, varied by 4--8\,\% at 4K. All nodes are of one type (H100 SXM 80\,GB, Intel Xeon
 Platinum 8570, the same driver), so the differences between jobs come from load, not from the hardware. The photographs
 (Table~\ref{tab:decoder-real}) show that the synthetic pictures flatter our decoder at quality 75, by up to a third, because their files are smaller and our decode time follows the bits; at quality 95
 they do not. The engines' times on photographs come from separate processes and, where they stalled, from single

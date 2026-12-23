@@ -17,6 +17,7 @@ The job numbers are those of the logs the CSVs were made from (JOBS below); keep
 """
 import csv
 import os
+import statistics
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 COMMIT = "full rerun of 11-12 December, ours and nvJPEG of 18 December"
@@ -27,6 +28,62 @@ JOBS = {"encoder": "460154 (hjpg, nvJPEG one thread and four threads: 100 distin
                    "jobs: hjpg_syn100_best.log), 443349-443356, 443368 (nvJPEG CUDA), 443359-443360 (jpeggpu), "
                    "443435-443442 (planes, colour, nvJPEG YUV; 4 pictures)"}
 SIZES = [(256, 256), (512, 512), (1024, 768), (1280, 720), (1920, 1080), (2560, 1440), (3840, 2160), (7680, 4320)]
+
+
+# --- medians (second review round): every round of every job, not the best one -------------------------------------
+def review_jobs(name):
+    """job ids of sh/review_run.sh's jobs called @p name (data/h100/review2_jobs.txt), [] before they ran"""
+    path = os.path.join(ROOT, "data", "h100", "review2_jobs.txt")
+    if not os.path.exists(path):
+        return []
+    with open(path) as f:
+        return [l.split()[0] for l in f if l.split() and l.split()[1] == name
+                and os.path.exists(os.path.join(ROOT, "data", "h100", f"hjpg_{l.split()[0]}.log"))]
+
+
+def bench_median(jobs, ops=None):
+    """{(op, w, h, batch, q): median ms} over the 'bench' lines (one per round) of the jobs' logs"""
+    vals = {}
+    for job in jobs:
+        with open(os.path.join(ROOT, "data", "h100", f"hjpg_{job}.log")) as f:
+            for line in f:
+                c = line.strip().split(",")
+                if "bench" == c[0] and "op" != c[1] and len(c) > 7 and (ops is None or c[1] in ops):
+                    vals.setdefault((c[1], int(c[2]), int(c[3]), int(c[4]), int(c[5])), []).append(float(c[7]))
+    return {k: statistics.median(v) for k, v in vals.items()}
+
+
+OLD_DECODER = ["443349", "443350", "443351", "443352", "443353", "443354", "443355", "443356", "443368"]
+OLD_PLANES = ["443435", "443436", "443437", "443438", "443439", "443440", "443441", "443442"]
+OLD_JPEGGPU = ["443359", "443360"]
+OLD_GPUJPEG = ["443357", "443358"]
+
+
+def median_tables():
+    """encoder and decoder tables of medians; ours, nvJPEG and the engines from the review jobs (100 different
+    pictures, three jobs of three rounds), the other columns from the medians of the earlier jobs' three rounds;
+    None when the review jobs have not run yet"""
+    enc_jobs, dec_jobs = review_jobs("enc_med"), review_jobs("dec_med")
+    if not enc_jobs or not dec_jobs:
+        return None, None
+    enc = bench_median(enc_jobs, ("unfused", "nvjpeg", "nvjpeg_threads"))
+    enc.update({k: v for k, v in bench_median(OLD_GPUJPEG, ("gpujpeg",)).items()})
+    dec = bench_median(dec_jobs, ("hjpg_e2e", "hjpg", "hardware"))
+    old = bench_median(OLD_DECODER, ("batched", "gpu", "hybrid"))
+    planes = bench_median(OLD_PLANES, ("hjpg_planes", "hardware_yuv", "batched_yuv", "colour"))
+    jg = bench_median(OLD_JPEGGPU, ("jpeggpu",))
+    for k in {k[1:] for k in old}:
+        v = [old[(o,) + k] for o in ("batched", "gpu", "hybrid") if (o,) + k in old]
+        if v:
+            dec[("nvjpeg_cuda",) + k] = min(v)
+    for k, v in planes.items():
+        if "colour" != k[0]:
+            dec[k] = v
+    for k, v in jg.items():
+        dec[k] = v
+        if ("colour",) + k[1:] in planes:
+            dec[("jpeggpu_colour",) + k[1:]] = v + planes[("colour",) + k[1:]]
+    return enc, dec
 
 
 def rows(name, key):
@@ -80,6 +137,9 @@ def best_over(jobs, ops=None):
 
 def encoder():
     t = rows("size_sweep.csv", "encoder")
+    med, _ = median_tables()
+    if med:
+        t.update(med)
     header = ("\\small\n\\setlength{\\tabcolsep}{2.4pt}\n\\begin{tabular}{@{}lrrrrrrrrrrrrr@{}}\n\\toprule\n"
               " & \\multicolumn{2}{c}{batch 1, q75} & \\multicolumn{6}{c}{batch 64, q75} & \\multicolumn{5}{c}{batch 64, q95} \\\\\n"
               "\\cmidrule(lr){2-3}\\cmidrule(lr){4-9}\\cmidrule(lr){10-14}\n"
@@ -100,6 +160,9 @@ def encoder():
 def decoder():
     """to RGB, batch 64, quality 75 and 95 side by side: ours end to end, our GPU part, the others, HW / ours"""
     t = rows("decoder_sweep.csv", "decoder")
+    _, med = median_tables()
+    if med:
+        t.update(med)
     header = ("\\setlength{\\tabcolsep}{2.5pt}\n\\begin{tabular}{@{}lrrrrrrrrrrrr@{}}\n\\toprule\n"
               " & \\multicolumn{6}{c}{quality 75} & \\multicolumn{6}{c}{quality 95} \\\\\n"
               "\\cmidrule(lr){2-7}\\cmidrule(lr){8-13}\n"
@@ -118,6 +181,9 @@ def decoder():
 def decoder_planes():
     """to the Y / Cb / Cr planes, batch 64: our GPU part (no end-to-end variant was measured), nvJPEG, jpeggpu"""
     t = rows("decoder_sweep.csv", "decoder")
+    _, med = median_tables()
+    if med:
+        t.update(med)
     header = ("\\setlength{\\tabcolsep}{3pt}\n\\begin{tabular}{@{}lrrrrrrrr@{}}\n\\toprule\n"
               " & \\multicolumn{4}{c}{quality 75} & \\multicolumn{4}{c}{quality 95} \\\\\n"
               "\\cmidrule(lr){2-5}\\cmidrule(lr){6-9}\n"
@@ -134,6 +200,9 @@ def decoder_planes():
 
 def decoder_single():
     t = rows("decoder_sweep.csv", "decoder")
+    _, med = median_tables()
+    if med:
+        t.update(med)
     header = ("\\setlength{\\tabcolsep}{1.6pt}\n\\begin{tabular}{@{}lrrrrrrrr@{}}\n\\toprule\n"
               " & \\multicolumn{5}{c}{quality 75} & \\multicolumn{3}{c}{quality 95} \\\\\n"
               "\\cmidrule(lr){2-6}\\cmidrule(lr){7-9}\n"
@@ -334,6 +403,74 @@ def decoder_formats():
     write("decoder_formats.tex", header, lines, f"jobs {FORMATS} and syn100_best (4:2:0)", "build of 18 December")
 
 
+def natural():
+    """natural 4K and 8K photographs (Unsplash, centre crops): medians of the rounds, encoder and decoder"""
+    jobs = review_jobs("real_u")
+    if not jobs:
+        return
+    t = bench_median(jobs)
+    size = {}
+    with open(os.path.join(ROOT, "data", "h100", f"hjpg_{jobs[0]}.log")) as f:
+        for line in f:
+            c = line.strip().split(",")
+            if "best" == c[0] and "hjpg_e2e" == c[1]:
+                size[(int(c[2]), int(c[4]), int(c[5]))] = int(c[c.index("bytes_per_image") + 1])
+    fmt = lambda v: "--" if v is None else (f"{v:.3f}" if v < 1 else f"{v:.2f}" if v < 100 else f"{v:.0f}")
+    rat = lambda a, b: "--" if a is None or b is None else f"{b / a:.2f}"
+    header = ("\\setlength{\\tabcolsep}{2pt}\n\\begin{tabular}{@{}lllrrrrrrr@{}}\n\\toprule\n"
+              " & & & & \\multicolumn{3}{c}{encoder} & \\multicolumn{3}{c}{decoder to RGB} \\\\\n"
+              "\\cmidrule(lr){5-7}\\cmidrule(lr){8-10}\n"
+              "size & batch & q & KB & ours & \\nvjpeg & $\\times$ & ours & HW & $\\times$ \\\\\n\\midrule\n")
+    lines = []
+    for w, h, name in ((3840, 2160, "4K"), (7680, 4320, "8K")):
+        if 7680 == w:
+            lines.append("\\midrule")
+        for b in (1, 64):
+            for q in (75, 95):
+                g = lambda op: t.get((op, w, h, b, q))
+                kb = size.get((w, b, q))
+                lines.append(" & ".join([name if (1, 75) == (b, q) else "", str(b) if 75 == q else "", str(q),
+                                         "--" if kb is None else f"{kb / 1024:.0f}", fmt(g("unfused")), fmt(g("nvjpeg")),
+                                         rat(g("unfused"), g("nvjpeg")), fmt(g("hjpg_e2e")), fmt(g("hardware")),
+                                         rat(g("hjpg_e2e"), g("hardware"))]) + " \\\\")
+    write("natural.tex", header, lines, f"job {jobs[0]} (Unsplash, 64 photographs per size), medians of the rounds",
+          "build of 22 December")
+
+
+def file_quality():
+    """file size and PSNR of ours and nvJPEG against libjpeg (Pillow) at the same settings, every photograph once"""
+    jobs = review_jobs("compare")
+    if not jobs:
+        return
+    r = {}
+    with open(os.path.join(ROOT, "data", "h100", f"hjpg_{jobs[0]}.log")) as f:
+        for line in f:
+            c = line.strip().split(",")
+            if "compare" == c[0]:
+                d = dict(zip(c[5::2], c[6::2]))
+                r[(c[1], c[2], int(c[3][1:]), c[4])] = d
+    names = {"kodak": "Kodak", "div2k": "DIV2K", "clic": "CLIC", "unsplash": "Unsplash"}
+    header = ("\\setlength{\\tabcolsep}{2.6pt}\n\\begin{tabular}{@{}llrrrrrrrrr@{}}\n\\toprule\n"
+              " & & & \\multicolumn{4}{c}{quality 75} & \\multicolumn{4}{c}{quality 95} \\\\\n"
+              "\\cmidrule(lr){4-7}\\cmidrule(lr){8-11}\n"
+              "set & size & n & KB & dB & ours & \\nvjpeg & KB & dB & ours & \\nvjpeg \\\\\n\\midrule\n")
+    lines = []
+    for st, sz in (("kodak", "768x512"), ("div2k", "1920x1080"), ("clic", "1920x1080"), ("unsplash", "3840x2160"),
+                   ("unsplash", "7680x4320")):
+        lib75 = r.get((st, sz, 75, "libjpeg"))
+        if not lib75:
+            continue
+        cells = [names[st], sz.replace("x", "$\\times$"), lib75["pictures"]]
+        for q in (75, 95):
+            lib = r[(st, sz, q, "libjpeg")]
+            cells += [f"{float(lib['bytes']) / 1024:.0f}", f"{float(lib['psnr_db']):.2f}"]
+            for enc in ("hjpg", "nvjpeg"):
+                d = r[(st, sz, q, enc)]
+                cells.append(f"{float(d['bytes_vs_libjpeg_pct']):+.2f}\\,\\%/{float(d['psnr_vs_libjpeg_db']):+.3f}")
+        lines.append(" & ".join(cells) + " \\\\")
+    write("file_quality.tex", header, lines, f"job {jobs[0]}, py/compare_files.py", "build of 22 December")
+
+
 if __name__ == "__main__":
     subseq()
     encoder()
@@ -344,3 +481,5 @@ if __name__ == "__main__":
     decoder_real()
     repeat()
     decoder_formats()
+    natural()
+    file_quality()

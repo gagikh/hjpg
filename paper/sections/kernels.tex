@@ -54,8 +54,8 @@ exit states. The subsequence length $S$ is chosen from the batch's JPEG bytes: 1
 sync passes (Table~\ref{tab:subseq}; with the current kernels 2048 would do above 32\,MB as well).
 
 \paragraph{D3: transform and colour.} One warpgroup per 64 blocks: it copies the 16\,KB split $B'$ of the block's
-table into shared memory in the swizzled layout, converts the int16 coefficients to fp16 operand tiles, runs eight
-m64n64k16 \wgmma per half, and writes samples to the planes. The colour kernel runs a CTA per output row; for
+table into shared memory in the swizzled layout, converts the int16 coefficients to fp16 operand tiles, runs four
+m64n64k16 \wgmma per half (eight in all), and writes samples to the planes. The colour kernel runs a CTA per output row; for
 4:2:0, a thread produces eight pixels, loading the four chroma columns they need and their two neighbours once
 (libjpeg's edge cases become clamped neighbours) and storing 24 bytes as three 8-byte words. Other samplings go
 through a general per-pixel path. At batch 64 of 4K images the transform takes 1.2\,ms and colour 2.0\,ms.

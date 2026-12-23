@@ -2,8 +2,8 @@
 \label{sec:results}
 \begin{table*}[t]
 \centering
-\caption{Encoder: milliseconds per batch, eight sizes, best of three rounds. ``ours'':
-steps 2--4, files in device memory; 4T: \nvjpeg on four host threads (best of five jobs); $\times$ and
+\caption{Encoder: milliseconds per batch, eight sizes, medians (ours and \nvjpeg: nine rounds, three jobs of three;
+\gpujpeg: three rounds). ``ours'': steps 2--4, files in device memory; 4T: \nvjpeg on four host threads; $\times$ and
 $\times$4T: \nvjpeg's time over ours. For 64 images of $7680\times4320$
 \nvjpeg's encoder fails to allocate its 64 encoder states (\texttt{NVJPEG\_STATUS\_ALLOCATOR\_FAILURE}) next to
 the benchmark's other buffers on the 80\,GB card.}
@@ -13,7 +13,8 @@ the benchmark's other buffers on the 80\,GB card.}
 
 \begin{table*}[t]
 \centering
-\caption{Decoder to interleaved RGB: milliseconds for a batch of 64, quality 75 and 95, best of three rounds. Ours:
+\caption{Decoder to interleaved RGB: milliseconds for a batch of 64, quality 75 and 95, medians (ours and HW:
+nine rounds, three jobs of three; the other columns: three rounds). Ours:
 end to end, from the files in host memory on one CPU thread (parse, copy, upload, D2, D3), as \nvjpeg is timed; GPU:
 our GPU part alone, the files already in device memory; HW: \nvjpeg's hardware engines; CUDA: the best of
 \nvjpeg's batched, GPU and hybrid backends; $^\dagger$\jpeggpu to the planes followed by our colour kernel;
@@ -24,7 +25,7 @@ $\times$: HW over ours end to end ($<1$: the engines are faster).}
 
 \begin{table*}[t]
 \centering
-\caption{Decoder to the Y/Cb/Cr planes at the file's sampling: milliseconds for a batch of 64, best of three rounds.
+\caption{Decoder to the Y/Cb/Cr planes at the file's sampling: milliseconds for a batch of 64, medians of three rounds.
 GPU: our GPU part only, the files already in device memory (we did not measure an end-to-end variant to the planes;
 add the host's share of Table~\ref{tab:decoder}, ours minus GPU); HW and CUDA: \nvjpeg's hardware engines and batched
 backend with \texttt{NVJPEG\_OUTPUT\_YUV}, from host memory; \jpeggpu, one file at a time.}
@@ -58,44 +59,47 @@ device memory), \nvjpeg with
 \label{fig:decoder-planes}
 \end{figure*}
 
-\paragraph{Encoder.} Table~\ref{tab:encoder} and Figure~\ref{fig:encoder}. At batch 64 and quality 75 our
-encoder is $2.30\times$ as fast as \nvjpeg for 4K images (6.59 against 15.16\,ms, 80\,Gpixel/s), $5.16\times$ at
-1080p (1.63 against 8.44\,ms) and $31\times$ at $512^2$, where \nvjpeg's per-image calls dominate; at quality 95 the
-ratios are similar (2.25 at 4K). On four host threads \nvjpeg encodes a batch 1.5--$1.9\times$ as fast, and our
-speedup over it is $1.53\times$ at 4K, $2.94\times$ at 1080p and $16.4\times$ at $512^2$. Against \gpujpeg our speedup at batch 64 is 2.6--$34\times$ (2.6 for 64 8K images, 20.4 against 52.2\,ms). A single 1080p image
-takes 0.075\,ms against \nvjpeg's 0.140. Restart markers (one segment per MCU row) cost nothing measurable: 6.58
-against 6.61\,ms for 64 4K images. For 64 4K images at quality 75 the three steps take about 2.5\,ms (colour and
-transform, 630\,GB/s of RGB), 3.4\,ms (entropy coding) and 0.9\,ms (assembly; 1.6\,ms at quality 95). The entropy
-coder is the largest step at every size; the transform GEMM is about a sixth of step 2's cycles.
+\paragraph{Encoder.} Table~\ref{tab:encoder} and Figure~\ref{fig:encoder}. All times are medians over the rounds
+(Section~\ref{sec:methodology}). At batch 64 and quality 75 our encoder is $2.29\times$ as fast as \nvjpeg for 4K
+images (6.60 against 15.12\,ms, 80\,Gpixel/s), $5.17\times$ at 1080p (1.63 against 8.43\,ms) and $31\times$ at
+$512^2$, where \nvjpeg's per-image calls dominate; at quality 95 the ratios are similar (2.23 at 4K). On four host
+threads \nvjpeg encodes a batch 1.5--$2.0\times$ as fast, and our speedup over it is $1.52\times$ at 4K, $2.86\times$
+at 1080p and $15.8\times$ at $512^2$. Against \gpujpeg our speedup at batch 64 is 2.6--$34\times$ (2.6 for 64 8K
+images, 20.5 against 52.3\,ms). A single 1080p image takes 0.074\,ms against \nvjpeg's 0.134. Restart markers (one
+segment per MCU row) cost nothing measurable: 6.58 against 6.61\,ms for 64 4K images. For 64 4K images at quality 75
+the three steps take about 2.5\,ms (colour and transform, 630\,GB/s of RGB), 3.4\,ms (entropy coding) and 0.9\,ms
+(assembly; 1.6\,ms at quality 95). The entropy coder is the largest step at every size; the transform GEMM is about
+a sixth of step 2's cycles.
 
 \paragraph{Decoder.} Tables~\ref{tab:decoder}, \ref{tab:decoder-planes} and~\ref{tab:decoder-single}, Figures~\ref{fig:decoder-rgb}
 and~\ref{fig:decoder-planes}. Timed as \nvjpeg's calls are, from the files in host memory to RGB in device memory with
-one CPU thread, we decode batches of 64 at quality 75 1.8--$3.0\times$ as fast as the hardware engines from
-$1024\times768$ up: $2.49\times$ at 1080p (4.21 against 10.47\,ms), $2.99\times$ at 4K (13.6 against 40.7\,ms) and
-$2.43\times$ at 8K (66.8 against 162\,ms); 64 files of $512^2$ take 1.64\,ms against 1.55 ($0.95\times$) and of $256^2$
-1.33 against 1.22 ($0.92\times$). At quality 95, with files 2.5 times as large, we are 1.4--$1.7\times$ as fast from
-$1024\times768$ up (28.5 against 48.0\,ms for 64 4K images) and 0.86--$0.92\times$ below. The GPU part alone (column
-GPU: the files already in device memory) takes 2.80\,ms at 1080p and 9.04\,ms at 4K, $3.7\times$ and $4.5\times$
-faster than the engines; for 64 4K files at quality 75 the host
-adds 0.2\,ms of header parsing and 3.4\,ms of upload before the GPU starts, and builds D3's descriptors (3.4\,ms)
-while D2 runs. The batches of 4K files at quality 95 and of 8K files are above 128\,MB and decoded in two parts; on
-the same node the split makes them 1.01--$1.10\times$ as fast and smaller batches 0.91--$1.00\times$ (three jobs
-alternating both, Section~\ref{sec:discussion}). The engines reach about 13\,Gpixel/s from 1080p up, our GPU part
-50--60, and we 39 end to end at 4K. The engines are 7--19 times
-as fast as \nvjpeg's CUDA backends. To the planes (Table~\ref{tab:decoder-planes}) we measured only the GPU part: 2.16\,ms at
+one CPU thread, we decode batches of 64 at quality 75 1.6--$2.7\times$ as fast as the hardware engines from
+$1024\times768$ up (medians): $2.34\times$ at 1080p (4.48 against 10.49\,ms), $2.73\times$ at 4K (14.95 against
+40.77\,ms) and $2.10\times$ at 8K (77.0 against 162\,ms); 64 files of $512^2$ take 1.60\,ms against 1.57 ($0.98\times$)
+and of $256^2$ 1.25 against 1.19 ($0.95\times$). At quality 95, with files 2.5 times as large, we are 1.2--$1.5\times$ as
+fast from $1024\times768$ up (36.3 against 48.1\,ms for 64 4K images) and 0.91--$0.95\times$ below. The best rounds,
+on the least loaded host, are 6--27\,\% faster end to end (4K at quality 75: 13.6\,ms, $2.99\times$), while the GPU
+part and the engines differ by about 1\,\% between median and best. The GPU part alone (column GPU: the files already
+in device memory) takes 2.80\,ms at 1080p and 9.05\,ms at 4K, $3.7\times$ and $4.5\times$ as fast as the engines;
+for 64 4K files at quality 75 the host adds 0.2\,ms of header parsing and 4.3--5.6\,ms of upload before the GPU
+starts, and builds D3's descriptors (3.6\,ms) while D2 runs. The batches of 4K files at quality 95 and of 8K files are
+above 128\,MB and decoded in two parts; on the same node the split makes them 1.01--$1.10\times$ as fast and smaller
+batches 0.91--$1.00\times$ (three jobs alternating both, Section~\ref{sec:discussion}). The engines reach about
+13\,Gpixel/s from 1080p up, our GPU part 50--60, and we 35 end to end at 4K. The engines are 7--19 times as fast as
+\nvjpeg's CUDA backends. To the planes (Table~\ref{tab:decoder-planes}) we measured only the GPU part: 2.16\,ms at
 1080p and 6.97\,ms at 4K, against 10.49 and 40.74\,ms for the engines (which include their parse and upload) and
-15--$130\times$ faster than \nvjpeg's batched CUDA path. Our end-to-end decoder to RGB is 1.9--$41\times$ as fast as
+15--$130\times$ as fast as \nvjpeg's batched CUDA path. Our end-to-end decoder to RGB is 1.6--$43\times$ as fast as
 \jpeggpu (one file at a time) at batch 64 and quality 75. At batch 1 the engines are faster below 1080p at quality 75
 and below 4K at quality 95: a $256^2$ image takes 0.50\,ms end to end against 0.075\,ms
-(Table~\ref{tab:decoder-single}); from 1080p up we are 1.22--$2.97\times$ faster at quality 75 and from 4K up
-1.24--$1.51\times$ at quality 95, but \jpeggpu decodes a single 4K or 8K image faster than we do (1.48 and 2.74
-against 1.90 and 5.55\,ms at quality 75): our scan for markers runs one CTA per file, which a single large file
-leaves on one SM. Of the 0.49\,ms for one $256^2$ image, the Huffman decode is 0.45\,ms: pass 1, the sync passes and
+(Table~\ref{tab:decoder-single}); from 1080p up we are 1.20--$2.95\times$ as fast at quality 75 and from 4K up
+1.23--$1.51\times$ at quality 95, but \jpeggpu decodes a single 4K or 8K image faster than we do (1.48 and 2.75
+against 1.93 and 5.61\,ms at quality 75): our scan for markers runs one CTA per file, which a single large file
+leaves on one SM. Of the 0.50\,ms for one $256^2$ image, the Huffman decode is 0.45\,ms: pass 1, the sync passes and
 the output pass are each a serial decode of 1024 bits by one thread, about 0.1\,ms each.
 
 \begin{table}[t]
 \centering
-\caption{Decoder, one image to RGB, quality 75 and 95, milliseconds; columns as in Table~\ref{tab:decoder}
+\caption{Decoder, one image to RGB, quality 75 and 95, milliseconds, medians; columns as in Table~\ref{tab:decoder}
 ($\times$: HW over ours end to end).}
 \label{tab:decoder-single}
 \small
@@ -106,8 +110,8 @@ the output pass are each a serial decode of 1024 bits by one thread, about 0.1\,
 \centering
 \caption{Decoder to RGB on photographs against the synthetic pictures: milliseconds for a batch of 64, our decoder end
 to end from host memory (one parse thread) and \nvjpeg's hardware engines; KB: mean file size; $\times$: HW over ours.
-Synthetic: the times of Table~\ref{tab:decoder}. Photographs: jobs with four CPU cores, ours the better of
-two jobs (17 and 18 December), the engines in separate processes (Section~\ref{sec:methodology}); for DIV2K
+Best rounds throughout: synthetic from the jobs of Table~\ref{tab:decoder}; photographs from jobs with four CPU
+cores, ours the better of two jobs (17 and 18 December), the engines in separate processes (Section~\ref{sec:methodology}); for DIV2K
 $1280\times720$ they stalled in every attempt.}
 \label{tab:decoder-real}
 \input{generated/decoder_real}
@@ -126,13 +130,14 @@ decoder. Ours: end to end from host memory.}
 \begin{table*}[t]
 \centering
 \caption{Decoder to RGB on other kinds of files (\nvjpeg's encoder, 100 different synthetic pictures): milliseconds
-for a batch of 64, ours end to end from host memory and \nvjpeg's hardware engines; $\times$: HW over ours. The 4:2:0
-rows with the standard tables are those of Table~\ref{tab:decoder}.}
+for a batch of 64, best rounds, ours end to end from host memory and \nvjpeg's hardware engines; $\times$: HW over ours.
+The 4:2:0 rows with the standard tables are the best rounds of the jobs of 18 December with 100 different pictures.}
 \label{tab:decoder-formats}
 \input{generated/decoder_formats}
 \end{table*}
 
-\paragraph{Other files and mixed batches.} Table~\ref{tab:decoder-formats}. The engines are slower on 4:4:4 and
+\paragraph{Other files and mixed batches.} Table~\ref{tab:decoder-formats} gives the other kinds of files; the
+mixed batch is given in the text only, at the end of this paragraph. The engines are slower on 4:4:4 and
 4:2:2 than on 4:2:0 (81 and 54 against 41\,ms for 64 4K files at quality 75), where our time grows with the bits only,
 so our speedup is larger: $3.55\times$ at 4K and $4.13\times$ at 1080p for 4:4:4, and 1.3--$1.9\times$ even at $512^2$.
 Gray files are 1.4--$2.6\times$ as fast at quality 75. Two kinds cost us more than the engines. Restart markers every
@@ -145,6 +150,24 @@ pitch), takes us 6.61\,ms for 64 files at quality 75 against the engines' 21.8 (
 23.8\,ms at quality 95 ($1.71\times$); for 16 files 1.90 and $1.10\times$. The engines' time on the mixed batch
 exceeds the sum of their same-size batches by half, ours by a fifth. Files with several scans (non-interleaved)
 \nvjpeg's encoder does not write; we have not measured them.
+
+\begin{table}[t]
+\centering
+\caption{Natural 4K and 8K photographs (64 Unsplash photographs per size, centre crops): milliseconds, medians of
+three rounds; KB: mean file size; $\times$: \nvjpeg's time over ours (encoder) and HW over ours end to end (decoder).
+\nvjpeg's encoder cannot allocate 64 8K states.}
+\label{tab:natural}
+\small
+\input{generated/natural}
+\end{table}
+
+\begin{table*}[t]
+\centering
+\caption{Files of the same photographs at the same settings: libjpeg (Pillow) size in KB and PSNR in dB against the
+original, and for ours and \nvjpeg the size relative to libjpeg's and the PSNR difference (dB); n: photographs.}
+\label{tab:files}
+\input{generated/file_quality}
+\end{table*}
 
 \paragraph{Photographs.} Table~\ref{tab:decoder-real}. \nvjpeg's encoder writes files 33--43\,\% larger for the DIV2K
 photographs than for our synthetic pictures, and 4--20\,\% larger for CLIC. Our decoder's time grows
@@ -159,8 +182,21 @@ the engines slow down with the larger files as well, and the ratios on photograp
 1.35--$1.70\times$ at 4K (1.69 synthetic) and 1.38--$1.51\times$ at 8K (1.39). For single images the picture is the synthetic one: the engines
 are faster below 1080p, and at quality 75 we are 1.7--$1.8\times$ faster for one 4K photograph (2.2 on the synthetic
 pictures) and 2.4--$2.8\times$ for one 8K mosaic. The encoder's ratios to \nvjpeg's encoder do not change on
-photographs: $2.23\times$ for 64 4K images (DIV2K and CLIC, against 2.21 in Table~\ref{tab:encoder}), 5.0--$5.1\times$ at
+photographs: $2.23\times$ for 64 4K images (DIV2K and CLIC, against 2.29 in Table~\ref{tab:encoder}), 5.0--$5.1\times$ at
 1080p, 1.5--$1.9\times$ for one image.
+
+\paragraph{Natural 4K and 8K photographs.} Table~\ref{tab:natural}, medians. The natural photographs confirm the
+mosaics. Our encoder is $2.27\times$ as fast as \nvjpeg for 64 4K photographs at quality 75 ($2.30\times$ at 95) and
+1.5--$1.8\times$ for one photograph. Our decoder is $2.03\times$ as fast as the engines end to end for 64 4K photographs
+at quality 75 (21.0 against 42.6\,ms) and $2.10\times$ for 64 8K ones (79.0 against 166\,ms), against $2.73\times$ and
+$2.10\times$ on the synthetic pictures; at quality 95 1.40 and $1.33\times$; for one photograph 2.15 (4K) and $2.38\times$
+(8K) at quality 75 and about $1.5\times$ at 95. The 4K files are 1035\,KB on average at quality 75, between the CLIC and
+the DIV2K mosaics, and our time follows their bits as there.
+
+\paragraph{File size and quality.} Table~\ref{tab:files}. At the same quality and tables our files are 1.0\,\%
+smaller to 0.06\,\% larger than libjpeg's and decode to the same PSNR within 0.016\,dB (0.005\,dB better for the 8K
+photographs at quality 95); \nvjpeg's are about as large and 0.01--0.06\,dB lower in PSNR. The small size
+differences come from the coefficients' rounding (Section~\ref{sec:discussion}).
 
 \begin{table*}[t]
 \centering

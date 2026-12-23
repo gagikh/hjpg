@@ -21,8 +21,8 @@ decoder shows why the split is needed: with fp16 $B'$ alone, 0.17\,\% of the sam
 level, and with the coarsest tables (steps of 255) samples are off by 82 levels; with the split, samples differ
 from float64 only at exact ties ($3\times10^{-5}$ of them), and by 0.07 levels at worst with steps of 255.
 
-\paragraph{Why a GEMM.} A tile of 64 blocks is a single \wgmma problem of $m = n = k = 64$, issued as eight
-m64n64k16 instructions per half of the split. Fast DCTs need 29 additions and 5 to 11 multiplications per 8
+\paragraph{Why a GEMM.} A tile of 64 blocks is a single \wgmma problem of $m = n = k = 64$, issued as four
+m64n64k16 instructions ($k = 4 \times 16$) per half of the split, eight in all. Fast DCTs need 29 additions and 5 to 11 multiplications per 8
 points~\cite{arai1988,loeffler1989}, far fewer operations than the 4096 multiply-adds per block of the dense
 product, but on the CUDA cores, which the rest of the codec needs. On the tensor cores the dense product is
 nearly free: of the about 8.1k cycles that step 2 spends on a 192-block unit, the split GEMM takes 1.4k (colour

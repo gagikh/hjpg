@@ -1,0 +1,54 @@
+node: gpu04
+NVIDIA H100 80GB HBM3, 580.196.07, 81559 MiB
+ldd (Ubuntu GLIBC 2.39-0ubuntu8.13) 2.39
+--- ./gj_635b416 --sizes=3840x2160,7680x4320 --batches=1,16,64 --qualities=75,95 --rounds=3
+GPUJPEG 0.28.0
+bench,gpujpeg,3840,2160,1,75,0,0.2861
+bench,gpujpeg,3840,2160,1,75,1,0.2866
+bench,gpujpeg,3840,2160,1,75,2,0.2859
+best,gpujpeg,3840,2160,1,75,ms,0.2859,images_per_s,3498.1,rgb_gb_per_s,87.04,bytes_per_image,1022060,speedup_vs_nvjpeg,-,gpix_per_s,29.014,restart_interval,30,interleaved,0,psnr_db,36.94,nvjpeg_psnr_db,36.93,nvjpeg_bytes_last,1002509
+bench,gpujpeg,3840,2160,1,95,0,0.5039
+bench,gpujpeg,3840,2160,1,95,1,0.5050
+bench,gpujpeg,3840,2160,1,95,2,0.5053
+best,gpujpeg,3840,2160,1,95,ms,0.5039,images_per_s,1984.6,rgb_gb_per_s,49.38,bytes_per_image,2520607,speedup_vs_nvjpeg,-,gpix_per_s,16.461,restart_interval,30,interleaved,0,psnr_db,38.15,nvjpeg_psnr_db,38.14,nvjpeg_bytes_last,2498892
+bench,gpujpeg,3840,2160,16,75,0,4.5849
+bench,gpujpeg,3840,2160,16,75,1,4.5889
+bench,gpujpeg,3840,2160,16,75,2,4.5854
+best,gpujpeg,3840,2160,16,75,ms,4.5849,images_per_s,3489.7,rgb_gb_per_s,86.84,bytes_per_image,1020353,speedup_vs_nvjpeg,-,gpix_per_s,28.945,restart_interval,30,interleaved,0,psnr_db,36.71,nvjpeg_psnr_db,36.70,nvjpeg_bytes_last,1002497
+bench,gpujpeg,3840,2160,16,95,0,8.0452
+bench,gpujpeg,3840,2160,16,95,1,8.0450
+bench,gpujpeg,3840,2160,16,95,2,8.0569
+best,gpujpeg,3840,2160,16,95,ms,8.0450,images_per_s,1988.8,rgb_gb_per_s,49.49,bytes_per_image,2517664,speedup_vs_nvjpeg,-,gpix_per_s,16.496,restart_interval,30,interleaved,0,psnr_db,37.95,nvjpeg_psnr_db,37.95,nvjpeg_bytes_last,2501617
+bench,gpujpeg,3840,2160,64,75,0,18.4534
+bench,gpujpeg,3840,2160,64,75,1,18.4437
+bench,gpujpeg,3840,2160,64,75,2,18.4557
+best,gpujpeg,3840,2160,64,75,ms,18.4437,images_per_s,3470.0,rgb_gb_per_s,86.34,bytes_per_image,1020353,speedup_vs_nvjpeg,-,gpix_per_s,28.782,restart_interval,30,interleaved,0,psnr_db,36.71,nvjpeg_psnr_db,36.70,nvjpeg_bytes_last,1002497
+bench,gpujpeg,3840,2160,64,95,0,32.1375
+bench,gpujpeg,3840,2160,64,95,1,32.1474
+bench,gpujpeg,3840,2160,64,95,2,32.1416
+best,gpujpeg,3840,2160,64,95,ms,32.1375,images_per_s,1991.4,rgb_gb_per_s,49.55,bytes_per_image,2517664,speedup_vs_nvjpeg,-,gpix_per_s,16.518,restart_interval,30,interleaved,0,psnr_db,37.95,nvjpeg_psnr_db,37.95,nvjpeg_bytes_last,2501617
+bench,gpujpeg,7680,4320,1,75,0,0.8058
+bench,gpujpeg,7680,4320,1,75,1,0.8052
+bench,gpujpeg,7680,4320,1,75,2,0.8059
+best,gpujpeg,7680,4320,1,75,ms,0.8052,images_per_s,1241.9,rgb_gb_per_s,123.61,bytes_per_image,4027753,speedup_vs_nvjpeg,-,gpix_per_s,41.203,restart_interval,36,interleaved,0,psnr_db,37.27,nvjpeg_psnr_db,37.26,nvjpeg_bytes_last,3960820
+bench,gpujpeg,7680,4320,1,95,0,1.4382
+bench,gpujpeg,7680,4320,1,95,1,1.4363
+bench,gpujpeg,7680,4320,1,95,2,1.4423
+best,gpujpeg,7680,4320,1,95,ms,1.4363,images_per_s,696.2,rgb_gb_per_s,69.30,bytes_per_image,9931437,speedup_vs_nvjpeg,-,gpix_per_s,23.099,restart_interval,36,interleaved,0,psnr_db,38.37,nvjpeg_psnr_db,38.36,nvjpeg_bytes_last,9856652
+bench,gpujpeg,7680,4320,16,75,0,12.9095
+bench,gpujpeg,7680,4320,16,75,1,12.8936
+bench,gpujpeg,7680,4320,16,75,2,12.8873
+best,gpujpeg,7680,4320,16,75,ms,12.8873,images_per_s,1241.5,rgb_gb_per_s,123.57,bytes_per_image,4023730,speedup_vs_nvjpeg,-,gpix_per_s,41.191,restart_interval,36,interleaved,0,psnr_db,37.15,nvjpeg_psnr_db,37.14,nvjpeg_bytes_last,3959469
+bench,gpujpeg,7680,4320,16,95,0,23.0822
+bench,gpujpeg,7680,4320,16,95,1,23.0823
+bench,gpujpeg,7680,4320,16,95,2,23.1035
+best,gpujpeg,7680,4320,16,95,ms,23.0822,images_per_s,693.2,rgb_gb_per_s,68.99,bytes_per_image,9926084,speedup_vs_nvjpeg,-,gpix_per_s,22.998,restart_interval,36,interleaved,0,psnr_db,38.27,nvjpeg_psnr_db,38.26,nvjpeg_bytes_last,9863174
+bench,gpujpeg,7680,4320,64,75,0,52.3636
+bench,gpujpeg,7680,4320,64,75,1,52.2478
+bench,gpujpeg,7680,4320,64,75,2,52.2784
+best,gpujpeg,7680,4320,64,75,ms,52.2478,images_per_s,1224.9,rgb_gb_per_s,121.92,bytes_per_image,4023730,speedup_vs_nvjpeg,-,gpix_per_s,40.640,restart_interval,36,interleaved,0,psnr_db,37.15,nvjpeg_psnr_db,37.14,nvjpeg_bytes_last,3959469
+bench,gpujpeg,7680,4320,64,95,0,92.2718
+bench,gpujpeg,7680,4320,64,95,1,92.3034
+bench,gpujpeg,7680,4320,64,95,2,92.3122
+best,gpujpeg,7680,4320,64,95,ms,92.2718,images_per_s,693.6,rgb_gb_per_s,69.04,bytes_per_image,9926084,speedup_vs_nvjpeg,-,gpix_per_s,23.012,restart_interval,36,interleaved,0,psnr_db,38.27,nvjpeg_psnr_db,38.26,nvjpeg_bytes_last,9863174
+--- exit code 0
