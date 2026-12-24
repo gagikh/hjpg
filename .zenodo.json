@@ -1,7 +1,7 @@
 {
   "title": "hjpg: a batched JPEG codec on Hopper tensor cores",
   "upload_type": "software",
-  "description": "Batched baseline JPEG encoder and decoder for NVIDIA Hopper (H100). The 8x8 block DCT, quantization and zigzag order (and their inverses) run as one wgmma GEMM per 64 blocks with a constant operand split into two fp16 halves; Huffman coding runs one warp per block pair, and decoding uses self-synchronizing subsequences. At batch 64, 2.2 to 45 times as fast as nvJPEG's CUDA encoder and 1.4 to 4.6 times as fast as the H100's hardware JPEG decoders. The repository includes the paper and an implementation guide.",
+  "description": "Batched baseline JPEG encoder and decoder for NVIDIA Hopper (H100). The 8x8 block DCT, quantization and zigzag order (and their inverses) run as one wgmma GEMM per 64 blocks with a constant operand split into two fp16 halves; Huffman coding runs one warp per block pair, and decoding uses self-synchronizing subsequences. At batch 64 (medians), 2.3 to 48 times as fast as nvJPEG's CUDA encoder and, end to end from files in host memory, 1.6 to 2.7 times as fast as the H100's hardware JPEG decoders from 1024x768 up at quality 75; on natural 4K and 8K photographs about 2 times. Files are within 1% of libjpeg's size at the same PSNR. The repository includes the paper and an implementation guide.",
   "creators": [
     {"name": "Hakobyan, Gagik", "affiliation": "Yerevan State University", "orcid": "0009-0008-5654-4492"},
     {"name": "Sargsyan, Sevak", "affiliation": "Russian-Armenian University, Institute of Mathematics, Physics and High Technologies", "orcid": "0000-0002-8831-4965"},
