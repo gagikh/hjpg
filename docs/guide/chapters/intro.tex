@@ -8,7 +8,7 @@ reads them. That product runs on the tensor cores with \wgmma, fed by TMA, in fp
 (``hi + lo'') split of the matrix that makes it as exact as float64 for every coefficient except exact
 ties. Everything around it (colour conversion, subsampling, Huffman coding, assembly of the file) is
 arranged so that the data stays in shared memory and every access is at its minimum number of bank
-wavefronts, as in the earlier projects hfft and gemm. The code was inspired by hfft, the
+wavefronts, as in the earlier project hfft. The code was inspired by hfft, the
 half-precision FFTs as tensor-core GEMMs on the H100~\cite{hfft}: its conventions, its Hopper helpers and
 its way of working (models first, step-by-step tests on the cluster) are carried over.
 

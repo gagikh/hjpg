@@ -107,7 +107,7 @@ target, so the skeleton configures and the tests link.
 Cluster: `sh/remote_run.sh` (set `BUILD_HOST`, `CLUSTER`; one-time setup in `sh/cluster/README.md`,
 with `libnvjpeg` added to `~/hjpg/lib-cu13/`).
 
-## Code style (as hfft and gemm)
+## Code style (as [hfft](https://github.com/gagikh/hfft))
 
 - constants on the left of comparisons: `CUDA_SUCCESS != result`
 - `auto` wherever the type is clear

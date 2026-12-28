@@ -61,7 +61,7 @@ path & what \\
   \code{HJPG\_SYNC}), so that the kernel's own code can be run lane by lane against the reference.
 \item Device helpers in an anonymous namespace (no relocatable device code: \code{setmaxnreg} would be
   dropped with RDC, as hfft learned).
-\item Style as hfft and gemm: constants on the left of comparisons (\code{CUDA\_SUCCESS != result}),
+\item Style as hfft: constants on the left of comparisons (\code{CUDA\_SUCCESS != result}),
   \code{auto}, bit operations for power-of-two arithmetic, comments that say why.
 \end{itemize}
 

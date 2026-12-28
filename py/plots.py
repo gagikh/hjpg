@@ -1,4 +1,4 @@
-"""Graphs of the encoder benchmark (tst/benchmark.cpp) by image size, in the style of gemm's py/plots.py.
+"""Graphs of the encoder benchmark (tst/benchmark.cpp) by image size, in the style of hfft's py/plots.py.
 
     python py/plots.py data/h100/hjpg_<job>.log [more logs] [--csv data/h100/size_sweep.csv] [--out data/h100]
 

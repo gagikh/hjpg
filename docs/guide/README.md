@@ -3,7 +3,7 @@
 `guide.tex` explains JPEG (encoding and decoding, end to end), the transform as a tensor-core GEMM and
 its fp16 hi + lo precision scheme, and the code of this repository: the Hopper features it uses, the
 encoder kernels step by step, the entropy coder's design, the plans for assembly, the fused encoder and the
-decoder, the Python models, the tests and the lessons carried over from hfft and gemm. Its structure and
+decoder, the Python models, the tests and the lessons carried over from [hfft](https://github.com/gagikh/hfft). Its structure and
 style follow hfft's `docs/guide`.
 
 ```
